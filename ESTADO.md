@@ -165,3 +165,11 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Mismas medidas en tienda y panel: boton 44px (chico 40), campo 48px, esquinas 12/10, titulo 24px movil y 28px desde 640px, marca 18px movil y 22px, margen lateral 16/24/32 y ancho 1400px. El color del panel no cambia.
 - Bloque 'Medidas unificadas' al final de docs/styles.css y docs/admin/css/app.css. Versiones: styles ?v=30, app.css ?v=29, sw tiendita-v49.
 - Probado a 390/820/1440 sin desbordes. Falta ver en dispositivos reales.
+
+
+## Revision con usuario real (28-nov, 17:10)
+- Revisado en Chrome con la cuenta de Victor en la tienda publicada: entra sin contrasena; 'Lo que mas llevas', 'Repetir mi ultima compra' y 'Lo mas pedido' funcionan con datos reales.
+- Arreglado: catalogo en escritorio dejaba una columna vacia a la derecha (columnas CSS); ahora cada categoria va en su columna y llena el ancho (2 columnas desde 700px).
+- Arreglado: historial de Mi cuenta mostraba una fila por producto; ahora agrupa por compra (mismo sello del id) con total.
+- Versiones: styles ?v=32, sw tiendita-v51.
+- Pendiente: 'Lo que mas llevas' y 'Lo mas pedido' se parecen y ocupan dos filas; decidir si se juntan.

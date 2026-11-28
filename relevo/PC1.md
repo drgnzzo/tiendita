@@ -75,3 +75,9 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 - Hecho: fases A-D y ejecucion cada 5 min publicadas; medidas unificadas tienda/panel (ver ESTADO.md).
 - Pendiente: AUTO-INSTALAR.bat y revisar logs\auto_estado.txt; opinion del usuario tras Ctrl+F5; link de su repo de tienda.
 - Continuar: correr TIENDITA.bat para publicar las medidas.
+
+
+## 28-nov 17:10
+- Hecho: revision con cuenta real de Victor; arregladas columnas del catalogo e historial agrupado.
+- Pendiente: decidir si se juntan 'Lo que mas llevas' y 'Lo mas pedido'; botones Llevar 40 o 44px.
+- Continuar: la ejecucion automatica publica sola (revisar logs\auto_estado.txt).

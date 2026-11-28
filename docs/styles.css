@@ -1516,3 +1516,9 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(201,138
   .app-main { padding-top: 24px; }
 }
 @media (max-width: 639px) { .app-header__name { font-size: 18px; } }
+
+/* ---------- Catalogo en escritorio (28-nov): cada categoria en su columna, llenando el ancho ---------- */
+@media (min-width: 700px) {
+  .catalogo-secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: 24px; row-gap: 28px; align-items: start; column-width: auto; }
+  .catalogo-secciones .seccion { margin: 0; }
+}
