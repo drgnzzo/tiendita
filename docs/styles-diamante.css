@@ -1441,10 +1441,10 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(143,166
 .franja-cuenta:empty { display: none; }
 .franja-cuenta__txt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; }
 .franja-cuenta__txt strong { font-size: 16px; }
-.franja-cuenta__barra { height: 10px; border-radius: 999px; background: #F3DDE2; overflow: hidden; }
-.franja-cuenta__barra i { display: block; height: 100%; background: linear-gradient(90deg, #FF5FA2, #B3124F); border-radius: 999px; }
-.franja-cuenta--alerta { border-color: #B3124F; }
-.franja-cuenta--alerta .franja-cuenta__barra i { background: #B3124F; }
+.franja-cuenta__barra { height: 10px; border-radius: 999px; background: #DFE7F1; overflow: hidden; }
+.franja-cuenta__barra i { display: block; height: 100%; background: linear-gradient(90deg, #6BA6F3, #194989); border-radius: 999px; }
+.franja-cuenta--alerta { border-color: #194989; }
+.franja-cuenta--alerta .franja-cuenta__barra i { background: #194989; }
 .otra-vez { margin: 4px 0 20px; }
 .otra-vez__titulo { font-size: 18px; margin: 0 0 10px; }
 .otra-vez__lista { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
@@ -1452,5 +1452,21 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(143,166
 .otra-vez__item { flex: none; width: 150px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 12px; border: 2px solid var(--negro); border-radius: 16px; background: var(--blanco); }
 .otra-vez__nombre { font-weight: 600; font-size: 14px; line-height: 1.25; min-height: 36px; }
 .otra-vez__pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.otra-vez__precio { font-weight: 800; color: #B3124F; font-size: 18px; }
+.otra-vez__precio { font-weight: 800; color: #194989; font-size: 18px; }
 @media (min-width: 900px) { .franja-cuenta { flex-direction: row; align-items: center; } .franja-cuenta__txt { flex: 1; } .franja-cuenta__barra { flex: 0 0 280px; } .otra-vez__item { width: 180px; } }
+
+/* ============================================================
+   ENCABEZADO Y ANCHO UNIFICADOS (Catálogo, Mi cuenta y Panel)
+   Mismo alto, letra, botones y ancho de página en las tres pantallas.
+   ============================================================ */
+:root { --ancho-pag: 1400px; --gut-pag: 32px; }
+@media (min-width: 640px) {
+  .app-header__name { font: 400 22px var(--display, 'Archivo Black', system-ui, sans-serif); letter-spacing: 2px; }
+  .app-header__tab { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; line-height: 20px; padding: 0 16px; }
+  .app-header__actions .pill { font-size: 13px; min-height: 36px; padding: 0 16px; }
+}
+@media (min-width: 1024px) {
+  .app-header { padding-left: max(var(--gut-pag), calc((100% - var(--ancho-pag)) / 2 + var(--gut-pag))); padding-right: max(var(--gut-pag), calc((100% - var(--ancho-pag)) / 2 + var(--gut-pag))); }
+  .app-main { max-width: var(--ancho-pag); padding-left: var(--gut-pag); padding-right: var(--gut-pag); }
+  .app-main h1, .catalogo__title, .perfil h1 { font-size: 28px; }
+}

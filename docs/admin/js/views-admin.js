@@ -442,6 +442,7 @@ async function vCobros(c) {
             <div><div class="fila-admin__nombre">${d.nombre}</div>
               <div class="fila-admin__meta num">${d.pendientes} compras${d.desde ? ' desde ' + d.desde : ''} · límite ${money(d.limite)}</div></div>
             <div class="fila-admin__acc"><strong class="num">${money(d.deuda)}</strong>
+              <button class="btn btn--suave btn--chico" data-a="desglose" data-correo="${d.correo}" data-nombre="${d.nombre}">Ver desglose</button>
               <button class="btn btn--suave btn--chico" data-a="venta-a" data-correo="${d.correo}">+ Anotar</button>
               <button class="btn btn--rojo btn--chico" data-a="cobrar" data-correo="${d.correo}" data-nombre="${d.nombre}" data-deuda="${d.deuda}">Cobrar</button></div>
           </div>`)}
@@ -454,6 +455,7 @@ async function vCobros(c) {
       </section>
     </div>`);
   on(c, 'click', '[data-a="cobrar"]', (b) => abrirCobro(b.dataset));
+  on(c, 'click', '[data-a="desglose"]', (b) => abrirDesglose(b.dataset));
   on(c, 'click', '[data-a="venta"]', () => abrirVenta());
   on(c, 'click', '[data-a="venta-a"]', (b) => abrirVenta({ correo: b.dataset.correo }));
   on(c, 'click', '[data-a="corte"]', async (b) => {
@@ -462,6 +464,23 @@ async function vCobros(c) {
     const res = await ocupado(b, 'Generando…', () => api('cobros.corte'));
     toast(res.ok ? res.mensaje : res.error, res.ok ? 'ok' : 'error');
   });
+}
+
+async function abrirDesglose({ correo, nombre }) {
+  const h = abrirHoja({ titulo: 'Cuenta de ' + nombre, cuerpo: cargando() });
+  const r = await api('cobros.detalle', { correo });
+  if (!r.ok) { mount(h.cuerpo, errorCaja(r.error)); return; }
+  mount(h.cuerpo, html`
+    <div class="destacada"><strong class="num">${money(r.deuda)}</strong><span>Debe hoy · límite ${money(r.limite)}</span></div>
+    <h3>Compras sin pagar</h3>
+    ${r.dias.length === 0 ? vacio('Sin compras pendientes') : r.dias.map((d) => html`
+      <div class="desglose-dia">
+        <div class="renglon"><div><strong>${d.fecha}</strong></div><div class="num"><strong>${money(d.total)}</strong></div></div>
+        ${d.items.map((i) => html`<div class="desglose-item"><span>${i.cantidad} × ${i.producto}</span><span class="num">${money(i.monto)}</span></div>`)}
+      </div>`)}
+    <h3>Pagos recientes</h3>
+    ${r.pagos.length === 0 ? vacio('Aún no hay pagos') : r.pagos.map((p) => html`
+      <div class="renglon"><div>${p.fecha}<br><small>${p.metodo}</small></div><div class="num"><strong>${money(p.monto)}</strong></div></div>`)}`);
 }
 
 function abrirCobro({ correo, nombre, deuda }) {

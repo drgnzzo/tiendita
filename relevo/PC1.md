@@ -56,3 +56,16 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 - Hecho: lector de codigos de barras listo pero apagado (docs/escaner.js, ACTIVO=false). Catalogo igual que antes. SW v40.
 - Pendiente: el usuario carga los codigos de todos los productos en el panel admin; luego poner ACTIVO=true y publicar.
 - Continuar: ver ESTADO.md seccion Codigos de barras.
+
+## Cierre 28-nov (PC1)
+- Hecho: el usuario corrio TIENDITA.bat en PC1: unio los cambios de PC2 y publico todo (Apps Script @42, GitHub b7c38fd99e, sw tiendita-v46, 111 pruebas bien). Nada pendiente de publicar.
+- Pendiente: ver relevo/BITACORA.md (votos, kiosco, codigos de barras, conteo fisico).
+- Continuar: leer relevo/BITACORA.md y ESTADO.md.
+
+## Cierre 28-nov (PC1, 2)
+- Hecho: encabezado y ancho unificados (styles.css v=28, app.css v=25, sw tiendita-v47). En carpeta, sin publicar.
+- Continuar: correr TIENDITA.bat; ver relevo/BITACORA.md.
+
+## Cierre 28-nov 12:40
+- Hecho: orden visual del panel, desglose de Cobros, encabezado unificado (todo sin publicar).
+- Pendiente: publicar con TIENDITA.bat; investigación de otras tiendas (Domino's, McDonald's, Starbucks, Shopify) y su informe.

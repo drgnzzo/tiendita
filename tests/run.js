@@ -111,6 +111,8 @@ t('operador no puede editar productos', () => { /* se prueba abajo con rol opera
 
 console.log('\nCobros');
 t('cobros.lista muestra deudores', () => { const r = call('cobros.lista', { token: victor.token }); assert.ok(r.ok && r.deudores.length >= 2); });
+t('cobros.detalle agrupa compras pendientes por día', () => { const r = call('cobros.detalle', { token: victor.token, correo: 'eric@gmail.com' }); assert.ok(r.ok && Array.isArray(r.dias) && Array.isArray(r.pagos)); assert.strictEqual(r.sumaPendiente, r.dias.reduce((a, d) => a + d.total, 0)); });
+t('cobros.detalle rechaza a un cliente', () => assert.strictEqual(call('cobros.detalle', { token: eric.token, correo: 'eric@gmail.com' }).code, 'FORBIDDEN'));
 t('pago parcial baja la deuda', () => { const antes = call('perfil', { token: eric.token }).usuario.deuda; const r = call('cobros.pago', { token: victor.token, correo: 'eric@gmail.com', monto: 100, metodo: 'efectivo' }); assert.ok(r.ok, JSON.stringify(r)); assert.strictEqual(r.deudaDespues, antes - 100); });
 t('pago mayor a la deuda se rechaza', () => assert.strictEqual(call('cobros.pago', { token: victor.token, correo: 'eric@gmail.com', monto: 99999 }).ok, false));
 t('corte no duplica al repetirse', () => { call('cobros.corte', { token: victor.token }); const n1 = sheets.Cortes.rows.length; call('cobros.corte', { token: victor.token }); assert.strictEqual(sheets.Cortes.rows.length, n1); });

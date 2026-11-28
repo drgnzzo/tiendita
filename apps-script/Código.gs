@@ -499,7 +499,7 @@ const PERMISOS = {
   operador: [
     'catalogo', 'buscar', 'comprar', 'perfil', 'historial', 'sugerir', 'bot', 'cambiarPin',
     'admin.resumen', 'inv.lista', 'inv.entrada', 'inv.ajuste', 'inv.conteo',
-    'inv.movimientos', 'inv.compras', 'cobros.lista', 'cobros.pago', 'venta.admin'
+    'inv.movimientos', 'inv.compras', 'cobros.lista', 'cobros.detalle', 'cobros.pago', 'venta.admin'
   ],
   cliente: ['catalogo', 'buscar', 'comprar', 'perfil', 'historial', 'sugerir', 'bot', 'cambiarPin']
 };
@@ -532,6 +532,7 @@ const API_RUTAS = {
   'inv.movimientos':(u, p) => apiInvMovimientos(p),
   'inv.compras':    (u, p) => apiInvCompras(),
   'cobros.lista':   (u, p) => apiCobrosLista(),
+  'cobros.detalle': (u, p) => apiCobrosDetalle(p),
   'cobros.pago':    (u, p) => apiCobrosPago(u, p),
   'cobros.corte':   (u, p) => apiCobrosCorte(u),
   'prod.guardar':   (u, p) => apiProdGuardar(u, p),
@@ -2137,6 +2138,28 @@ function apiCobrosLista() {
   }).sort((a, b) => b.deuda - a.deuda);
   return { ok: true, deudores: deudores, total: _round2(deudores.reduce((s, d) => s + d.deuda, 0)),
            pagos: _pagosDe('', 30) };
+}
+
+// Desglose de lo que debe una persona: compras pendientes agrupadas por día + pagos.
+function apiCobrosDetalle(p) {
+  const correo = _texto(p.correo, 120).toLowerCase();
+  const u = obtenerUsuario(correo);
+  if (!u) return { ok: false, error: 'Usuario no encontrado.' };
+  const ventas = _memoSS(CONFIG.HOJAS.VENTAS);
+  const dias = {}, orden = [];
+  for (let i = 1; i < ventas.length; i++) {
+    if (String(ventas[i][2]).toLowerCase().trim() !== correo || String(ventas[i][9]) !== 'Pendiente') continue;
+    const ts = ventas[i][1] instanceof Date ? ventas[i][1] : null;
+    const clave = ts ? _fechaIsoMx(ts) : 'sin-fecha';
+    if (!dias[clave]) { dias[clave] = { fecha: ts ? _fechaLargaMx(ts) : 'Sin fecha', clave: clave, total: 0, items: [] }; orden.push(clave); }
+    const monto = _round2(ventas[i][7]);
+    dias[clave].items.push({ producto: String(ventas[i][4]), cantidad: Number(ventas[i][5]) || 0, precio: _round2(ventas[i][6]), monto: monto });
+    dias[clave].total = _round2(dias[clave].total + monto);
+  }
+  orden.sort().reverse();
+  const lista = orden.map(k => dias[k]);
+  return { ok: true, correo: correo, nombre: u.nombre || correo.split('@')[0], deuda: u.deuda, limite: u.limite,
+           dias: lista, sumaPendiente: _round2(lista.reduce((a, d) => a + d.total, 0)), pagos: _pagosDe(correo, 10) };
 }
 
 function apiCobrosPago(u, p) {

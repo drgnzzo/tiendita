@@ -4,7 +4,7 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 
 ## Estado actual (27-nov 15:00, PC2)
 - Publicado con TIENDITA.bat el 27-nov 14:37 (GitHub 0540148e51, 6 de 6 bien): todo lo anterior, incluido "Elegir varios" (views-admin.js?v=15, main.js?v=16, sw.js tiendita-v43).
-- Guardado en carpeta pero SIN publicar (también admin css ?v=24, ver Registro): mejoras del catálogo de clientes: botones de categoría, columnas sin huecos en PC, "Última pieza", botón del asistente más chico, franja "Hola, nombre · Aún puedes llevarte $X" con barra de cuenta, y "Lo que más llevas" (6 productos más comprados, sale de api.perfil; se oculta al buscar o filtrar). styles ?v=27, sw.js tiendita-v45. Probado en capturas (celular y PC) con datos de ejemplo. Se publican al correr TIENDITA.bat.
+- (Ya publicado el 28-nov, ver Registro) Guardado en carpeta pero SIN publicar (también admin css ?v=24, ver Registro): mejoras del catálogo de clientes: botones de categoría, columnas sin huecos en PC, "Última pieza", botón del asistente más chico, franja "Hola, nombre · Aún puedes llevarte $X" con barra de cuenta, y "Lo que más llevas" (6 productos más comprados, sale de api.perfil; se oculta al buscar o filtrar). styles ?v=27, sw.js tiendita-v45. Probado en capturas (celular y PC) con datos de ejemplo. Se publican al correr TIENDITA.bat.
 - Revisión en pantalla (capturas con datos de ejemplo en celular, tablet y PC): el diseño base es sólido; falta foto de producto, banner/avisos y reorden rápido ("lo que más pides").
 - Hoja: falta confirmar que el usuario corrió TIENDITA > Inventario > Saldo inicial (una vez) y luego Verificar stock.
 
@@ -16,6 +16,8 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - Opcional: theme_color del manifest a rosa/vino; automatización de imágenes solo si lo pide.
 
 ## Registro
+- 28-nov 12:25 PC1: encabezado y ancho unificados en Catálogo, Mi cuenta y Panel (misma altura 72, letra 14px, botones 36px, ancho 1400px; bloque al final de styles.css y admin/css/app.css; Diamante regenerado). Había además un desajuste: perfil.html e index.html cargaban styles.css?v=25 y catálogo v=27; ahora todos v=28 (admin v=25). sw.js tiendita-v47. 111 pruebas bien. En carpeta, SIN publicar (correr TIENDITA.bat).
+- 28-nov 11:56 PC1: usuario corrió TIENDITA.bat en PC1. Primero unió 7 cambios de GitHub (de PC2) y se reinició solo; la segunda vuelta salió 6 de 6: Apps Script @42 y GitHub b7c38fd99e. Publicado todo lo que estaba "sin publicar" (catálogo v27, admin css v24, sw tiendita-v46). 111 pruebas pasan. Los mensajes rojos a la izquierda ('list', 'p.json') son ruido del .bat al recargarse tras el git pull; no afectan.
 - 27-nov 16:20 PC2: Mi cuenta: la tarjeta "Sugerir algo" ahora va debajo del Historial (docs/perfil.html). sw.js tiendita-v46. En carpeta, sin publicar.
 - 27-nov 16:10 PC2: cierre. Revisada la sintaxis de views-admin.js y catalogo.html (bien). ESTADO.md y relevo/PC2.md al dia. Sin publicar: catalogo v27, admin css v24, sw v45. Siguiente: correr TIENDITA.bat en PC2; despues en PC1 correr TIENDITA.bat y seguir con Saldo inicial y conteo fisico.
 - 27-nov 15:40 PC2: revisado el panel de Productos en pantalla (celular y PC). En celular los botones largos apretaban el texto del producto: arreglado (texto completo arriba y botones abajo a todo lo ancho; "En venta" y "Archivados" comparten fila; botón "Contar inventario" sin subrayado). Admin css ?v=24. En carpeta, sin publicar. Pantalla Mi cuenta del cliente revisada: bien.
@@ -28,3 +30,4 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - 26-nov 12:55 PC2: panel reordenado guardado.
 - 26-nov 12:45 PC2: parche de PC1 (archivar, pestañas) aplicado a mano.
 - 25-nov PC2: onEdit + Saldo inicial; Piezas existentes; Escanear con la cámara.
+- 28-nov 12:40 PC1: panel con filas separadas y esquinas parejas, barra de pestañas aparte; Cobros > "Ver desglose" por cliente (cobros.detalle). Falta publicar (TIENDITA.bat). Pendiente: investigar tiendas (Domino's, Starbucks, etc.).

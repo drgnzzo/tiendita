@@ -1453,3 +1453,19 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(201,138
 .otra-vez__pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .otra-vez__precio { font-weight: 800; color: #B3124F; font-size: 18px; }
 @media (min-width: 900px) { .franja-cuenta { flex-direction: row; align-items: center; } .franja-cuenta__txt { flex: 1; } .franja-cuenta__barra { flex: 0 0 280px; } .otra-vez__item { width: 180px; } }
+
+/* ============================================================
+   ENCABEZADO Y ANCHO UNIFICADOS (Catálogo, Mi cuenta y Panel)
+   Mismo alto, letra, botones y ancho de página en las tres pantallas.
+   ============================================================ */
+:root { --ancho-pag: 1400px; --gut-pag: 32px; }
+@media (min-width: 640px) {
+  .app-header__name { font: 400 22px var(--display, 'Archivo Black', system-ui, sans-serif); letter-spacing: 2px; }
+  .app-header__tab { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; line-height: 20px; padding: 0 16px; }
+  .app-header__actions .pill { font-size: 13px; min-height: 36px; padding: 0 16px; }
+}
+@media (min-width: 1024px) {
+  .app-header { padding-left: max(var(--gut-pag), calc((100% - var(--ancho-pag)) / 2 + var(--gut-pag))); padding-right: max(var(--gut-pag), calc((100% - var(--ancho-pag)) / 2 + var(--gut-pag))); }
+  .app-main { max-width: var(--ancho-pag); padding-left: var(--gut-pag); padding-right: var(--gut-pag); }
+  .app-main h1, .catalogo__title, .perfil h1 { font-size: 28px; }
+}

@@ -142,3 +142,10 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Nuevo menú TIENDITA > Inventario > Saldo inicial (una vez): muestra la lista y, si se confirma, agrega una fila SALDO_INICIAL por producto para que la suma de Movimientos cuadre con el stock actual. No cambia ningún stock. Repetirlo no agrega nada.
 - "Verificar stock" ahora comparte la misma cuenta y sugiere el saldo inicial cuando hay diferencias.
 - 111 pruebas pasan.
+
+## Encabezado unificado (28-nov)
+- Catalogo, Mi cuenta y Panel comparten medidas: --ancho-pag 1400px, gutter 32px, nombre 22px Archivo Black, pestañas 14px/40px alto, botones del encabezado 13px/36px, h1 28px. Cuidar que todas las paginas carguen la misma version de styles.css (v=28) y el panel app.css v=25.
+
+## Panel: orden visual y desglose de Cobros (28-nov, PC1)
+- Filas con 10px de separación; botones/pestañas con esquina redondeada (10px) en vez de píldora; subnav en barra propia separada de la cabecera. app.css?v=27, main.js?v=17, views-admin.js?v=16.
+- Nueva ruta `cobros.detalle` (admin y operador): compras pendientes por día + pagos. Botón "Ver desglose" en Cobros. 113 pruebas OK. Sin publicar: correr TIENDITA.bat.

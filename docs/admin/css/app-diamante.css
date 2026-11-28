@@ -391,3 +391,25 @@ a.btn { text-decoration: none; }
   #inv-vistas .btn { flex: 1 1 calc(50% - 8px); }
 }
 .fila-admin__acc label.btn::after { display: none; }
+
+/* ---------- Medidas iguales a la tienda (Catálogo y Mi cuenta) ---------- */
+:root { --ancho: 1400px; }
+
+/* ---------- Orden visual del panel (28-nov): espacio entre filas, esquinas parejas, barra de pestañas ---------- */
+:root { --r-btn: 10px; --r-chip: 8px; }
+.fila-admin + .fila-admin, .renglon + .renglon { margin-top: 10px; }
+section > .fila-admin + .fila-admin, section > .renglon + .renglon { margin-top: 10px; }
+.btn, .salir, .subnav a, .nav a, .barra-productos input { border-radius: var(--r-btn); }
+.yo, .sello, .seccion-admin__titulo small { border-radius: var(--r-chip); }
+.subnav { padding: 10px; margin: 0 0 24px; background: rgba(0,0,0,.22); border: 2px solid var(--borde); border-radius: var(--r); }
+.subnav a { background: transparent; border-color: transparent; }
+.subnav a:hover { background: rgba(255,255,255,.08); }
+.subnav a[aria-current="page"] { background: var(--sel); color: var(--on-sel); border-color: var(--sel); }
+.subnav .subnav__aparte, .subnav .subnav__aparte[aria-current="page"] { border: 0; background: none; color: var(--texto-2); }
+.cabecera { border-bottom-width: 4px; margin-bottom: 8px; }
+.cabecera .nav a[aria-current="page"] { box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.desglose-dia { margin-top: 10px; }
+.desglose-dia .renglon { min-height: 48px; padding: 8px 14px; border-radius: var(--r) var(--r) 0 0; }
+.desglose-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; font-size: 14px; border: 2px solid var(--borde); border-top: 0; background: rgba(255,255,255,.03); }
+.desglose-item:last-child { border-radius: 0 0 var(--r) var(--r); }
+.hoja__cuerpo h3 { font: 400 16px var(--display); margin: 18px 0 8px; }
