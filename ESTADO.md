@@ -155,3 +155,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Panel: pestañas En venta / Agotados / Quedan pocos / Archivados con conteo; Reportes > "Descargar CSV del mes". app.css?v=28, main.js?v=18, views-admin.js?v=17.
 - Premios/puntos: APAGADO (no construido) hasta orden del usuario. Escáner: apagado.
 - 114 pruebas OK. Capturas probadas a 390/820/1440 px.
+
+## Ejecucion automatica cada 5 minutos (28-nov, PC1) — NO probada en Windows todavia
+- Archivos: AUTO-INSTALAR.bat (programa la tarea "TienditaAuto" cada 5 min), AUTO-DETENER.bat, _auto.bat, _auto_oculto.vbs (sin ventanas). Resultado en logs\auto_estado.txt y logs\auto.log.
+- Reglas de _auto.bat: solo publica si hay cambios o commits sin subir; no corre si hay otra ejecucion, git ocupado, TIENDITA.bat abierto o archivos guardados hace <60 s; tras un fallo no reintenta hasta que cambie algo. Usa TIENDITA.bat subir (pruebas incluidas).
