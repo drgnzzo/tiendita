@@ -1470,3 +1470,31 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(143,166
   .app-main { max-width: var(--ancho-pag); padding-left: var(--gut-pag); padding-right: var(--gut-pag); }
   .app-main h1, .catalogo__title, .perfil h1 { font-size: 28px; }
 }
+
+
+/* ---------- Fase A (28-nov): esquinas parejas, tokens y piezas nuevas ---------- */
+:root { --r-btn: 12px; --r-chip: 10px; }
+.btn, .chip { border-radius: var(--r-btn); }
+.chip { border-radius: var(--r-chip); }
+.pill { border-radius: var(--r-chip); }
+.search-bar, .search-bar input { border-radius: var(--r-btn); }
+.activos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.activos[hidden] { display: none; }
+.activos__n { font-size: 13px; color: var(--gris-texto, #5a5a5a); margin-right: 4px; }
+.chip--quitar { display: inline-flex; align-items: center; gap: 6px; background: var(--rosa-cream); }
+.chip--quitar::after { content: "\00d7"; font-size: 16px; line-height: 1; }
+.chip--link { border: 0; background: none; text-decoration: underline; padding: 7px 6px; }
+.otra-vez__cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.otra-vez__cab .otra-vez__titulo { margin: 0; }
+.otra-vez--pop { margin-top: 0; }
+.sheet__resumen { margin-top: 16px; padding: 14px 16px; border: 2px solid var(--negro); border-radius: var(--r-md); background: var(--rosa-cream); display: grid; gap: 8px; }
+.sheet__fila { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.sheet__fila strong { font-variant-numeric: tabular-nums; }
+.sheet__medidor { height: 10px; border: 2px solid var(--negro); border-radius: 6px; background: var(--blanco); overflow: hidden; }
+.sheet__medidor i { display: block; height: 100%; background: var(--rojo, #2467BE); }
+.sheet__aviso { font-size: 13px; font-weight: 600; color: #0B3E82; }
+.sheet__listo { text-align: center; padding: 8px 0 4px; }
+.sheet__listo h2 { margin: 0 0 4px; }
+.sheet__lista { text-align: left; margin: 14px 0; display: grid; gap: 6px; }
+.sheet .btn { min-height: 48px; }
+.sheet__qty-btn { min-width: 44px; min-height: 44px; border-radius: var(--r-btn); }

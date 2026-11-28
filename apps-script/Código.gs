@@ -676,7 +676,21 @@ function _seguroCelda(v) {
 // ---------- Endpoints de clientes ----------
 
 function apiCatalogo() {
-  return { ok: true, productos: _publicos(listarProductos()) };
+  return { ok: true, productos: _publicos(listarProductos()), populares: _popularesSemana(6) };
+}
+
+// SKUs más pedidos en los últimos 14 días (todos los clientes), del más al menos pedido.
+function _popularesSemana(n) {
+  const ventas = _memoSS(CONFIG.HOJAS.VENTAS);
+  const desde = Date.now() - 14 * 86400000;
+  const cuenta = {};
+  for (let i = 1; i < ventas.length; i++) {
+    const ts = ventas[i][1] instanceof Date ? ventas[i][1].getTime() : 0;
+    if (ts < desde) continue;
+    const sku = String(ventas[i][3]);
+    cuenta[sku] = (cuenta[sku] || 0) + (Number(ventas[i][5]) || 0);
+  }
+  return Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]).slice(0, n || 6);
 }
 
 function apiBuscar(q) {

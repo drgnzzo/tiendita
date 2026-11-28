@@ -10,8 +10,8 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=28" data-tema-css="perla">
-  <link rel="stylesheet" href="./styles-diamante.css?v=28" data-tema-css="diamante" media="not all">
+  <link rel="stylesheet" href="./styles.css?v=29" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles-diamante.css?v=29" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
 </head>
@@ -49,12 +49,20 @@
           <input id="search" type="search" placeholder="Buscar producto..." autocomplete="off">
         </div>
         <div id="filtros" class="filtros-cat" aria-label="Categorías"></div>
+        <div id="activos" class="activos" hidden></div>
       </div>
 
       <div id="otraVez" class="otra-vez hidden">
-        <h2 class="otra-vez__titulo">Lo que más llevas</h2>
+        <div class="otra-vez__cab">
+          <h2 class="otra-vez__titulo">Lo que más llevas</h2>
+          <button type="button" id="btnRepetir" class="btn btn--tiny hidden">Repetir mi última compra</button>
+        </div>
         <div id="otraVezLista" class="otra-vez__lista"></div>
 
+      </div>
+      <div id="populares" class="otra-vez otra-vez--pop hidden">
+        <h2 class="otra-vez__titulo">Lo más pedido esta semana</h2>
+        <div id="popularesLista" class="otra-vez__lista"></div>
       </div>
 
       <div id="estadoCarga" class="catalogo">
@@ -135,10 +143,12 @@
         <span class="sheet__total-label">Se suma a tu cuenta</span>
         <span class="sheet__total-value" id="sheetTotal">$0.00</span>
       </div>
-      <div style="display:flex;gap:8px;margin-top:24px">
+      <div id="sheetResumen" class="sheet__resumen"></div>
+      <div id="sheetBotones" style="display:flex;gap:8px;margin-top:24px">
         <button id="btnCerrarSheet" class="btn btn--ghost" style="flex:1">Seguir</button>
         <button id="btnConfirmar" class="btn btn--rojo" style="flex:2">Confirmar compra</button>
       </div>
+      <div id="sheetListo" class="sheet__listo hidden"></div>
     </div>
   </div>
 
@@ -168,6 +178,7 @@
     if (!session) throw new Error('redirigiendo');
 
     let productos = [];
+    let popularesSku = [];
     let categoriaActiva = 'todos';
     let textoBusqueda = '';
 
@@ -196,6 +207,7 @@
         return;
       }
 
+      popularesSku = res.populares || [];
       productos = (res.productos || []).filter(p => p.stock > 0);   // lo agotado no se muestra
       if (productos.length === 0) {
         elVacio.classList.remove('hidden');
@@ -242,6 +254,7 @@
 
     // "Lo que más llevas": con tus compras anteriores, los 6 productos que más te llevas y que hoy hay.
     let habituales = [];
+    let ultimaCompra = [];   // [{sku, cantidad}] de tu compra más reciente
     async function cargarHabituales() {
       try {
         const res = await api.perfil(session.correo);
@@ -253,6 +266,10 @@
         const cuenta = {};
         (res.historial || []).forEach(v => { cuenta[v.sku] = (cuenta[v.sku] || 0) + (Number(v.cantidad) || 1); });
         habituales = productos.filter(p => cuenta[p.sku] && p.stock > 0).sort((a, b) => cuenta[b.sku] - cuenta[a.sku]).slice(0, 6);
+        const grupos = {};
+        (res.historial || []).forEach(v => { const k = String(v.id || '').split('-')[0]; if (k) (grupos[k] = grupos[k] || []).push(v); });
+        const ult = Object.keys(grupos).sort().pop();
+        ultimaCompra = ult ? grupos[ult].map(v => ({ sku: v.sku, cantidad: Number(v.cantidad) || 1 })) : [];
         pintarHabituales();
       } catch (_) { /* si falla, el catálogo sigue igual */ }
     }
@@ -261,6 +278,7 @@
       const ver = habituales.length > 0 && categoriaActiva === 'todos' && !textoBusqueda;
       el.classList.toggle('hidden', !ver);
       if (!ver) return;
+      document.getElementById('btnRepetir').classList.toggle('hidden', tiendita_escaner.ACTIVO || ultimaCompra.length === 0);
       document.getElementById('otraVezLista').innerHTML = habituales.map(p =>
         '<div class="otra-vez__item"><div class="otra-vez__nombre">' + tiendita.esc(p.nombre) + '</div>' +
         '<div class="otra-vez__pie"><span class="otra-vez__precio">' + tiendita.pesosCorto(p.precio) + '</span>' +
@@ -273,8 +291,60 @@
       if (principal) principal.click();
     });
 
+    function pintarActivos(n) {
+      const el = document.getElementById('activos');
+      const hay = categoriaActiva !== 'todos' || textoBusqueda;
+      el.hidden = !hay;
+      if (!hay) { el.innerHTML = ''; return; }
+      el.innerHTML = '<span class="activos__n">' + n + (n === 1 ? ' producto' : ' productos') + '</span>' +
+        (categoriaActiva !== 'todos' ? '<button type="button" class="chip chip--quitar" data-quitar="cat" aria-label="Quitar filtro ' + tiendita.esc(categoriaActiva) + '">' + tiendita.esc(categoriaActiva) + '</button>' : '') +
+        (textoBusqueda ? '<button type="button" class="chip chip--quitar" data-quitar="q" aria-label="Quitar búsqueda">“' + tiendita.esc(textoBusqueda) + '”</button>' : '') +
+        '<button type="button" class="chip chip--link" data-quitar="todo">Quitar todo</button>';
+    }
+    document.getElementById('activos').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quitar]');
+      if (!b) return;
+      const k = b.dataset.quitar;
+      if (k === 'cat' || k === 'todo') categoriaActiva = 'todos';
+      if (k === 'q' || k === 'todo') { textoBusqueda = ''; elSearch.value = ''; }
+      renderFiltros();
+      renderCatalogo();
+    });
+
+    function pintarPopulares() {
+      const el = document.getElementById('populares');
+      const lista = popularesSku.map(sku => productos.find(p => p.sku === sku)).filter(Boolean).slice(0, 6);
+      const ver = lista.length >= 3 && categoriaActiva === 'todos' && !textoBusqueda;
+      el.classList.toggle('hidden', !ver);
+      if (!ver) return;
+      document.getElementById('popularesLista').innerHTML = lista.map(p =>
+        '<div class="otra-vez__item"><div class="otra-vez__nombre">' + tiendita.esc(p.nombre) + '</div>' +
+        '<div class="otra-vez__pie"><span class="otra-vez__precio">' + tiendita.pesosCorto(p.precio) + '</span>' +
+        '<button type="button" class="btn btn--primary btn--tiny" data-otra="' + tiendita.esc(p.sku) + '">Llevar</button></div></div>').join('');
+    }
+    document.getElementById('popularesLista').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-otra]');
+      if (!b) return;
+      const principal = elCatalogo.querySelector('button[data-sku="' + b.dataset.otra + '"]');
+      if (principal) principal.click();
+    });
+
+    document.getElementById('btnRepetir').addEventListener('click', () => {
+      let n = 0;
+      ultimaCompra.forEach(it => {
+        const p = productos.find(x => x.sku === it.sku);
+        if (!p || p.stock <= 0) return;
+        for (let i = 0; i < Math.min(it.cantidad, p.stock); i++) tiendita.addToCart(p.sku, p.nombre, p.precio);
+        n++;
+      });
+      renderCart();
+      if (n === 0) { tiendita.toast('Esos productos hoy no están disponibles.', 'warn'); return; }
+      abrirSheet();
+    });
+
     function renderCatalogo() {
       pintarHabituales();
+      pintarPopulares();
       let filtrados = categoriaActiva === 'todos'
         ? productos.slice()
         : productos.filter(p => p.categoria === categoriaActiva);
@@ -287,6 +357,7 @@
         );
       }
 
+      pintarActivos(filtrados.length);
       if (filtrados.length === 0) {
         elCatalogo.innerHTML = '';
         elNoMatch.classList.remove('hidden');
@@ -442,14 +513,39 @@
     const elSheetItems = document.getElementById('sheetItems');
     const elSheetTotal = document.getElementById('sheetTotal');
 
-    function abrirSheet() { renderSheet(); elSheet.classList.add('is-visible'); }
+    function vistaSheet(listo) {
+      document.querySelector('.sheet__title').classList.toggle('hidden', listo);
+      ['sheetItems', 'sheetResumen', 'sheetBotones'].forEach(id => document.getElementById(id).classList.toggle('hidden', listo));
+      document.querySelector('.sheet__total').classList.toggle('hidden', listo);
+      document.getElementById('sheetListo').classList.toggle('hidden', !listo);
+    }
+    function abrirSheet() { vistaSheet(false); document.getElementById('btnConfirmar').textContent = 'Confirmar compra'; renderSheet(); elSheet.classList.add('is-visible'); }
     function cerrarSheet() { elSheet.classList.remove('is-visible'); }
+
+    // Antes de confirmar: cuánto debes hoy, cuánto quedarías y si te pasas del límite. Sin sorpresas.
+    function pintarResumen() {
+      const el = document.getElementById('sheetResumen');
+      const btn = document.getElementById('btnConfirmar');
+      const total = tiendita.cartTotal();
+      const deu = Number(session.deudaAcumulada) || 0, lim = Number(session.limiteCredito) || 0;
+      const nueva = deu + total;
+      const pct = lim > 0 ? Math.max(0, Math.min(100, Math.round(nueva * 100 / lim))) : 0;
+      const pasa = lim > 0 && nueva > lim + 0.001;
+      el.innerHTML =
+        '<div class="sheet__fila"><span>Debes hoy</span><strong>' + tiendita.pesos(deu) + '</strong></div>' +
+        '<div class="sheet__fila"><span>Esta compra</span><strong>' + tiendita.pesos(total) + '</strong></div>' +
+        '<div class="sheet__fila"><span><b>Quedarías en</b></span><strong>' + tiendita.pesos(nueva) + (lim > 0 ? ' de ' + tiendita.pesos(lim) : '') + '</strong></div>' +
+        (lim > 0 ? '<div class="sheet__medidor" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' : '') +
+        (pasa ? '<div class="sheet__aviso">Te pasas de tu límite por ' + tiendita.pesos(nueva - lim) + '. Quita algo del carrito o paga primero.</div>' : '');
+      btn.disabled = pasa;
+    }
 
     function renderSheet() {
       const cart = tiendita.getCart();
       if (cart.length === 0) {
         elSheetItems.innerHTML = '<p style="color:#6B7280;text-align:center;padding:24px">Tu carrito está vacío.</p>';
         elSheetTotal.textContent = '$0.00';
+        pintarResumen();
         return;
       }
       elSheetItems.innerHTML = cart.map(it => `
@@ -466,6 +562,7 @@
         </div>
       `).join('');
       elSheetTotal.textContent = tiendita.pesos(tiendita.cartTotal());
+      pintarResumen();
 
       elSheetItems.querySelectorAll('button[data-sku]').forEach(b => {
         b.addEventListener('click', () => {
@@ -499,6 +596,7 @@
       btn.textContent = 'Procesando...';
 
       const items = cart.map(it => ({ sku: it.sku, cantidad: it.cantidad }));
+      const totalCompra = tiendita.cartTotal();
       const res = await api.comprar(session.correo, items);
 
       if (res.ok) {
@@ -507,9 +605,17 @@
         tiendita.clearCart();
         renderCart();
         renderDeuda();
-        cerrarSheet();
+        const lim = Number(session.limiteCredito) || 0;
+        document.getElementById('sheetListo').innerHTML =
+          '<h2>¡Listo!</h2><p>Se sumó a tu cuenta.</p>' +
+          '<div class="sheet__lista">' + cart.map(it => '<div class="sheet__fila"><span>' + it.cantidad + ' × ' + tiendita.esc(it.nombre) + '</span><strong>' + tiendita.pesos(it.cantidad * it.precio) + '</strong></div>').join('') + '</div>' +
+          '<div class="sheet__resumen"><div class="sheet__fila"><span>Esta compra</span><strong>' + tiendita.pesos(totalCompra) + '</strong></div>' +
+          '<div class="sheet__fila"><span><b>Tu nueva deuda</b></span><strong>' + tiendita.pesos(res.deudaNueva) + '</strong></div>' +
+          (lim > 0 ? '<div class="sheet__fila"><span>Aún puedes llevarte</span><strong>' + tiendita.pesos(Math.max(0, lim - res.deudaNueva)) + '</strong></div>' : '') + '</div>' +
+          '<button type="button" id="btnListo" class="btn btn--rojo btn--ancho" style="width:100%;margin-top:16px">Listo</button>';
+        vistaSheet(true);
+        document.getElementById('btnListo').addEventListener('click', cerrarSheet);
         tiendita.confetti(100);
-        tiendita.toast('¡Listo! Tu nueva deuda: ' + tiendita.pesos(res.deudaNueva));
         // refrescar catalogo para reflejar stock actualizado
         elCarga.classList.remove('hidden');
         elCatalogo.classList.add('hidden');

@@ -149,3 +149,9 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## Panel: orden visual y desglose de Cobros (28-nov, PC1)
 - Filas con 10px de separación; botones/pestañas con esquina redondeada (10px) en vez de píldora; subnav en barra propia separada de la cabecera. app.css?v=27, main.js?v=17, views-admin.js?v=16.
 - Nueva ruta `cobros.detalle` (admin y operador): compras pendientes por día + pagos. Botón "Ver desglose" en Cobros. 113 pruebas OK. Sin publicar: correr TIENDITA.bat.
+
+## Fases A-D (28-nov, PC1) — sin publicar
+- Tienda: esquinas 12px (botones/chips), chips de filtro activos con "quitar", "Lo más pedido esta semana" (backend `populares`, 14 días), "Repetir mi última compra", resumen previo en el carrito (debes hoy / esta compra / quedarías + medidor; bloquea si pasa el límite) y hoja de confirmación. styles.css?v=29, sw tiendita-v48.
+- Panel: pestañas En venta / Agotados / Quedan pocos / Archivados con conteo; Reportes > "Descargar CSV del mes". app.css?v=28, main.js?v=18, views-admin.js?v=17.
+- Premios/puntos: APAGADO (no construido) hasta orden del usuario. Escáner: apagado.
+- 114 pruebas OK. Capturas probadas a 390/820/1440 px.

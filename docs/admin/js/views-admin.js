@@ -120,7 +120,7 @@ async function vResumen(c) {
 // ====================== INVENTARIO ======================
 
 let invFiltro = '';
-let invVista = 'venta'; // 'venta' | 'archivados'
+let invVista = 'venta'; // 'venta' | 'agotados' | 'pocos' | 'archivados'
 let invSel = null; // null = normal; Set de SKU = modo "Elegir varios"
 
 async function vInventario(c) {
@@ -140,16 +140,22 @@ async function vInventario(c) {
     <div class="acciones-barra" id="inv-vistas"></div>
     <div id="inv-lista"></div>`);
   const nVenta = prods.filter((p) => p.activo).length, nArch = prods.length - nVenta;
+  const nAgot = prods.filter((p) => p.activo && p.stock === 0).length;
+  const nPocos = prods.filter((p) => p.activo && p.stock > 0 && p.stock <= p.stockMinimo).length;
   const visiblesAhora = () => {
     const q = invFiltro.trim().toLowerCase();
-    return prods.filter((p) => (!q || (p.nombre + p.categoria + p.sku).toLowerCase().includes(q)) && (invVista === 'archivados' ? !p.activo : p.activo));
+    const estado = (p) => invVista === 'archivados' ? !p.activo
+      : !p.activo ? false
+      : invVista === 'agotados' ? p.stock === 0
+      : invVista === 'pocos' ? p.stock > 0 && p.stock <= p.stockMinimo
+      : true;
+    return prods.filter((p) => (!q || (p.nombre + p.categoria + p.sku).toLowerCase().includes(q)) && estado(p));
   };
   const pintarBarra = () => {
     const archivados = invVista === 'archivados';
     const n = invSel ? invSel.size : 0;
     mount($('#inv-vistas', c), html`
-      <button class="btn ${archivados ? 'btn--suave' : 'btn--rojo'} btn--chico" data-vista="venta">En venta (${nVenta})</button>
-      <button class="btn ${archivados ? 'btn--rojo' : 'btn--suave'} btn--chico" data-vista="archivados">Archivados (${nArch})</button>
+      ${[['venta', 'En venta', nVenta], ['agotados', 'Agotados', nAgot], ['pocos', 'Quedan pocos', nPocos], ['archivados', 'Archivados', nArch]].map(([v, t, n]) => html`<button class="btn ${invVista === v ? 'btn--rojo' : 'btn--suave'} btn--chico" data-vista="${v}" aria-pressed="${invVista === v}">${t} (${n})</button>`)}
       ${puede('prod.guardar') ? (invSel ? html`
         <button class="btn btn--rojo btn--chico" data-a="sel-aplicar" ${n ? '' : raw('disabled')}>${archivados ? 'Sacar del archivo' : 'Archivar'} (${n})</button>
         <button class="btn btn--suave btn--chico" data-a="sel-todos">Elegir todos</button>
@@ -176,7 +182,7 @@ async function vInventario(c) {
         </div>`;
     };
     mount($('#inv-lista', c), grupos.length === 0
-      ? (archivados ? vacio('No hay productos archivados', 'Archiva los que no vas a vender por un tiempo desde Editar.') : vacio('Sin resultados'))
+      ? (archivados ? vacio('No hay productos archivados', 'Archiva los que no vas a vender por un tiempo desde Editar.') : invVista === 'agotados' ? vacio('Nada agotado', 'Todo tiene piezas.') : invVista === 'pocos' ? vacio('Nada por acabarse') : vacio('Sin resultados'))
       : html`${grupos.map((g) => html`
       <section class="seccion-admin"><h2 class="seccion-admin__titulo">${g.cat} <small>${g.items.length}</small></h2>${g.items.map(fila)}</section>`)}`);
   };
@@ -660,6 +666,16 @@ let repMes = '';
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const nombreMes = (m) => { const [a, n] = m.split('-'); return MESES[Number(n) - 1] + ' ' + a; };
 
+// CSV con acentos correctos para Excel (BOM) y comillas escapadas.
+function descargarCsv(nombre, filas) {
+  const celda = (v) => { const t = String(v === undefined || v === null ? '' : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const texto = '\ufeff' + filas.map((f) => f.map(celda).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
 async function vReportes(c) {
   mount(c, cargando());
   const r = await api('reporte.mes', repMes ? { mes: repMes } : {});
@@ -671,6 +687,7 @@ async function vReportes(c) {
     <div class="acciones-barra">
       <div class="campo" style="margin:0;max-width:260px"><label for="rep-mes" class="solo-lector">Mes</label>
         <select id="rep-mes">${r.meses.map((m) => html`<option value="${m}" ${m === r.mes ? raw('selected') : ''}>${nombreMes(m)}</option>`)}</select></div>
+      <button class="btn btn--suave" data-a="csv">Descargar CSV del mes</button>
       ${puede('reporte.enviar') ? html`<button class="btn btn--suave" data-a="reporte">Enviar reporte del día</button>` : ''}
     </div>
     <div class="caja">
@@ -745,6 +762,11 @@ async function vReportes(c) {
     });
   });
   $('#rep-mes', c).addEventListener('change', (e) => { repMes = e.target.value; vReportes(c); });
+  on(c, 'click', '[data-a="csv"]', () => descargarCsv('tiendita-' + r.mes + '.csv', [
+    ['Mes', r.mes], ['Vendido', r.ventas], ['Ganancia estimada', r.ganancia], ['Cobrado', r.cobrado], ['Por cobrar hoy', r.porCobrarHoy], [],
+    ['Día', 'Vendido'], ...r.porDia.map((m, i) => [i + 1, m]), [],
+    ['Producto', 'Piezas', 'Monto'], ...r.topProductos.map((x) => [x.nombre, x.piezas, x.monto]), [],
+    ['Cliente', 'Piezas', 'Monto'], ...r.topClientes.map((x) => [x.nombre, x.piezas, x.monto])]));
   on(c, 'click', '[data-a="reporte"]', async (b) => {
     const res = await ocupado(b, 'Enviando…', () => api('reporte.enviar'));
     toast(res.ok ? res.mensaje : res.error, res.ok ? 'ok' : 'error');

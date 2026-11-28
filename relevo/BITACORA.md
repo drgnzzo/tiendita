@@ -31,3 +31,8 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - 26-nov 12:45 PC2: parche de PC1 (archivar, pestañas) aplicado a mano.
 - 25-nov PC2: onEdit + Saldo inicial; Piezas existentes; Escanear con la cámara.
 - 28-nov 12:40 PC1: panel con filas separadas y esquinas parejas, barra de pestañas aparte; Cobros > "Ver desglose" por cliente (cobros.detalle). Falta publicar (TIENDITA.bat). Pendiente: investigar tiendas (Domino's, Starbucks, etc.).
+- 28-nov 12:50 PC1: investigacion de Domino's/Starbucks/McDonald's/Shopify hecha; informe en proyecto claude/investigacion-tiendas-28-nov.md. Propuestas: lo de siempre, medidor de credito, filtros por pestana y acciones en bloque en panel.
+- 28-nov 13:05 PC1: investigacion ampliada a Walmart, Chedraui, OXXO/Spin, 7-Eleven, La Comer/Soriana en proyecto claude/investigacion-tiendas-28-nov.md (parte 2). Patrones comunes: lo de siempre, saldo visible, codigo rapido, premios, escaner, listas.
+- 28-nov 13:25 PC1: investigacion 3 (Apple, Samsung, Mercado Libre, Amazon/Baymard, Liverpool) en proyecto claude/investigacion-tecnologia-ui-ux-28-nov.md. Usuario: ok a todo MENOS premios (apagado hasta nueva orden); aun NO implementar, esperar mas consultas.
+- 28-nov 13:50 PC1: investigacion 4 (Steam, Epic, EA, Riot, Steamworks, checkout Baymard) en proyecto claude/investigacion-juegos-checkout-28-nov.md; incluye lista de implementacion por fases A-D. Esperando 'ok empezar'. Premios apagado.
+- 28-nov 15:45 PC1: fases A-D hechas en carpeta (tienda: chips quitar, populares, repetir, resumen+confirmacion; panel: pestanas de estado, CSV). Sin publicar: correr TIENDITA.bat. Pedido nuevo: ejecucion automatica cada 5 min.

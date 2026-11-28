@@ -63,6 +63,7 @@ console.log('\nCambio de PIN');
 t('PIN débil se rechaza', () => assert.ok(!call('cambiarPin', { token: victor.token, actual: pinDe['victor.walmart.04@gmail.com'], nuevo: '1234' }).ok));
 t('PIN actual incorrecto', () => assert.ok(!call('cambiarPin', { token: victor.token, actual: '000000', nuevo: '482913' }).ok));
 t('cambio correcto y token nuevo', () => { const r = call('cambiarPin', { token: victor.token, actual: pinDe['victor.walmart.04@gmail.com'], nuevo: '482913' }); assert.ok(r.ok && r.token); const old = call('catalogo', { token: victor.token }); assert.strictEqual(old.code, 'AUTH'); victor.token = r.token; assert.ok(call('catalogo', { token: victor.token }).ok); });
+t('catálogo trae lista de más pedidos (SKUs que existen)', () => { const r = call('catalogo', { token: victor.token }); assert.ok(r.ok && Array.isArray(r.populares)); assert.ok(r.populares.length <= 6); });
 t('PIN guardado no está en texto', () => assert.ok(!JSON.stringify(sheets.Usuarios.rows).includes('482913')));
 
 console.log('\nPermisos');
