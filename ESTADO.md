@@ -159,3 +159,9 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## Ejecucion automatica cada 5 minutos (28-nov, PC1) — NO probada en Windows todavia
 - Archivos: AUTO-INSTALAR.bat (programa la tarea "TienditaAuto" cada 5 min), AUTO-DETENER.bat, _auto.bat, _auto_oculto.vbs (sin ventanas). Resultado en logs\auto_estado.txt y logs\auto.log.
 - Reglas de _auto.bat: solo publica si hay cambios o commits sin subir; no corre si hay otra ejecucion, git ocupado, TIENDITA.bat abierto o archivos guardados hace <60 s; tras un fallo no reintenta hasta que cambie algo. Usa TIENDITA.bat subir (pruebas incluidas).
+
+
+## Medidas unificadas tienda y panel (28-nov)
+- Mismas medidas en tienda y panel: boton 44px (chico 40), campo 48px, esquinas 12/10, titulo 24px movil y 28px desde 640px, marca 18px movil y 22px, margen lateral 16/24/32 y ancho 1400px. El color del panel no cambia.
+- Bloque 'Medidas unificadas' al final de docs/styles.css y docs/admin/css/app.css. Versiones: styles ?v=30, app.css ?v=29, sw tiendita-v49.
+- Probado a 390/820/1440 sin desbordes. Falta ver en dispositivos reales.

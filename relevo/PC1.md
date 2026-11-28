@@ -69,3 +69,9 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 ## Cierre 28-nov 12:40
 - Hecho: orden visual del panel, desglose de Cobros, encabezado unificado (todo sin publicar).
 - Pendiente: publicar con TIENDITA.bat; investigación de otras tiendas (Domino's, McDonald's, Starbucks, Shopify) y su informe.
+
+
+## Cierre 28-nov 17:00
+- Hecho: fases A-D y ejecucion cada 5 min publicadas; medidas unificadas tienda/panel (ver ESTADO.md).
+- Pendiente: AUTO-INSTALAR.bat y revisar logs\auto_estado.txt; opinion del usuario tras Ctrl+F5; link de su repo de tienda.
+- Continuar: correr TIENDITA.bat para publicar las medidas.

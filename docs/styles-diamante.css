@@ -1498,3 +1498,22 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(143,166
 .sheet__lista { text-align: left; margin: 14px 0; display: grid; gap: 6px; }
 .sheet .btn { min-height: 48px; }
 .sheet__qty-btn { min-width: 44px; min-height: 44px; border-radius: var(--r-btn); }
+
+
+/* ---------- Medidas unificadas (28-nov): mismas alturas, letra, esquinas y margenes que el panel ---------- */
+:root { --r-btn: 12px; --r-chip: 10px; --h-btn: 44px; --h-btn-chico: 40px; --h-campo: 48px; --gut-pag: 16px; }
+@media (min-width: 640px)  { :root { --gut-pag: 24px; } }
+@media (min-width: 1024px) { :root { --gut-pag: 32px; } }
+.btn { min-height: var(--h-btn); font-size: 14px; }
+.btn--tiny { min-height: var(--h-btn-chico); font-size: 13px; padding-left: 14px; padding-right: 14px; }
+.btn--big { min-height: 52px; }
+.input, .search-bar input, .sugerencia-form textarea { border-radius: var(--r-btn); font-size: 16px; }
+.input, .search-bar input { min-height: var(--h-campo); }
+.app-header__tab { border-radius: var(--r-btn); }
+.app-main .catalogo__title, .app-main h1, .perfil h1 { font-size: 24px; line-height: 1.15; }
+@media (min-width: 640px) {
+  .btn { font-size: 15px; }
+  .app-main .catalogo__title, .app-main h1, .perfil h1 { font-size: 28px; }
+  .app-main { padding-top: 24px; }
+}
+@media (max-width: 639px) { .app-header__name { font-size: 18px; } }

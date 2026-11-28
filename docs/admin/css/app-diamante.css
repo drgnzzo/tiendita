@@ -419,3 +419,19 @@ section > .fila-admin + .fila-admin, section > .renglon + .renglon { margin-top:
 #inv-vistas .btn[aria-pressed="true"] { box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
 .hoja .btn, .acciones-barra .btn { min-height: 44px; }
 .btn--chico { min-height: 40px; }
+
+/* ---------- Medidas unificadas (28-nov): mismas alturas, letra, esquinas y margenes que la tienda. El color NO cambia. ---------- */
+:root { --r-btn: 12px; --r-chip: 10px; --h-btn: 44px; --h-btn-chico: 40px; --h-campo: 48px; --gutter: 16px; }
+@media (min-width: 640px)  { :root { --gutter: 24px; } }
+@media (min-width: 1024px) { :root { --gutter: 32px; } }
+.btn { min-height: var(--h-btn); font-size: 14px; }
+.btn--chico { min-height: var(--h-btn-chico); font-size: 13px; }
+input, select, textarea { min-height: var(--h-campo); border-radius: var(--r-btn); }
+input[type="checkbox"] { min-height: 22px; }
+.titulo h1 { font-size: 24px; line-height: 1.15; }
+.marca__n { font-size: 22px; }
+@media (min-width: 640px) {
+  .btn { font-size: 15px; }
+  .titulo h1 { font-size: 28px; }
+}
+@media (max-width: 639px) { .marca__n { font-size: 18px; } }
