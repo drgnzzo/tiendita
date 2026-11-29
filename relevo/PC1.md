@@ -106,3 +106,6 @@ Hecho: preset Cloudinary + boton Subir foto (views-admin.js v19, sw v63). Pendie
 
 ## 29-nov - Scroll en login
 Arreglado (styles.css v40, sw v64). 
+
+## 29-nov - Subnav
+Secciones y Usuarios juntos a la derecha; sin salto en hover (admin app.css v35, sw v65).
