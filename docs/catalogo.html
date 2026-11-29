@@ -174,6 +174,7 @@
 
     let productos = [];
     let popularesSku = [];
+    let perfilPendiente = null;
     let categoriaActiva = 'todos';
     let textoBusqueda = '';
 
@@ -193,6 +194,8 @@
     renderDeuda();
 
     async function cargarCatalogo() {
+      // El perfil se pide al mismo tiempo que el catálogo (antes esperaba a que terminara).
+      perfilPendiente = api.perfil(session.correo).catch(() => null);
       const res = await api.catalogo();
       elCarga.classList.add('hidden');
 
@@ -252,8 +255,9 @@
     let ultimaCompra = [];   // [{sku, cantidad}] de tu compra más reciente
     async function cargarHabituales() {
       try {
-        const res = await api.perfil(session.correo);
-        if (!res.ok) return;
+        const res = await (perfilPendiente || api.perfil(session.correo));
+        perfilPendiente = null;
+        if (!res || !res.ok) return;
         Object.assign(session, res.usuario || {});
         tiendita.setSession(session);
         renderDeuda();

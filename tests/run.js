@@ -79,6 +79,7 @@ t('cliente compra y baja stock + deuda + movimiento', () => {
   assert.strictEqual(sheets.Productos.rows[1][5], 1);
   const mov = sheets.Movimientos.rows; assert.strictEqual(mov[mov.length - 1][4], 'VENTA'); assert.strictEqual(mov[mov.length - 1][5], -2);
 });
+t('lo más pedido se actualiza tras una compra (la caché se limpia)', () => { const r = call('catalogo', { token: eric.token }); assert.ok(r.ok && r.populares.includes('COC-355'), JSON.stringify(r.populares)); });
 t('doble toque (mismo reqId) no repite la compra', () => { const r = call('comprar', { token: eric.token, reqId: 'a1', items: [{ sku: 'COC-355', cantidad: 2 }] }); assert.ok(r.ok); assert.strictEqual(sheets.Productos.rows[1][5], 1); });
 t('stock insuficiente se rechaza', () => assert.strictEqual(call('comprar', { token: eric.token, items: [{ sku: 'COC-355', cantidad: 5 }] }).code, 'OUT_OF_STOCK'));
 t('límite de crédito se respeta', () => assert.strictEqual(call('comprar', { token: eric.token, items: [{ sku: 'MZP-GIG', cantidad: 2 }, { sku: 'COC-355', cantidad: 1 }] }).ok, true));

@@ -86,3 +86,7 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 ## 28-nov 18:50
 - Hecho: 'Llevar' a 44px decidido; uniformidad 44/40px y letra minima 12px; tablet con filas compactas.
 - Pendiente: lentitud de Mi cuenta/historial (8-10 s con datos reales; Apps Script); siguiente tema a elegir por el usuario.
+
+
+## 28-nov 19:50
+- Hecho: velocidad (perfil en paralelo + cache de lo mas pedido). Pendiente: medir de nuevo en la tienda publicada; elegir siguiente tema.

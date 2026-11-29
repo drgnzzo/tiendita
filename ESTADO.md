@@ -181,3 +181,11 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Tablet (700-1023px): catalogo en 2 columnas con filas compactas, igual que escritorio (antes tarjetas gigantes).
 - Versiones: styles ?v=35, app.css ?v=31, sw tiendita-v55.
 - Auditoria automatica: scripts de revision en la carpeta de trabajo de la nube; resultado limpio en 390/820/1440 (sin desbordes, sin objetivos <44 en celular y tablet).
+
+
+## Velocidad de la tienda (28-nov, 19:50)
+- Medido en la tienda publicada (Chrome, cuenta real): catalogo 2.2 s y perfil 1.9 s, uno tras otro (~4 s). Las 8-10 s vistas antes incluian arranque en frio de Apps Script.
+- Mejora 1: catalogo.html pide el perfil al mismo tiempo que el catalogo (antes esperaba). Ahorra ~2 s.
+- Mejora 2: Codigo.gs guarda 'lo mas pedido' 10 min en CacheService (clave pop14:6); se borra en _invalidarCache, o sea en cada compra/venta. El catalogo ya no lee toda la hoja Ventas en cada visita.
+- Prueba nueva: 'lo mas pedido se actualiza tras una compra'. 115 pruebas pasan. sw tiendita-v56.
+- Por medir despues de publicar: tiempos reales con Chrome.

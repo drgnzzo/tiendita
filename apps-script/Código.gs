@@ -68,6 +68,7 @@ function _memoSS(nombreHoja) {
 
 function _invalidarCache() {
   Object.keys(_cacheRequest).forEach(k => delete _cacheRequest[k]);
+  try { CacheService.getScriptCache().remove('pop14:6'); } catch (_) { /* sin cache */ }
 }
 
 function _log(tipo, usuario, mensaje, datos) {
@@ -681,6 +682,12 @@ function apiCatalogo() {
 
 // SKUs más pedidos en los últimos 14 días (todos los clientes), del más al menos pedido.
 function _popularesSemana(n) {
+  const cache = CacheService.getScriptCache();
+  const llave = 'pop14:' + (n || 6);
+  try {
+    const previo = cache.get(llave);
+    if (previo) return JSON.parse(previo);
+  } catch (_) { /* sin cache, se calcula */ }
   const ventas = _memoSS(CONFIG.HOJAS.VENTAS);
   const desde = Date.now() - 14 * 86400000;
   const cuenta = {};
@@ -690,7 +697,9 @@ function _popularesSemana(n) {
     const sku = String(ventas[i][3]);
     cuenta[sku] = (cuenta[sku] || 0) + (Number(ventas[i][5]) || 0);
   }
-  return Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]).slice(0, n || 6);
+  const lista = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]).slice(0, n || 6);
+  try { cache.put(llave, JSON.stringify(lista), 600); } catch (_) { /* no pasa nada */ }
+  return lista;
 }
 
 function apiBuscar(q) {
