@@ -1392,7 +1392,7 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(143,166
 .perfil__greet { color: #fff; font-size: 24px; }
 
 /* ===== Escritorio: categorías en columnas y productos en fila compacta (sin tanto scroll vertical) ===== */
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .catalogo-secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 24px; align-items: start; padding-bottom: 24px; }
   .catalogo-secciones .seccion { min-width: 0; margin: 0; }
   .seccion__titulo { margin-bottom: 14px; font-size: 20px; }
@@ -1517,9 +1517,17 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(143,166
   .app-main { padding-top: 24px; }
 }
 @media (max-width: 639px) { .app-header__name { font-size: 18px; } }
-
-/* ---------- Catalogo en escritorio (28-nov): cada categoria en su columna, llenando el ancho ---------- */
-@media (min-width: 700px) {
-  .catalogo-secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: 24px; row-gap: 28px; align-items: start; column-width: auto; }
-  .catalogo-secciones .seccion { margin: 0; }
+/* ---------- Objetivos tactiles y letra minima (28-nov): 44px en tablet y celular, 40px en escritorio, letra desde 12px ---------- */
+.btn--tiny { min-height: 44px; }
+.chip, .pill, .app-header__tab, .app-header__brand { min-height: 40px; }
+.chip, .pill { display: inline-flex; align-items: center; }
+@media (max-width: 1024px), (pointer: coarse) {
+  .btn, .btn--tiny, .chip, .pill, .app-header__tab, .app-header__brand, .app-bottomnav__item { min-height: 44px; }
+}
+.cart-bar__label, .debt__label, .stat__label, .history__fecha { font-size: 12px; }
+.product .btn, .catalogo-secciones .product .btn { min-height: 44px; }
+.app-header__actions .pill { min-height: 40px; }
+.filtros-cat .chip { min-height: 40px; }
+@media (max-width: 1024px), (pointer: coarse) {
+  .filtros-cat .chip, .app-header__actions .pill { min-height: 44px; }
 }

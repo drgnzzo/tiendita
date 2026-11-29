@@ -434,3 +434,12 @@ input[type="checkbox"] { min-height: 22px; }
   .titulo h1 { font-size: 28px; }
 }
 @media (max-width: 639px) { .marca__n { font-size: 18px; } }
+
+/* ---------- Objetivos tactiles (28-nov): 44px en tablet y celular, 40px en escritorio ---------- */
+.btn--chico, .salir, .marca, .subnav a, .nav a { min-height: 40px; }
+@media (max-width: 1024px), (pointer: coarse) {
+  .btn, .btn--chico, .salir, .marca, .subnav a, .nav a, .icono-btn { min-height: 44px; }
+}
+@media (max-width: 1024px), (pointer: coarse) {
+  .fila-admin:has(> .stock-grande) .fila-admin__acc > .btn { min-height: 44px; }
+}

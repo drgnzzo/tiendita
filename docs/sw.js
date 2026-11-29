@@ -3,15 +3,15 @@
  * Tolerante a fallos: si un asset falla, no rompe el install.
  */
 
-const CACHE_VERSION = 'tiendita-v52';
+const CACHE_VERSION = 'tiendita-v55';
 const ASSETS = [
   './',
   './index.html',
   './catalogo.html',
   './perfil.html',
   './admin.html',
-  './styles.css?v=32',
-  './styles-diamante.css?v=32',
+  './styles.css?v=35',
+  './styles-diamante.css?v=35',
   './tema.js?v=3', './app-movil.js?v=1', './escaner.js?v=1',
   './api.js?v=12',
   './app.js?v=13',

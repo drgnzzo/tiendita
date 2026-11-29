@@ -81,3 +81,8 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 - Hecho: revision con cuenta real de Victor; arregladas columnas del catalogo e historial agrupado.
 - Hecho: filas juntas en 'Para ti'. Pendiente: botones Llevar 40 o 44px.
 - Continuar: la ejecucion automatica publica sola (revisar logs\auto_estado.txt).
+
+
+## 28-nov 18:50
+- Hecho: 'Llevar' a 44px decidido; uniformidad 44/40px y letra minima 12px; tablet con filas compactas.
+- Pendiente: lentitud de Mi cuenta/historial (8-10 s con datos reales; Apps Script); siguiente tema a elegir por el usuario.

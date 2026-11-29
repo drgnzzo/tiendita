@@ -173,3 +173,11 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Arreglado: historial de Mi cuenta mostraba una fila por producto; ahora agrupa por compra (mismo sello del id) con total.
 - Versiones: styles ?v=32, sw tiendita-v51.
 - Hecho: 'Lo que mas llevas' y 'Lo mas pedido' se juntaron en una sola fila 'Para ti' (tus habituales primero, luego lo mas pedido de la semana hasta 6; clientes sin historial ven 'Lo mas pedido esta semana'). sw tiendita-v52.
+
+
+## Uniformidad integral (28-nov, 18:50)
+- Regla unica: todo lo que se toca mide 44px en celular y tablet (<=1024px o pantalla tactil) y 40px en escritorio; 'Llevar' siempre 44px. Letra minima 12px.
+- Corregido: mi bloque anterior bajaba los botones chicos del panel a 40px en celular; ahora 44px. Reglas con mas especificidad (chips de categoria, Llevar, pill Salir, botones de stock) igualadas.
+- Tablet (700-1023px): catalogo en 2 columnas con filas compactas, igual que escritorio (antes tarjetas gigantes).
+- Versiones: styles ?v=35, app.css ?v=31, sw tiendita-v55.
+- Auditoria automatica: scripts de revision en la carpeta de trabajo de la nube; resultado limpio en 390/820/1440 (sin desbordes, sin objetivos <44 en celular y tablet).
