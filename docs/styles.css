@@ -1689,3 +1689,6 @@ html.kiosco { font-size: 125%; }
 html.kiosco .btn { min-height: 56px; font-size: 1.05rem; }
 html.kiosco .app-bottomnav, html.kiosco #adminLink { display: none; }
 .catalogo-top .ayuda-link { display: block; align-self: flex-start; text-align: left; margin: 10px 0 0; padding: 0; }
+
+/* Margen blanco alrededor de la foto del producto (como una foto de estudio) */
+.product__foto { padding: 4%; box-sizing: border-box; }

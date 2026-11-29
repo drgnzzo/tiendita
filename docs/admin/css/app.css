@@ -482,3 +482,9 @@ details.ayuda ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; color: 
   body.imprimiendo { background: #fff !important; zoom: 1 !important; }
   html { zoom: 1 !important; }
 }
+
+/* Foto chica en la lista de productos */
+.fila-con-foto { display: flex; align-items: center; gap: 12px; }
+.fila-txt { min-width: 0; flex: 1; }
+.fila-foto { width: 52px; height: 52px; flex: none; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--borde); padding: 3px; box-sizing: border-box; }
+.fila-foto--vacia { background: transparent; border-style: dashed; opacity: .5; }

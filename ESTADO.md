@@ -222,3 +222,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## Fotos de productos en Cloudinary (29-nov)
 - 16 productos con foto en Imagen_URL (todos menos el combo COM-TRI). Formato unico: se recorta el borde, el producto se centra a 700 px dentro de un lienzo blanco de 900x900 (`e_trim:10/c_fit,w_700,h_700/c_pad,w_900,h_900,b_white/f_auto,q_auto`). Mismo formato en el boton "Subir foto" del panel. La tienda muestra la foto completa (object-fit contain sobre blanco).
 - Las fotos salieron de busquedas de imagenes de cada producto (no son fotos propias); conviene reemplazarlas con fotos de la tienda cuando se pueda. Versiones: styles ?v=42, views-admin ?v=22, sw v68.
+
+## Margen en fotos y miniaturas en el panel (29-nov, 14:50)
+- Tienda: la foto se ve completa (contain) con margen blanco extra de 4% ademas del lienzo 900x900 de Cloudinary. Panel > Productos: miniatura de 52 px junto a cada producto (cuadro punteado si no tiene foto).
+- Versiones: styles ?v=43, app.css ?v=38, views-admin ?v=24, sw tiendita-v69.

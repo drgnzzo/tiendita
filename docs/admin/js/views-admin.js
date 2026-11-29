@@ -177,9 +177,10 @@ async function vInventario(c) {
       return html`
         <div class="fila-admin">
           <span class="stock-grande ${p.stock === 0 ? 'stock-grande--cero' : bajo && p.activo ? 'stock-grande--bajo' : ''}" aria-label="Hay ${p.stock}">${p.stock}</span>
-          <div class="fila-admin__texto">
-            <div class="fila-admin__nombre">${p.nombre} ${p.activo ? (p.stock === 0 ? html`<span class="sello sello--rojo">Agotado</span>` : bajo ? html`<span class="sello">Quedan pocos</span>` : '') : html`<span class="sello">Archivado</span>`}</div>
-            <div class="fila-admin__meta num">${p.categoria} · precio ${money(p.precio)}<span class="solo-pc"> · costo ${money(p.costo)} · vendió ${p.vendido30} en 30 días</span></div>
+          <div class="fila-admin__texto fila-con-foto">
+            ${p.imagenUrl ? html`<img class="fila-foto" alt="" loading="lazy" referrerpolicy="no-referrer" src="${p.imagenUrl.replace('w_900,h_900', 'w_160,h_160')}">` : html`<span class="fila-foto fila-foto--vacia" aria-hidden="true"></span>`}
+            <div class="fila-txt"><div class="fila-admin__nombre">${p.nombre} ${p.activo ? (p.stock === 0 ? html`<span class="sello sello--rojo">Agotado</span>` : bajo ? html`<span class="sello">Quedan pocos</span>` : '') : html`<span class="sello">Archivado</span>`}</div>
+            <div class="fila-admin__meta num">${p.categoria} · precio ${money(p.precio)}<span class="solo-pc"> · costo ${money(p.costo)} · vendió ${p.vendido30} en 30 días</span></div></div>
           </div>
           ${invSel ? html`<div class="fila-admin__acc"><label class="btn btn--suave btn--chico"><input type="checkbox" data-sel="${p.sku}" ${invSel.has(p.sku) ? raw('checked') : ''} style="width:20px;height:20px;margin:0"> Elegir</label></div>` : html`<div class="fila-admin__acc">
             ${p.activo ? html`<button class="btn btn--suave btn--chico" data-a="entrada" data-sku="${p.sku}">Llegó mercancía</button>` : (puede('prod.guardar') ? html`<button class="btn btn--rojo btn--chico" data-a="desarchivar" data-sku="${p.sku}">Sacar del archivo</button>` : '')}
