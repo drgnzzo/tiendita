@@ -1530,3 +1530,7 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(201,138
 @media (max-width: 1024px), (pointer: coarse) {
   .filtros-cat .chip, .app-header__actions .pill { min-height: 44px; }
 }
+
+/* ---------- Pantallas grandes (28-nov): misma ampliacion que el panel, para que tienda y panel se vean del mismo tamano ---------- */
+@media (min-width: 1900px) { html { zoom: 1.25; } }
+@media (min-width: 2400px) { html { zoom: 1.5; } }

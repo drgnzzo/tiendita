@@ -189,3 +189,9 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Mejora 2: Codigo.gs guarda 'lo mas pedido' 10 min en CacheService (clave pop14:6); se borra en _invalidarCache, o sea en cada compra/venta. El catalogo ya no lee toda la hoja Ventas en cada visita.
 - Prueba nueva: 'lo mas pedido se actualiza tras una compra'. 115 pruebas pasan. sw tiendita-v56.
 - Por medir despues de publicar: tiempos reales con Chrome.
+
+
+## Misma ampliacion en pantallas grandes (28-nov, 20:25)
+- Causa de que tienda y panel se vieran de distinto tamano en monitores grandes: el panel tenia html{zoom:1.25} desde 1900px y zoom 1.5 desde 2400px y la tienda no. Ahora styles.css tiene las mismas dos reglas.
+- Comprobado: a 1920 y 2560 px el contenido de tienda y panel ocupa el mismo ancho. styles ?v=36, sw tiendita-v57.
+- Auto-publicacion confirmada: ultima subida 19:38 (11cd0a6), sin cambios pendientes en ese momento.

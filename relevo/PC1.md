@@ -90,3 +90,7 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 
 ## 28-nov 19:50
 - Hecho: velocidad (perfil en paralelo + cache de lo mas pedido). Pendiente: medir de nuevo en la tienda publicada; elegir siguiente tema.
+
+
+## 28-nov 20:25
+- Hecho: zoom de pantallas grandes igualado entre tienda y panel. Pendiente: que el usuario confirme con Ctrl+F5 en su monitor; elegir siguiente tema.
