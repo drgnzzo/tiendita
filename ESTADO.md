@@ -204,3 +204,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## Rediseno visual 2026 (28-nov, 23:00)
 - Tienda y Mi cuenta: sin contornos negros (linea fina + sombra suave), botones planos de un color, cabecera clara, titulos en Inter, tarjetas de producto con foto arriba (2/3/4/5 columnas segun pantalla; sin foto usa icono sobre fondo rosa). Fotos: columna Imagen_URL de Productos (enlace https).
 - Pendiente: panel admin conserva su estilo (solo tamanos unificados); revisar en vivo y con fotos reales.
+
+## Subir foto desde el panel (29-nov)
+- Cloudinary cuenta vvayutqj, preset sin firma `tiendita` (carpeta tiendita). Panel > Productos > editar: boton "Subir foto"; reduce a 1200px, sube, guarda enlace con recorte 4:3 (c_fill,w_800,h_600,f_auto,q_auto) en Imagen_URL al guardar el producto. Respaldo: docs/fotos/SKU.jpg.
+- Prueba real de subida OK (asset de prueba en carpeta tiendita, se puede borrar en Cloudinary).

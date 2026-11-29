@@ -558,6 +558,11 @@ function formProducto(p, cats, alGuardar) {
             <button class="btn btn--suave btn--chico" type="button" id="pr-escanear" style="margin-top:8px">Escanear con la cámara</button>
           </div>
           ${campo({ id: 'pr-img', etiqueta: 'Enlace de la foto (opcional)', tipo: 'url', valor: p.imagenUrl, attrs: 'maxlength="300" placeholder="https://…"' })}
+          <div class="campo">
+            <button class="btn btn--suave btn--chico" type="button" id="pr-subir">Subir foto desde el celular o la compu</button>
+            <input id="pr-archivo" type="file" accept="image/*" hidden>
+            <img id="pr-vista" alt="" style="display:${p.imagenUrl ? 'block' : 'none'};margin-top:8px;width:160px;aspect-ratio:4/3;object-fit:cover;border-radius:12px" src="${p.imagenUrl || ''}">
+          </div>
         </div>
         ${nuevo ? '' : html`<div class="campo"><label>${p.activo ? 'En venta' : 'Archivado'}</label>
           <button class="btn btn--suave btn--chico" type="button" data-archivo>${p.activo ? 'Archivar producto' : 'Sacar del archivo'}</button>
@@ -567,6 +572,22 @@ function formProducto(p, cats, alGuardar) {
   });
   const ar = $('[data-archivo]', h.el);
   if (ar) ar.addEventListener('click', async () => { if (await cambiarArchivo(p, p.activo)) h.cerrar(); });
+  $('#pr-subir', h.el).addEventListener('click', () => $('#pr-archivo', h.el).click());
+  $('#pr-archivo', h.el).addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const btn = $('#pr-subir', h.el);
+    const texto = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Subiendo…';
+    try {
+      const url = await subirFoto(f);
+      $('#pr-img', h.el).value = url;
+      const v = $('#pr-vista', h.el); v.src = url; v.style.display = 'block';
+      toast('Foto subida. Guarda el producto para verla en la tienda.');
+    } catch (err) {
+      toast('No se pudo subir la foto. Revisa tu internet e intenta otra vez.', 'error');
+    } finally { btn.disabled = false; btn.textContent = texto; e.target.value = ''; }
+  });
   $('#pr-escanear', h.el).addEventListener('click', () => {
     if (!window.tiendita_escaner) { toast('El lector de códigos no está disponible. Recarga la página.', 'error'); return; }
     const nombreProd = $('#pr-nombre', h.el).value.trim() || 'Producto nuevo';
@@ -1119,4 +1140,37 @@ async function vSecciones(c) {
     toast(x.nombre + (prender ? ' prendida.' : ' apagada.'));
     vSecciones(c);
   });
+}
+
+
+// ====================== FOTOS (Cloudinary, subida sin firma) ======================
+const FOTOS_NUBE = 'vvayutqj', FOTOS_PRESET = 'tiendita';
+
+function reducirImagen(file, max) {
+  return new Promise((ok, mal) => {
+    const img = new Image();
+    const u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob((b) => b ? ok(b) : mal(new Error('imagen')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); mal(new Error('imagen')); };
+    img.src = u;
+  });
+}
+
+async function subirFoto(file) {
+  const blob = await reducirImagen(file, 1200);
+  const fd = new FormData();
+  fd.append('file', blob, 'foto.jpg');
+  fd.append('upload_preset', FOTOS_PRESET);
+  const r = await fetch('https://api.cloudinary.com/v1_1/' + FOTOS_NUBE + '/image/upload', { method: 'POST', body: fd });
+  const j = await r.json();
+  if (!r.ok || !j.secure_url) throw new Error('subida');
+  // Cloudinary recorta a 4:3, achica y optimiza al pedirla
+  return j.secure_url.replace('/upload/', '/upload/c_fill,g_auto,w_800,h_600,f_auto,q_auto/');
 }

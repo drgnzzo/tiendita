@@ -100,3 +100,6 @@ Hecho: pestana Secciones + motor de interruptores (commit 6c3a347). Pendiente: c
 
 ## 28-nov 23:00 - Rediseno visual
 Hecho: bloque "REDISENO 2026" al final de docs/styles.css (tienda/perfil). Pendiente: fotos reales de productos, estilo similar en admin si se pide, funciones apagadas de Secciones. styles.css?v=39, sw v61.
+
+## 29-nov - Fotos
+Hecho: preset Cloudinary + boton Subir foto (views-admin.js v19, sw v63). Pendiente: que el usuario suba fotos de los 17 productos; probar boton en vivo; funciones apagadas de Secciones.
