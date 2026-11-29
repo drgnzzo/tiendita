@@ -218,3 +218,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Verificado en simulador a 390 y 1440 px con todo prendido: sin desbordes ni errores; compra de combo suma a la deuda.
 - Pendiente del usuario: subir fotos, decidir cuando prender cada seccion, confirmar 6 compras y 30 dias, tablet para kiosco, codigos de barras antes de prender escaner.
 - Versiones: styles ?v=41, admin app.css ?v=36, views-admin ?v=21, sw tiendita-v67.
+
+## Fotos de productos en Cloudinary (29-nov)
+- 16 productos con foto en Imagen_URL (todos menos el combo COM-TRI). Formato unico: se recorta el borde, el producto se centra a 700 px dentro de un lienzo blanco de 900x900 (`e_trim:10/c_fit,w_700,h_700/c_pad,w_900,h_900,b_white/f_auto,q_auto`). Mismo formato en el boton "Subir foto" del panel. La tienda muestra la foto completa (object-fit contain sobre blanco).
+- Las fotos salieron de busquedas de imagenes de cada producto (no son fotos propias); conviene reemplazarlas con fotos de la tienda cuando se pueda. Versiones: styles ?v=42, views-admin ?v=22, sw v68.

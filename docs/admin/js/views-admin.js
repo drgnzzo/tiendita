@@ -1176,5 +1176,5 @@ async function subirFoto(file) {
   const j = await r.json();
   if (!r.ok || !j.secure_url) throw new Error('subida');
   // Cloudinary recorta a 4:3, achica y optimiza al pedirla
-  return j.secure_url.replace('/upload/', '/upload/c_fill,g_auto,w_800,h_600,f_auto,q_auto/');
+  return j.secure_url.replace('/upload/', '/upload/e_trim:10/c_fit,w_700,h_700/c_pad,w_900,h_900,b_white/f_auto,q_auto/');
 }
