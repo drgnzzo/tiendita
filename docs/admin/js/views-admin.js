@@ -1,6 +1,6 @@
 import { api, newReqId } from './api.js';
 import { S, puede } from './state.js';
-import { TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados } from './views-extra.js?v=1';
+import { on as onUnico, TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados } from './views-extra.js?v=2';
 import { html, raw, mount, on, $, $$, reiniciarRaiz, toast, ocupado, abrirHoja, confirmar, money, moneyShort, campo, errorCaja, vacio, copiarTexto, esc, glifo } from './ui.js';
 
 const TITULOS = {
@@ -1134,7 +1134,7 @@ async function vSecciones(c) {
       <h2>Ya está funcionando</h2>
       <div class="fila-admin"><ul class="lista-simple">${r.funcionando.map((f) => html`<li>${f}</li>`)}</ul></div>
     </section>`);
-  on(c, 'click', '[data-a="cambiar"]', async (b) => {
+  onUnico(c, 'click', '[data-a="cambiar"]', async (b) => {
     const prender = b.dataset.enc === '1';
     const x = r.secciones.find((y) => y.clave === b.dataset.clave);
     const ok = await confirmar({ titulo: (prender ? 'Prender ' : 'Apagar ') + x.nombre, mensaje: prender ? 'Los clientes empezarán a verla. Puedes apagarla cuando quieras.' : 'Se deja de ver. No se borra nada.', si: prender ? 'Prender' : 'Apagar' });

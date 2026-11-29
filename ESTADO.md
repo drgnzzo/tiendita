@@ -211,3 +211,10 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 
 ## Scroll de mas en pantalla de entrada (29-nov)
 - Causa: `min-height:100dvh` + zoom 1.25/1.5 en pantallas grandes hacia la pagina mas alta que la ventana. Se compensa con `calc(100dvh / zoom)` en .page/.login y body del panel. Medido: login 1920/2560/1440 sin scroll.
+
+## Las 9 funciones construidas, todas APAGADAS (29-nov)
+- Construidas y probadas (132 pruebas ok): premios y racha (6 compras = 1 premio, el admin lo entrega), votos ("Lo que piden"), combos, kiosco (`?kiosco=1`, letra grande, cierra sesion a los 75 s sin tocar), ayuda de 3 pasos (1a visita + enlace "Como funciona"), gastos, etiquetas con codigo de barras (EAN-13 interno), QR de la tienda, archivar agotados (30 dias, corre con el reporte diario). Escaner ahora sigue el flag `escaner`.
+- Panel: Secciones muestra todas como construidas; cada una tiene boton "Abrir" (gastos, etiquetas, qr, combos, premios, agotados). Tienda: `docs/extras.js` + bloque EXTRAS en styles.css. Con el flag apagado no aparece nada (probado).
+- Verificado en simulador a 390 y 1440 px con todo prendido: sin desbordes ni errores; compra de combo suma a la deuda.
+- Pendiente del usuario: subir fotos, decidir cuando prender cada seccion, confirmar 6 compras y 30 dias, tablet para kiosco, codigos de barras antes de prender escaner.
+- Versiones: styles ?v=41, admin app.css ?v=36, views-admin ?v=21, sw tiendita-v67.

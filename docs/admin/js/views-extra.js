@@ -1,6 +1,6 @@
 // Herramientas del panel que se abren desde "Secciones": gastos, etiquetas, QR, combos, premios, agotados.
 import { api, newReqId } from './api.js';
-import { html, raw, mount, on, $, $$, toast, ocupado, confirmar, money, campo, errorCaja, vacio } from './ui.js';
+import { html, raw, mount, $, $$, toast, ocupado, confirmar, money, campo, errorCaja, vacio } from './ui.js';
 import { qrSvg, ean13Svg, eanNormalizar, eanInterno } from './codigos.js';
 
 export const TITULOS_EXTRA = {
@@ -19,6 +19,15 @@ export const SUBS_EXTRA = [
   { id: 'premios', nombre: 'Premios', permiso: 'premios.lista', oculta: true },
   { id: 'agotados', nombre: 'Agotados', permiso: 'agotados.revisar', oculta: true }
 ];
+
+// Como "on", pero si la vista se dibuja otra vez reemplaza el escuchador en lugar de sumar otro.
+export function on(root, tipo, selector, fn) {
+  root.__h = root.__h || {};
+  const k = tipo + '|' + selector;
+  if (root.__h[k]) root.removeEventListener(tipo, root.__h[k]);
+  const h = (ev) => { const el = ev.target.closest(selector); if (el && root.contains(el)) fn(el, ev); };
+  root.__h[k] = h; root.addEventListener(tipo, h);
+}
 
 const cargando = () => html`<div class="cargando">Cargando…</div>`;
 const volver = html`<p><a class="btn btn--suave btn--chico" href="#/admin/secciones">Volver a Secciones</a></p>`;

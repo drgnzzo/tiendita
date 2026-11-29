@@ -1,0 +1,159 @@
+/* TIENDITA - Extras de la tienda (todo viene apagado: cada pieza solo aparece si su seccion esta encendida en el panel).
+ * Uso: tiendita_extras.catalogo(res.secciones, res.combos, callbacks)  /  tiendita_extras.perfil(res.secciones, res.premio, session)
+ */
+(function () {
+  'use strict';
+
+  var LS_AYUDA = 'tiendita_ayuda_vista';
+  var SS_KIOSCO = 'tiendita_kiosco';
+  var INACTIVIDAD_MS = 75000;
+
+  function esc(s) { return window.tiendita ? tiendita.esc(s) : String(s); }
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  function guardado(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* sin almacenamiento */ } }
+
+  // ---------- Ayuda de 3 pasos ----------
+  var PASOS = [
+    { t: 'Elige', d: 'Busca lo que se te antoja y toca Llevar.' },
+    { t: 'Confirma', d: 'Revisa tu carrito y toca Confirmar compra.' },
+    { t: 'Paga en quincena', d: 'Todo se suma a tu cuenta y pagas completo en quincena.' }
+  ];
+  function abrirAyuda() {
+    if (document.getElementById('ayudaFondo')) return;
+    var i = 0;
+    var fondo = el('<div id="ayudaFondo" class="ayuda-fondo" role="dialog" aria-modal="true" aria-label="Cómo funciona">' +
+      '<div class="ayuda-caja"><div class="ayuda-paso" id="ayudaPaso"></div>' +
+      '<div class="ayuda-puntos" id="ayudaPuntos"></div>' +
+      '<div class="ayuda-botones"><button type="button" class="btn btn--tiny" id="ayudaSaltar">Cerrar</button>' +
+      '<button type="button" class="btn btn--primary" id="ayudaSig">Siguiente</button></div></div></div>');
+    document.body.appendChild(fondo);
+    function pintar() {
+      var p = PASOS[i];
+      document.getElementById('ayudaPaso').innerHTML = '<div class="ayuda-n">Paso ' + (i + 1) + ' de ' + PASOS.length + '</div><h2>' + esc(p.t) + '</h2><p>' + esc(p.d) + '</p>';
+      document.getElementById('ayudaPuntos').innerHTML = PASOS.map(function (_, k) { return '<span class="' + (k === i ? 'on' : '') + '"></span>'; }).join('');
+      document.getElementById('ayudaSig').textContent = i === PASOS.length - 1 ? 'Entendido' : 'Siguiente';
+    }
+    function cerrar() { guardar(LS_AYUDA, '1'); fondo.remove(); }
+    document.getElementById('ayudaSig').addEventListener('click', function () { if (i >= PASOS.length - 1) return cerrar(); i++; pintar(); });
+    document.getElementById('ayudaSaltar').addEventListener('click', cerrar);
+    fondo.addEventListener('click', function (e) { if (e.target === fondo) cerrar(); });
+    pintar();
+  }
+  function ayuda(secc, ancla) {
+    if (!secc || !secc.ayuda) return;
+    if (ancla && !document.getElementById('ayudaLink')) {
+      var b = el('<button type="button" id="ayudaLink" class="ayuda-link">Cómo funciona</button>');
+      b.addEventListener('click', abrirAyuda);
+      ancla.appendChild(b);
+    }
+    if (!guardado(LS_AYUDA) && !kioscoActivo()) abrirAyuda();
+  }
+
+  // ---------- Modo kiosco ----------
+  function kioscoActivo() { try { return sessionStorage.getItem(SS_KIOSCO) === '1'; } catch (_) { return false; } }
+  function kiosco(secc) {
+    var pedido = /[?&]kiosco=1/.test(location.search);
+    if (pedido && secc && secc.kiosco) { try { sessionStorage.setItem(SS_KIOSCO, '1'); } catch (_) { /* nada */ } }
+    if (!(secc && secc.kiosco) || !kioscoActivo()) return;
+    document.documentElement.classList.add('kiosco');
+    var t = null;
+    function reiniciar() {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        try { tiendita.clearCart(); } catch (_) { /* nada */ }
+        try { sessionStorage.removeItem(SS_KIOSCO); } catch (_) { /* nada */ }
+        tiendita.cerrarSesion();
+      }, INACTIVIDAD_MS);
+    }
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, reiniciar, { passive: true }); });
+    reiniciar();
+  }
+
+  // ---------- Combos en el catalogo ----------
+  function combos(secc, lista, alComprar) {
+    var cont = document.getElementById('combosSec');
+    if (cont) cont.remove();
+    if (!secc || !secc.combos || !lista || !lista.length) return;
+    var visibles = lista.filter(function (c) { return c.disponible; });
+    if (!visibles.length) return;
+    cont = el('<section id="combosSec" class="combos-sec"><h2 class="combos-sec__titulo">Combos</h2><div class="combos-sec__lista"></div></section>');
+    cont.querySelector('.combos-sec__lista').innerHTML = visibles.map(function (c) {
+      var ahorro = Math.max(0, (c.normal || 0) - c.precio);
+      return '<article class="combo-card"><div class="combo-card__nombre">' + esc(c.nombre) + '</div>' +
+        '<div class="combo-card__items">' + c.items.map(function (i) { return i.cantidad + ' × ' + esc(i.nombre); }).join(' + ') + '</div>' +
+        '<div class="combo-card__pie"><span class="combo-card__precio">' + tiendita.pesosCorto(c.precio) + '</span>' +
+        (ahorro > 0 ? '<span class="combo-card__ahorro">ahorras ' + tiendita.pesosCorto(ahorro) + '</span>' : '') +
+        '<button type="button" class="btn btn--primary btn--tiny" data-combo="' + esc(c.id) + '">Llevar combo</button></div></article>';
+    }).join('');
+    var ref = document.getElementById('catalogo');
+    ref.parentNode.insertBefore(cont, ref);
+    cont.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-combo]');
+      if (!b || b.disabled) return;
+      if (!b.dataset.seguro) {   // primer toque: pide confirmar
+        b.dataset.seguro = '1'; b.textContent = 'Sí, llevarlo';
+        setTimeout(function () { if (b.isConnected) { delete b.dataset.seguro; b.textContent = 'Llevar combo'; } }, 4000);
+        return;
+      }
+      b.disabled = true; b.textContent = 'Procesando...';
+      alComprar(b.dataset.combo, function () { b.disabled = false; delete b.dataset.seguro; b.textContent = 'Llevar combo'; });
+    });
+  }
+
+  function catalogo(secc, lista, opciones) {
+    opciones = opciones || {};
+    if (window.tiendita_escaner) tiendita_escaner.ACTIVO = !!(secc && secc.escaner);
+    kiosco(secc);
+    combos(secc, lista, opciones.comprarCombo || function () {});
+    ayuda(secc, opciones.ancla);
+  }
+
+  // ---------- Mi cuenta: premio y votos ----------
+  function premio(secc, pr, ancla) {
+    var viejo = document.getElementById('premioTarjeta');
+    if (viejo) viejo.remove();
+    if (!secc || !secc.premios || !pr || !ancla) return;
+    var puntos = '';
+    for (var i = 0; i < pr.meta; i++) puntos += '<span class="premio__punto' + (i < pr.compras ? ' on' : '') + '"></span>';
+    var faltan = Math.max(0, pr.meta - pr.compras);
+    var t = el('<div id="premioTarjeta" class="card premio"><div class="debt__label">Tu premio</div>' +
+      '<div class="premio__puntos" aria-hidden="true">' + puntos + '</div>' +
+      '<div class="premio__texto">' + (pr.listo ? 'Ya completaste ' + pr.meta + ' compras. Pide tu premio en la tienda.' :
+        'Llevas ' + pr.compras + ' de ' + pr.meta + ' compras. ' + (faltan === 1 ? 'Te falta 1.' : 'Te faltan ' + faltan + '.')) + '</div>' +
+      (pr.racha > 1 ? '<div class="premio__racha">Racha: ' + pr.racha + ' días seguidos</div>' : '') + '</div>');
+    ancla.parentNode.insertBefore(t, ancla);
+  }
+
+  function votos(secc, session, ancla) {
+    var viejo = document.getElementById('votosSec');
+    if (viejo) viejo.remove();
+    if (!secc || !secc.votos || !ancla) return;
+    var sec = el('<section id="votosSec" class="votos"><h3 class="section-title">Lo que piden</h3><div class="votos__lista"><div class="spinner"></div></div></section>');
+    ancla.parentNode.insertBefore(sec, ancla);
+    var lista = sec.querySelector('.votos__lista');
+    function pintar(r) {
+      if (!r || !r.ok) { sec.remove(); return; }
+      if (!r.pedidos.length) { lista.innerHTML = '<div class="votos__vacio">Todavía no hay pedidos. Usa Sugerir algo y aparece aquí.</div>'; return; }
+      lista.innerHTML = r.pedidos.map(function (p) {
+        return '<div class="voto"><div class="voto__texto">' + esc(p.texto) + '</div><div class="voto__n">' + p.votos + '</div>' +
+          '<button type="button" class="btn btn--tiny' + (p.yoVote ? ' btn--primary' : '') + '" data-voto="' + esc(p.clave) + '" aria-pressed="' + (p.yoVote ? 'true' : 'false') + '">' + (p.yoVote ? 'Ya voté' : 'Yo también') + '</button></div>';
+      }).join('');
+    }
+    api._get({ action: 'votos.lista', email: session.correo }).then(pintar).catch(function () { sec.remove(); });
+    lista.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-voto]');
+      if (!b || b.disabled) return;
+      b.disabled = true;
+      api._post({ action: 'votos.votar', email: session.correo, clave: b.dataset.voto }).then(pintar).catch(function () { b.disabled = false; });
+    });
+  }
+
+  function perfil(secc, pr, session, anclas) {
+    kiosco(secc);
+    premio(secc, pr, anclas.premio);
+    votos(secc, session, anclas.votos);
+  }
+
+  window.tiendita_extras = { catalogo: catalogo, perfil: perfil, abrirAyuda: abrirAyuda, kioscoActivo: kioscoActivo };
+})();

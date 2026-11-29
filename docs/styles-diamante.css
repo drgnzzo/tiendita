@@ -1648,3 +1648,45 @@ select:focus, textarea:focus { border-color: var(--accion) !important; outline: 
 /* Con zoom en pantallas grandes, 100dvh crece y aparecia scroll: se compensa */
 @media (min-width: 1900px) { .page, .login { min-height: calc(100dvh / 1.25); } }
 @media (min-width: 2400px) { .page, .login { min-height: calc(100dvh / 1.5); } }
+
+/* ===== EXTRAS DE LA TIENDA (apagados por defecto) ===== */
+.ayuda-link { background: none; border: 0; color: var(--accion); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 4px 0; margin-top: 4px; }
+.ayuda-fondo { position: fixed; inset: 0; z-index: 1000; background: rgba(11,14,19, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ayuda-caja { background: var(--fondo-app, #fff); color: inherit; width: min(420px, 100%); border-radius: 18px; box-shadow: var(--sombra-2); padding: 24px; text-align: center; }
+.ayuda-n { font-size: .85rem; opacity: .7; }
+.ayuda-paso h2 { margin: 6px 0 8px; font-size: 1.5rem; }
+.ayuda-paso p { margin: 0 0 16px; line-height: 1.45; }
+.ayuda-puntos { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
+.ayuda-puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--linea, #ccc); }
+.ayuda-puntos span.on { background: var(--accion); }
+.ayuda-botones { display: flex; justify-content: center; gap: 10px; }
+
+.combos-sec { margin: 0 0 20px; }
+.combos-sec__titulo { font-size: 1.15rem; margin: 0 0 10px; }
+.combos-sec__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.combo-card { border: 1px solid var(--linea, #ddd); border-radius: 14px; padding: 14px; box-shadow: var(--sombra-1); display: flex; flex-direction: column; gap: 6px; }
+.combo-card__nombre { font-weight: 700; }
+.combo-card__items { font-size: .9rem; opacity: .8; flex: 1; }
+.combo-card__pie { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.combo-card__precio { font-weight: 700; font-size: 1.1rem; }
+.combo-card__ahorro { font-size: .85rem; color: var(--accion); }
+.combo-card__pie .btn { margin-left: auto; }
+
+.premio { margin-bottom: 16px; }
+.premio__puntos { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.premio__punto { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--accion); box-sizing: border-box; }
+.premio__punto.on { background: var(--accion); }
+.premio__racha { margin-top: 6px; font-size: .9rem; opacity: .8; }
+
+.votos { margin: 20px 0; }
+.votos__lista { display: flex; flex-direction: column; gap: 8px; }
+.voto { display: flex; align-items: center; gap: 10px; border: 1px solid var(--linea, #ddd); border-radius: 12px; padding: 10px 12px; }
+.voto__texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.voto__n { font-weight: 700; min-width: 1.5em; text-align: center; }
+.votos__vacio { opacity: .7; padding: 8px 0; }
+
+/* Modo kiosco: letra y botones grandes para tablet */
+html.kiosco { font-size: 125%; }
+html.kiosco .btn { min-height: 56px; font-size: 1.05rem; }
+html.kiosco .app-bottomnav, html.kiosco #adminLink { display: none; }
+.catalogo-top .ayuda-link { display: block; align-self: flex-start; text-align: left; margin: 10px 0 0; padding: 0; }

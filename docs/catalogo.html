@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=40" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles.css?v=41" data-tema-css="perla">
   <link rel="stylesheet" href="./styles-diamante.css?v=40" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
@@ -167,6 +167,7 @@
 
   <script src="./api.js?v=12"></script>
   <script src="./escaner.js?v=1"></script>
+  <script src="./extras.js?v=1"></script>
   <script src="./app.js?v=13"></script>
   <script>
     const session = tiendita.requireSession();
@@ -193,6 +194,21 @@
     }
     renderDeuda();
 
+    async function comprarCombo(id, liberar) {
+      const r = await api.comprar(session.correo, [{ combo: id, cantidad: 1 }]);
+      if (r.ok) {
+        session.deudaAcumulada = r.deudaNueva;
+        tiendita.setSession(session);
+        renderDeuda();
+        tiendita.toast('Combo agregado a tu cuenta', 'ok');
+        tiendita.confetti(60);
+        cargarCatalogo();
+      } else {
+        tiendita.toast(r.error || 'No se pudo llevar el combo', 'error');
+        liberar();
+      }
+    }
+
     async function cargarCatalogo() {
       // El perfil se pide al mismo tiempo que el catálogo (antes esperaba a que terminara).
       perfilPendiente = api.perfil(session.correo).catch(() => null);
@@ -216,6 +232,11 @@
       renderCatalogo();
       elCatalogo.classList.remove('hidden');
       cargarHabituales();
+      tiendita_extras.catalogo(res.secciones || {}, res.combos || [], {
+        ancla: document.querySelector('.catalogo-top'),
+        comprarCombo: comprarCombo
+      });
+      renderCatalogo();   // vuelve a pintar para que los botones sigan al escáner si está prendido
     }
 
     // Botones de categoría: "Todo" + una por sección, en el mismo orden del catálogo.

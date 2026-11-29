@@ -109,3 +109,8 @@ Arreglado (styles.css v40, sw v64).
 
 ## 29-nov - Subnav
 Secciones y Usuarios juntos a la derecha; sin salto en hover (admin app.css v35, sw v65).
+
+## 29-nov (noche) - 9 funciones construidas, apagadas
+- Hecho: backend + panel + tienda de premios, votos, combos, kiosco, ayuda, gastos, etiquetas, QR y agotados; todo OFF en la hoja Secciones. Ver ESTADO.md. 132 pruebas ok.
+- Pendiente: verificar en vivo (Chrome, entrar solo con correo) tras la auto-publicacion; revisar vistas admin nuevas a 390/820; el usuario sube fotos y decide que prender.
+- Como continuar: leer ESTADO.md ultima seccion; si algo falla en vivo, revisar hoja SALUD y SYS_SYNC_LOG.
