@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=43" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles.css?v=44" data-tema-css="perla">
   <link rel="stylesheet" href="./styles-diamante.css?v=40" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
@@ -167,7 +167,7 @@
 
   <script src="./api.js?v=12"></script>
   <script src="./escaner.js?v=1"></script>
-  <script src="./extras.js?v=1"></script>
+  <script src="./extras.js?v=2"></script>
   <script src="./app.js?v=13"></script>
   <script>
     const session = tiendita.requireSession();
@@ -176,6 +176,7 @@
     let productos = [];
     let popularesSku = [];
     let perfilPendiente = null;
+    let seccionesTienda = {};
     let categoriaActiva = 'todos';
     let textoBusqueda = '';
 
@@ -221,6 +222,7 @@
         return;
       }
 
+      seccionesTienda = res.secciones || {};
       popularesSku = res.populares || [];
       productos = (res.productos || []).filter(p => p.stock > 0);   // lo agotado no se muestra
       if (productos.length === 0) {
@@ -274,6 +276,28 @@
     // "Lo que más llevas": con tus compras anteriores, los 6 productos que más te llevas y que hoy hay.
     let habituales = [];
     let ultimaCompra = [];   // [{sku, cantidad}] de tu compra más reciente
+    // Ventana de entrada: cuánto le queda al cliente + lo que más compra + lo último que llevó (si es lo mismo, el siguiente más comprado).
+    function mostrarBienvenida(historial, cuenta) {
+      if (!seccionesTienda.bienvenida || historial.length === 0) return;
+      const enVenta = (sku) => productos.find(p => p.sku === sku && p.stock > 0) || null;
+      const ranking = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]).map(enVenta).filter(Boolean);
+      const recientes = historial.slice().sort((a, b) => String(b.id || b.timestamp).localeCompare(String(a.id || a.timestamp))).map(v => enVenta(v.sku)).filter(Boolean);
+      const top = ranking[0] || null;
+      let ultimo = recientes[0] || null;
+      if (top && ultimo && ultimo.sku === top.sku) ultimo = ranking[1] || recientes.filter(p => p.sku !== top.sku)[0] || null;
+      const lim = Number(session.limiteCredito) || 0;
+      tiendita_extras.bienvenida(seccionesTienda, {
+        correo: session.correo, nombre: String(session.nombre || '').split(' ')[0] || 'bienvenido',
+        restante: lim > 0 ? lim - (Number(session.deudaAcumulada) || 0) : null,
+        top: top, ultimo: ultimo, arte: arteProducto
+      }, (sku) => {
+        const principal = elCatalogo.querySelector('button[data-sku="' + sku + '"]');
+        if (!principal) return;
+        principal.click();                       // mismo flujo que "Llevar" (respeta el escáner si está prendido)
+        if (!tiendita_escaner.ACTIVO) abrirSheet();   // y abre la ventanita del carrito con el producto ya agregado
+      });
+    }
+
     async function cargarHabituales() {
       try {
         const res = await (perfilPendiente || api.perfil(session.correo));
@@ -291,6 +315,7 @@
         const ult = Object.keys(grupos).sort().pop();
         ultimaCompra = ult ? grupos[ult].map(v => ({ sku: v.sku, cantidad: Number(v.cantidad) || 1 })) : [];
         pintarHabituales();
+        mostrarBienvenida(res.historial || [], cuenta);
       } catch (_) { /* si falla, el catálogo sigue igual */ }
     }
     // Una sola fila: primero lo que tú más llevas, y si sobra lugar, lo más pedido de la semana.

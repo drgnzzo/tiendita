@@ -226,3 +226,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## Margen en fotos y miniaturas en el panel (29-nov, 14:50)
 - Tienda: la foto se ve completa (contain) con margen blanco extra de 4% ademas del lienzo 900x900 de Cloudinary. Panel > Productos: miniatura de 52 px junto a cada producto (cuadro punteado si no tiene foto).
 - Versiones: styles ?v=43, app.css ?v=38, views-admin ?v=24, sw tiendita-v69.
+
+## Ventana de bienvenida (29-nov, 17:40)
+- Seccion nueva `bienvenida`. Al entrar (una vez por sesion) el cliente ve cuanto le queda para gastar (limite - deuda) y dos tarjetas: lo que mas compra (historial) y lo ultimo que llevo (si es el mismo producto, el segundo mas comprado). Tocar una tarjeta hace el mismo flujo de "Llevar" y abre el carrito con el producto agregado. Solo para clientes con historial; solo productos con stock.
+- Codigo: extras.js (bienvenida) + mostrarBienvenida en catalogo.html + bloque CSS .bienv. Probado en simulador 390 y 1440. 132 pruebas ok. styles ?v=44, extras ?v=2, sw v70.
+- Prendida por peticion del usuario (fila en la hoja Secciones).

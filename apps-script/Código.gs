@@ -695,6 +695,9 @@ function _seguroCelda(v) {
 // Cada funcion nueva nace APAGADA. El admin la prende desde el panel (pestana Secciones).
 // "construida" = el codigo ya existe; si es false el interruptor no se deja prender.
 const SECCIONES_DEF = [
+  { clave: 'bienvenida', grupo: 'Tienda', nombre: 'Ventana de bienvenida', construida: true,
+    desc: 'Al entrar, el cliente ve cuánto le queda para gastar y dos fotos para repetir: su producto más comprado y el último que llevó.',
+    falta: ['Nada: solo se muestra a clientes que ya compraron algo'] },
   { clave: 'escaner',    grupo: 'Tienda', nombre: 'Escáner de código de barras', construida: true,
     desc: 'El cliente escanea el producto con la cámara en lugar de tocar "Llevar".',
     falta: ['Cargar el código de barras de todos los productos (Etiquetas puede generarlos)', 'Probar la cámara en Android y en iPhone'] },

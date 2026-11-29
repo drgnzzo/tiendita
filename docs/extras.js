@@ -70,6 +70,41 @@
     reiniciar();
   }
 
+
+  // ---------- Ventana de bienvenida ----------
+  function bienvenida(secc, d, alElegir) {
+    if (!secc || !secc.bienvenida || !d || kioscoActivo()) return;
+    var clave = 'tiendita_bienv_' + d.correo;
+    try { if (sessionStorage.getItem(clave)) return; sessionStorage.setItem(clave, '1'); } catch (_) { /* sin almacenamiento */ }
+    if (document.getElementById('bienvFondo')) return;
+    function tarjeta(titulo, p, k) {
+      if (!p) return '';
+      return '<button type="button" class="bienv__prod" data-k="' + k + '" data-sku="' + esc(p.sku) + '">' +
+        '<span class="bienv__etq">' + esc(titulo) + '</span>' +
+        '<span class="product__icon bienv__arte">' + d.arte(p) + '</span>' +
+        '<span class="bienv__nombre">' + esc(p.nombre) + '</span>' +
+        '<span class="bienv__precio">' + tiendita.pesosCorto(p.precio) + ' · Llevar</span></button>';
+    }
+    var resto = d.restante === null
+      ? '<div class="bienv__monto">Sin límite</div><div class="bienv__sub">Tu crédito no tiene tope por ahora.</div>'
+      : '<div class="bienv__monto">' + tiendita.pesos(Math.max(0, d.restante)) + '</div><div class="bienv__sub">te quedan para gastar hasta la quincena</div>';
+    var fondo = el('<div id="bienvFondo" class="ayuda-fondo" role="dialog" aria-modal="true" aria-label="Bienvenida">' +
+      '<div class="ayuda-caja bienv"><div class="bienv__hola">Hola, ' + esc(d.nombre) + '</div>' + resto +
+      ((d.top || d.ultimo) ? '<div class="bienv__pregunta">¿Lo de siempre?</div><div class="bienv__fila">' +
+        tarjeta('Lo que más compras', d.top, 'top') + tarjeta('Lo último que llevaste', d.ultimo, 'ultimo') + '</div>' : '') +
+      '<button type="button" class="btn btn--tiny bienv__cerrar" id="bienvCerrar">Ver el catálogo</button></div></div>');
+    document.body.appendChild(fondo);
+    function cerrar() { fondo.remove(); }
+    document.getElementById('bienvCerrar').addEventListener('click', cerrar);
+    fondo.addEventListener('click', function (e) {
+      if (e.target === fondo) return cerrar();
+      var b = e.target.closest('[data-sku]');
+      if (!b) return;
+      cerrar();
+      alElegir(b.dataset.sku);
+    });
+  }
+
   // ---------- Combos en el catalogo ----------
   function combos(secc, lista, alComprar) {
     var cont = document.getElementById('combosSec');
@@ -155,5 +190,5 @@
     votos(secc, session, anclas.votos);
   }
 
-  window.tiendita_extras = { catalogo: catalogo, perfil: perfil, abrirAyuda: abrirAyuda, kioscoActivo: kioscoActivo };
+  window.tiendita_extras = { bienvenida: bienvenida, catalogo: catalogo, perfil: perfil, abrirAyuda: abrirAyuda, kioscoActivo: kioscoActivo };
 })();

@@ -1693,3 +1693,19 @@ html.kiosco .app-bottomnav, html.kiosco #adminLink { display: none; }
 
 /* Margen blanco alrededor de la foto del producto (como una foto de estudio) */
 .product__foto { padding: 4%; box-sizing: border-box; }
+
+/* Ventana de bienvenida */
+.bienv { text-align: center; }
+.bienv__hola { font-size: 1rem; opacity: .75; }
+.bienv__monto { font-size: 2.4rem; font-weight: 800; color: var(--accion); line-height: 1.1; margin: 4px 0; }
+.bienv__sub { font-size: .95rem; opacity: .8; margin-bottom: 16px; }
+.bienv__pregunta { font-weight: 700; margin: 6px 0 10px; }
+.bienv__fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.bienv__prod { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 1px solid var(--linea, #ddd); border-radius: 14px; background: #fff; color: inherit; font: inherit; cursor: pointer; box-shadow: var(--sombra-1); min-width: 0; }
+.bienv__prod:hover { box-shadow: var(--sombra-2); }
+.bienv__etq { font-size: .8rem; opacity: .75; }
+.bienv .bienv__arte { width: 100%; height: auto; aspect-ratio: 1 / 1; font-size: 40px; transform: none; border-radius: 10px; overflow: hidden; background: #fff; }
+.bienv .bienv__arte svg { width: 50%; height: auto; }
+.bienv__nombre { font-weight: 600; font-size: .92rem; overflow-wrap: anywhere; }
+.bienv__precio { color: var(--accion); font-weight: 700; font-size: .9rem; }
+.bienv__cerrar { margin: 0 auto; }
