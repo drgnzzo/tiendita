@@ -94,3 +94,6 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 
 ## 28-nov 20:25
 - Hecho: zoom de pantallas grandes igualado entre tienda y panel. Pendiente: que el usuario confirme con Ctrl+F5 en su monitor; elegir siguiente tema.
+
+## 28-nov 21:30 - Secciones
+Hecho: pestana Secciones + motor de interruptores (commit 6c3a347). Pendiente: conectar escaner a flag y construir las 9 funciones apagadas. Continuar: ver SECCIONES_DEF en Codigo.gs y ESTADO.md.

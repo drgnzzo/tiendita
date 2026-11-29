@@ -195,3 +195,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Causa de que tienda y panel se vieran de distinto tamano en monitores grandes: el panel tenia html{zoom:1.25} desde 1900px y zoom 1.5 desde 2400px y la tienda no. Ahora styles.css tiene las mismas dos reglas.
 - Comprobado: a 1920 y 2560 px el contenido de tienda y panel ocupa el mismo ancho. styles ?v=36, sw tiendita-v57.
 - Auto-publicacion confirmada: ultima subida 19:38 (11cd0a6), sin cambios pendientes en ese momento.
+
+## Pestana Secciones del panel (28-nov, 21:30)
+- Admin > Secciones: lista cada funcion con estado Prendida / Apagada / Por construir, boton Prender/Apagar (con confirmacion) y "Que falta para prenderla". Backend: rutas `secciones.lista` y `secciones.cambiar`, hoja `Secciones` (se crea sola), `catalogo` devuelve `secciones`.
+- Todas nacen apagadas. Solo el escaner esta construido (aun sin conectar a la tienda); las otras 9 estan "Por construir": premios/racha, votos, combos, kiosco, ayuda, gastos, etiquetas, qr, agotados.
+- Pendiente: conectar escaner al flag en catalogo.html y construir cada funcion (poner `construida:true` en SECCIONES_DEF al terminar). Tests: 121 ok.
