@@ -40,7 +40,8 @@ const CONFIG = {
     LOGS:        'Logs',
     CONFIG_:     'Config',
     MOVIMIENTOS: 'Movimientos',
-    PAGOS:       'Pagos'
+    PAGOS:       'Pagos',
+    SECCIONES:   'Secciones'
   },
   COLORES: {
     HEADER:      '#0F172A',
@@ -534,6 +535,8 @@ const API_RUTAS = {
   'inv.compras':    (u, p) => apiInvCompras(),
   'cobros.lista':   (u, p) => apiCobrosLista(),
   'cobros.detalle': (u, p) => apiCobrosDetalle(p),
+  'secciones.lista':   (u, p) => apiSeccionesLista(),
+  'secciones.cambiar': (u, p) => apiSeccionesCambiar(u, p),
   'cobros.pago':    (u, p) => apiCobrosPago(u, p),
   'cobros.corte':   (u, p) => apiCobrosCorte(u),
   'prod.guardar':   (u, p) => apiProdGuardar(u, p),
@@ -674,10 +677,123 @@ function _seguroCelda(v) {
 }
 
 
+// ---------- Secciones (interruptores) ----------
+// Cada funcion nueva nace APAGADA. El admin la prende desde el panel (pestana Secciones).
+// "construida" = el codigo ya existe; si es false el interruptor no se deja prender.
+const SECCIONES_DEF = [
+  { clave: 'escaner',    grupo: 'Tienda', nombre: 'Escáner de código de barras', construida: true,
+    desc: 'El cliente escanea el producto con la cámara en lugar de tocar "Llevar".',
+    falta: ['Cargar el código de barras de todos los productos', 'Probar la cámara en Android y en iPhone'] },
+  { clave: 'premios',    grupo: 'Tienda', nombre: 'Premios y racha', construida: false,
+    desc: 'Tarjeta "toma 6, el 7º gratis" y racha de días en Mi cuenta.',
+    falta: ['Definir cuántas compras dan un premio', 'Revisar el premio con Samantha'] },
+  { clave: 'votos',      grupo: 'Tienda', nombre: 'Votos en "Lo que piden"', construida: false,
+    desc: 'Cada cliente da un voto a lo que quiere que lleguen y se ve el ranking.',
+    falta: ['Revisar los mensajes que ya existen en Sugerencias'] },
+  { clave: 'combos',     grupo: 'Tienda', nombre: 'Combos', construida: false,
+    desc: 'Paquetes como sopa + bebida con un precio especial.',
+    falta: ['Crear al menos un combo en el panel'] },
+  { clave: 'kiosco',     grupo: 'Tienda', nombre: 'Modo kiosco', construida: false,
+    desc: 'Pantalla para una tablet junto a los productos, con salida automática por inactividad.',
+    falta: ['Dejar una tablet fija en la tienda'] },
+  { clave: 'ayuda',      grupo: 'Tienda', nombre: 'Ayuda de 3 pasos', construida: false,
+    desc: 'Una guía corta dentro de la tienda para quien entra por primera vez.',
+    falta: [] },
+  { clave: 'gastos',     grupo: 'Panel',  nombre: 'Gastos', construida: false,
+    desc: 'Registrar hielo, bolsas y mermas para ver la ganancia real.',
+    falta: [] },
+  { clave: 'etiquetas',  grupo: 'Panel',  nombre: 'Etiquetas con código de barras', construida: false,
+    desc: 'Imprimir etiquetas de precio y código para los productos que no lo traen.',
+    falta: ['Tener una impresora o imprimir en hojas y recortar'] },
+  { clave: 'qr',         grupo: 'Panel',  nombre: 'QR de la tienda', construida: false,
+    desc: 'Un código QR para pegar en la tienda que abre el catálogo directo.',
+    falta: [] },
+  { clave: 'agotados',   grupo: 'Panel',  nombre: 'Archivar solos los agotados', construida: false,
+    desc: 'Los productos que llevan muchos días en cero se archivan solos.',
+    falta: ['Decidir cuántos días en cero son demasiados'] }
+];
+
+// Lo que ya funciona y no tiene interruptor (solo informa).
+const SECCIONES_FUNCIONANDO = [
+  'Para ti: tus habituales y lo más pedido de la semana',
+  'Repetir mi última compra',
+  'Resumen con límite antes de confirmar y hoja "¡Listo!"',
+  'Filtros con quitar y contador',
+  'Desglose de cobros por cliente, con fechas',
+  'Pestañas de Productos y descarga del CSV del mes',
+  'Publicación automática cada 5 minutos'
+];
+
+function _estadosSecciones() {
+  const filas = _memoSS(CONFIG.HOJAS.SECCIONES);
+  const mapa = {};
+  for (let i = 1; i < filas.length; i++) {
+    const clave = String(filas[i][0] || '').trim();
+    if (!clave) continue;
+    mapa[clave] = {
+      encendida: String(filas[i][1] || '').toLowerCase() === 'encendida',
+      actualizado: filas[i][2] instanceof Date ? _fechaLargaMx(filas[i][2]) : String(filas[i][2] || ''),
+      por: String(filas[i][3] || '')
+    };
+  }
+  return mapa;
+}
+
+function _seccionEncendida(clave) {
+  const e = _estadosSecciones()[clave];
+  const d = SECCIONES_DEF.find(x => x.clave === clave);
+  return !!(e && e.encendida && d && d.construida);
+}
+
+// {clave: true/false} para que la tienda sepa que dibujar.
+function _seccionesMapa() {
+  const e = _estadosSecciones();
+  const m = {};
+  SECCIONES_DEF.forEach(d => { m[d.clave] = !!(d.construida && e[d.clave] && e[d.clave].encendida); });
+  return m;
+}
+
+function apiSeccionesLista() {
+  const e = _estadosSecciones();
+  const lista = SECCIONES_DEF.map(d => ({
+    clave: d.clave, grupo: d.grupo, nombre: d.nombre, desc: d.desc,
+    construida: d.construida, encendida: !!(d.construida && e[d.clave] && e[d.clave].encendida),
+    falta: d.falta, actualizado: (e[d.clave] || {}).actualizado || '', por: (e[d.clave] || {}).por || ''
+  }));
+  return {
+    ok: true, secciones: lista, funcionando: SECCIONES_FUNCIONANDO,
+    resumen: {
+      encendidas: lista.filter(x => x.encendida).length,
+      apagadas: lista.filter(x => x.construida && !x.encendida).length,
+      porConstruir: lista.filter(x => !x.construida).length
+    }
+  };
+}
+
+function apiSeccionesCambiar(u, p) {
+  const clave = _texto(p.clave, 40);
+  const d = SECCIONES_DEF.find(x => x.clave === clave);
+  if (!d) return { ok: false, error: 'No conozco esa sección.' };
+  const quiere = p.encendida === true || String(p.encendida) === 'true';
+  if (quiere && !d.construida) return { ok: false, error: 'Esa sección todavía no está construida, no se puede prender.' };
+  return _conCandado(() => {
+    const s = _asegurarHoja(CONFIG.HOJAS.SECCIONES, ['Clave', 'Estado', 'Actualizado', 'Por']);
+    const datos = s.getDataRange().getValues();
+    const fila = [clave, quiere ? 'Encendida' : 'Apagada', new Date(), u.correo];
+    let hecho = false;
+    for (let i = 1; i < datos.length; i++) {
+      if (String(datos[i][0]).trim() === clave) { s.getRange(i + 1, 1, 1, 4).setValues([fila]); hecho = true; break; }
+    }
+    if (!hecho) s.appendRow(fila);
+    _log('SECCION', u.correo, clave + ' -> ' + (quiere ? 'Encendida' : 'Apagada'));
+    return { ok: true, clave: clave, encendida: quiere };
+  });
+}
+
 // ---------- Endpoints de clientes ----------
 
 function apiCatalogo() {
-  return { ok: true, productos: _publicos(listarProductos()), populares: _popularesSemana(6) };
+  return { ok: true, productos: _publicos(listarProductos()), populares: _popularesSemana(6), secciones: _seccionesMapa() };
 }
 
 // SKUs más pedidos en los últimos 14 días (todos los clientes), del más al menos pedido.

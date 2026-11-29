@@ -4,7 +4,8 @@ import { html, raw, mount, on, $, $$, reiniciarRaiz, toast, ocupado, abrirHoja, 
 
 const TITULOS = {
   resumen: ['Resumen', 'cómo va la tiendita'], inventario: ['Productos', 'lo que hay en el estante'], cobros: ['Cobros', 'quién debe y cuánto'],
-  reportes: ['Reportes', 'el mes en números'], corte: ['Contar inventario', 'contar lo que hay y compararlo con el sistema'], usuarios: ['Usuarios', 'quién entra a la tiendita']
+  reportes: ['Reportes', 'el mes en números'], corte: ['Contar inventario', 'contar lo que hay y compararlo con el sistema'], usuarios: ['Usuarios', 'quién entra a la tiendita'],
+  secciones: ['Secciones', 'qué está prendido y qué falta']
 };
 const SUBS = [
   { id: 'resumen', nombre: 'Resumen', permiso: 'admin.resumen' },
@@ -12,7 +13,8 @@ const SUBS = [
   { id: 'cobros', nombre: 'Cobros', permiso: 'cobros.lista' },
   { id: 'reportes', nombre: 'Reportes', permiso: 'reporte.mes' },
   { id: 'corte', nombre: 'Contar inventario', permiso: 'corte.lista', oculta: true },
-    { id: 'usuarios', nombre: 'Usuarios', permiso: 'usr.lista', oculta: true }
+    { id: 'usuarios', nombre: 'Usuarios', permiso: 'usr.lista', oculta: true },
+  { id: 'secciones', nombre: 'Secciones', permiso: 'secciones.lista', oculta: true }
 ];
 // Criterio de orden de todo el panel:
 //  · Productos: por sección (sopas → botanas → dulces → helados → bebidas) y de la A a la Z.
@@ -44,12 +46,13 @@ export async function renderAdmin(root, sub) {
   mount(root, html`
   <nav class="subnav" aria-label="Panel">
       ${subs.filter((s) => !s.oculta).map((s) => html`<a href="#/admin/${s.id}" ${s.id === sub || ((sub === 'productos' || sub === 'corte') && s.id === 'inventario') ? raw('aria-current="page"') : ''}>${s.nombre}</a>`)}
+      ${subs.find((s) => s.id === 'secciones') ? html`<a class="subnav__aparte" href="#/admin/secciones" ${sub === 'secciones' ? raw('aria-current="page"') : ''}>Secciones</a>` : ''}
       ${subs.find((s) => s.id === 'usuarios') ? html`<a class="subnav__aparte" href="#/admin/usuarios" ${sub === 'usuarios' ? raw('aria-current="page"') : ''}>Usuarios</a>` : ''}
     </nav>
     <div class="titulo"><h1>${(TITULOS[sub] || TITULOS.resumen)[0]}</h1><span>${(TITULOS[sub] || TITULOS.resumen)[1]}</span></div>
     <div id="admin-cuerpo"></div>`);
   const cuerpo = $('#admin-cuerpo', root);
-  const vistas = { resumen: vResumen, inventario: vInventario, productos: vInventario, cobros: vCobros, reportes: vReportes, corte: vCorte, usuarios: vUsuarios };
+  const vistas = { resumen: vResumen, inventario: vInventario, productos: vInventario, cobros: vCobros, reportes: vReportes, corte: vCorte, usuarios: vUsuarios, secciones: vSecciones };
   recargar = () => { cacheProds = null; precargar(); return renderAdmin($('#vista'), sub); };
   precargar();
   activarPlegado(root, cuerpo);
@@ -1070,5 +1073,50 @@ function cobrarFaltante(idCorte, f, usuarios, alTerminar) {
     const res = await ocupado(btn, 'Guardando…', () => api('corte.asignar', { idCorte, sku: f.sku, modo: 'cobrar', correo, cantidad: n, reqId }));
     if (!res.ok) { caja.textContent = res.error; return; }
     h.cerrar(); toast(res.mensaje); alTerminar(); recargar();
+  });
+}
+
+
+// ====================== SECCIONES (interruptores) ======================
+
+async function vSecciones(c) {
+  mount(c, cargando());
+  const r = await api('secciones.lista');
+  if (!r.ok) { mount(c, errorCaja(r.error)); return; }
+  const sello = (x) => !x.construida ? html`<span class="sello">Por construir</span>` : x.encendida ? html`<span class="sello sello--ok">Prendida</span>` : html`<span class="sello sello--tinta">Apagada</span>`;
+  const fila = (x) => html`
+    <div class="fila-admin" data-clave="${x.clave}">
+      <div>
+        <div class="fila-admin__nombre">${x.nombre} ${sello(x)}</div>
+        <div class="fila-admin__meta">${x.desc}</div>
+        ${x.falta.length ? html`<details class="ayuda"><summary>Qué falta para prenderla</summary><ul>${x.falta.map((f) => html`<li>${f}</li>`)}</ul></details>` : ''}
+        ${x.actualizado ? html`<small>Último cambio: ${x.actualizado}</small>` : ''}
+      </div>
+      <div class="fila-admin__acc">
+        <button class="btn ${x.encendida ? '' : 'btn--rojo'}" data-a="cambiar" data-clave="${x.clave}" data-enc="${x.encendida ? '0' : '1'}" ${x.construida ? '' : raw('disabled')}>${x.encendida ? 'Apagar' : 'Prender'}</button>
+      </div>
+    </div>`;
+  const grupo = (g, titulo) => { const l = r.secciones.filter((x) => x.grupo === g); return l.length ? html`<section><h2>${titulo}</h2>${l.map(fila)}</section>` : ''; };
+  mount(c, html`
+    <div class="caja caja--3">
+      <div><strong class="num">${r.resumen.encendidas}</strong><span>Prendidas</span></div>
+      <div><strong class="num">${r.resumen.apagadas}</strong><span>Apagadas, listas para prender</span></div>
+      <div><strong class="num">${r.resumen.porConstruir}</strong><span>Por construir</span></div>
+    </div>
+    ${grupo('Tienda', 'Lo que ven los clientes')}
+    ${grupo('Panel', 'Solo para ti')}
+    <section>
+      <h2>Ya está funcionando</h2>
+      <div class="fila-admin"><ul class="lista-simple">${r.funcionando.map((f) => html`<li>${f}</li>`)}</ul></div>
+    </section>`);
+  on(c, 'click', '[data-a="cambiar"]', async (b) => {
+    const prender = b.dataset.enc === '1';
+    const x = r.secciones.find((y) => y.clave === b.dataset.clave);
+    const ok = await confirmar({ titulo: (prender ? 'Prender ' : 'Apagar ') + x.nombre, mensaje: prender ? 'Los clientes empezarán a verla. Puedes apagarla cuando quieras.' : 'Se deja de ver. No se borra nada.', si: prender ? 'Prender' : 'Apagar' });
+    if (!ok) return;
+    const res = await ocupado(b, 'Guardando…', () => api('secciones.cambiar', { clave: x.clave, encendida: prender }));
+    if (!res.ok) { toast(res.error, 'error'); return; }
+    toast(x.nombre + (prender ? ' prendida.' : ' apagada.'));
+    vSecciones(c);
   });
 }

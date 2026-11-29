@@ -72,6 +72,14 @@ t('cliente no puede registrar pagos', () => assert.strictEqual(call('cobros.pago
 t('cliente no puede crear usuarios', () => assert.strictEqual(call('usr.guardar', { token: eric.token, correo: 'x@y.com', nombre: 'X', limite: 100, rol: 'admin', activo: true }).code, 'FORBIDDEN'));
 t('admin sí ve inventario', () => assert.ok(call('inv.lista', { token: victor.token }).ok));
 
+console.log('\nSecciones');
+t('cliente no ve ni cambia secciones', () => { assert.strictEqual(call('secciones.lista', { token: eric.token }).code, 'FORBIDDEN'); assert.strictEqual(call('secciones.cambiar', { token: eric.token, clave: 'escaner', encendida: true }).code, 'FORBIDDEN'); });
+t('lista de secciones: todo nace apagado', () => { const r = call('secciones.lista', { token: victor.token }); assert.ok(r.ok && r.secciones.length >= 10); assert.strictEqual(r.resumen.encendidas, 0); assert.ok(r.funcionando.length > 0); });
+t('catálogo trae el mapa de secciones, todo en false', () => { const r = call('catalogo', { token: eric.token }); assert.ok(r.secciones && Object.values(r.secciones).every(v => v === false)); });
+t('prender una sección construida y verla en el catálogo', () => { const r = call('secciones.cambiar', { token: victor.token, clave: 'escaner', encendida: true }); assert.ok(r.ok && r.encendida); assert.strictEqual(call('catalogo', { token: eric.token }).secciones.escaner, true); });
+t('no deja prender una sección que no está construida', () => { const sec = call('secciones.lista', { token: victor.token }).secciones.find(x => !x.construida); if (!sec) return; const r = call('secciones.cambiar', { token: victor.token, clave: sec.clave, encendida: true }); assert.ok(!r.ok); });
+t('apagar de nuevo y clave desconocida', () => { assert.ok(call('secciones.cambiar', { token: victor.token, clave: 'escaner', encendida: false }).ok); assert.strictEqual(call('catalogo', { token: eric.token }).secciones.escaner, false); assert.ok(!call('secciones.cambiar', { token: victor.token, clave: 'nada', encendida: true }).ok); });
+
 console.log('\nCompras');
 t('cliente compra y baja stock + deuda + movimiento', () => {
   const r = call('comprar', { token: eric.token, reqId: 'a1', items: [{ sku: 'COC-355', cantidad: 2 }] });
