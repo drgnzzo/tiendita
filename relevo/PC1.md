@@ -79,5 +79,5 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 
 ## 28-nov 17:10
 - Hecho: revision con cuenta real de Victor; arregladas columnas del catalogo e historial agrupado.
-- Pendiente: decidir si se juntan 'Lo que mas llevas' y 'Lo mas pedido'; botones Llevar 40 o 44px.
+- Hecho: filas juntas en 'Para ti'. Pendiente: botones Llevar 40 o 44px.
 - Continuar: la ejecucion automatica publica sola (revisar logs\auto_estado.txt).

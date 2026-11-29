@@ -54,17 +54,12 @@
 
       <div id="otraVez" class="otra-vez hidden">
         <div class="otra-vez__cab">
-          <h2 class="otra-vez__titulo">Lo que más llevas</h2>
+          <h2 class="otra-vez__titulo" id="otraVezTitulo">Para ti</h2>
           <button type="button" id="btnRepetir" class="btn btn--tiny hidden">Repetir mi última compra</button>
         </div>
         <div id="otraVezLista" class="otra-vez__lista"></div>
 
       </div>
-      <div id="populares" class="otra-vez otra-vez--pop hidden">
-        <h2 class="otra-vez__titulo">Lo más pedido esta semana</h2>
-        <div id="popularesLista" class="otra-vez__lista"></div>
-      </div>
-
       <div id="estadoCarga" class="catalogo">
         <!-- skeleton loaders -->
         <div class="product-skeleton">
@@ -273,13 +268,23 @@
         pintarHabituales();
       } catch (_) { /* si falla, el catálogo sigue igual */ }
     }
+    // Una sola fila: primero lo que tú más llevas, y si sobra lugar, lo más pedido de la semana.
     function pintarHabituales() {
       const el = document.getElementById('otraVez');
-      const ver = habituales.length > 0 && categoriaActiva === 'todos' && !textoBusqueda;
+      const pop = popularesSku.map(sku => productos.find(p => p.sku === sku)).filter(Boolean);
+      let lista;
+      if (habituales.length > 0) {
+        lista = habituales.slice();
+        pop.forEach(p => { if (lista.length < 6 && !lista.some(x => x.sku === p.sku)) lista.push(p); });
+      } else {
+        lista = pop.length >= 3 ? pop.slice(0, 6) : [];
+      }
+      const ver = lista.length > 0 && categoriaActiva === 'todos' && !textoBusqueda;
       el.classList.toggle('hidden', !ver);
       if (!ver) return;
+      document.getElementById('otraVezTitulo').textContent = habituales.length > 0 ? 'Para ti' : 'Lo más pedido esta semana';
       document.getElementById('btnRepetir').classList.toggle('hidden', tiendita_escaner.ACTIVO || ultimaCompra.length === 0);
-      document.getElementById('otraVezLista').innerHTML = habituales.map(p =>
+      document.getElementById('otraVezLista').innerHTML = lista.map(p =>
         '<div class="otra-vez__item"><div class="otra-vez__nombre">' + tiendita.esc(p.nombre) + '</div>' +
         '<div class="otra-vez__pie"><span class="otra-vez__precio">' + tiendita.pesosCorto(p.precio) + '</span>' +
         '<button type="button" class="btn btn--primary btn--tiny" data-otra="' + tiendita.esc(p.sku) + '">Llevar</button></div></div>').join('');
@@ -311,24 +316,6 @@
       renderCatalogo();
     });
 
-    function pintarPopulares() {
-      const el = document.getElementById('populares');
-      const lista = popularesSku.map(sku => productos.find(p => p.sku === sku)).filter(Boolean).slice(0, 6);
-      const ver = lista.length >= 3 && categoriaActiva === 'todos' && !textoBusqueda;
-      el.classList.toggle('hidden', !ver);
-      if (!ver) return;
-      document.getElementById('popularesLista').innerHTML = lista.map(p =>
-        '<div class="otra-vez__item"><div class="otra-vez__nombre">' + tiendita.esc(p.nombre) + '</div>' +
-        '<div class="otra-vez__pie"><span class="otra-vez__precio">' + tiendita.pesosCorto(p.precio) + '</span>' +
-        '<button type="button" class="btn btn--primary btn--tiny" data-otra="' + tiendita.esc(p.sku) + '">Llevar</button></div></div>').join('');
-    }
-    document.getElementById('popularesLista').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-otra]');
-      if (!b) return;
-      const principal = elCatalogo.querySelector('button[data-sku="' + b.dataset.otra + '"]');
-      if (principal) principal.click();
-    });
-
     document.getElementById('btnRepetir').addEventListener('click', () => {
       let n = 0;
       ultimaCompra.forEach(it => {
@@ -344,7 +331,6 @@
 
     function renderCatalogo() {
       pintarHabituales();
-      pintarPopulares();
       let filtrados = categoriaActiva === 'todos'
         ? productos.slice()
         : productos.filter(p => p.categoria === categoriaActiva);

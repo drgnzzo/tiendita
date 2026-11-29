@@ -172,4 +172,4 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Arreglado: catalogo en escritorio dejaba una columna vacia a la derecha (columnas CSS); ahora cada categoria va en su columna y llena el ancho (2 columnas desde 700px).
 - Arreglado: historial de Mi cuenta mostraba una fila por producto; ahora agrupa por compra (mismo sello del id) con total.
 - Versiones: styles ?v=32, sw tiendita-v51.
-- Pendiente: 'Lo que mas llevas' y 'Lo mas pedido' se parecen y ocupan dos filas; decidir si se juntan.
+- Hecho: 'Lo que mas llevas' y 'Lo mas pedido' se juntaron en una sola fila 'Para ti' (tus habituales primero, luego lo mas pedido de la semana hasta 6; clientes sin historial ven 'Lo mas pedido esta semana'). sw tiendita-v52.
