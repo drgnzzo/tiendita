@@ -103,3 +103,6 @@ Hecho: bloque "REDISENO 2026" al final de docs/styles.css (tienda/perfil). Pendi
 
 ## 29-nov - Fotos
 Hecho: preset Cloudinary + boton Subir foto (views-admin.js v19, sw v63). Pendiente: que el usuario suba fotos de los 17 productos; probar boton en vivo; funciones apagadas de Secciones.
+
+## 29-nov - Scroll en login
+Arreglado (styles.css v40, sw v64). 

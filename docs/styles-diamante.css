@@ -1644,3 +1644,7 @@ select, textarea, .app-main input[type="text"], .app-main input[type="email"], .
 select:focus, textarea:focus { border-color: var(--accion) !important; outline: 0; box-shadow: 0 0 0 3px rgba(31,83,152,.15); }
 .debt__value, .stat__value, .history__monto { font-family: var(--fuente-body); font-weight: 800; letter-spacing: -.02em; }
 .debt__label, .stat__label { text-transform: none; letter-spacing: 0; font-size: 13px; }
+
+/* Con zoom en pantallas grandes, 100dvh crece y aparecia scroll: se compensa */
+@media (min-width: 1900px) { .page, .login { min-height: calc(100dvh / 1.25); } }
+@media (min-width: 2400px) { .page, .login { min-height: calc(100dvh / 1.5); } }

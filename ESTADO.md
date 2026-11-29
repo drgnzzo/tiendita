@@ -208,3 +208,6 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## Subir foto desde el panel (29-nov)
 - Cloudinary cuenta vvayutqj, preset sin firma `tiendita` (carpeta tiendita). Panel > Productos > editar: boton "Subir foto"; reduce a 1200px, sube, guarda enlace con recorte 4:3 (c_fill,w_800,h_600,f_auto,q_auto) en Imagen_URL al guardar el producto. Respaldo: docs/fotos/SKU.jpg.
 - Prueba real de subida OK (asset de prueba en carpeta tiendita, se puede borrar en Cloudinary).
+
+## Scroll de mas en pantalla de entrada (29-nov)
+- Causa: `min-height:100dvh` + zoom 1.25/1.5 en pantallas grandes hacia la pagina mas alta que la ventana. Se compensa con `calc(100dvh / zoom)` en .page/.login y body del panel. Medido: login 1920/2560/1440 sin scroll.
