@@ -465,3 +465,21 @@ details.ayuda ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; color: 
   .subnav .subnav__aparte ~ .subnav__aparte, .subnav .subnav__aparte ~ .subnav__aparte[aria-current="page"] { margin-left: 12px; }
 }
 .subnav a:hover { transform: none; }
+
+/* ---------- Herramientas de Secciones (29-nov) ---------- */
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.fila-admin .input, .fila-admin select { min-height: 48px; border-radius: 12px; }
+#para-imprimir { display: none; }
+.qr-hoja { text-align: center; font: 700 24px/1.3 system-ui, sans-serif; color: #000; }
+.qr-hoja svg { width: 70vmin; height: auto; }
+.etiquetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.etiqueta { border: 1px dashed #999; padding: 3mm; text-align: center; break-inside: avoid; color: #000; background: #fff; }
+.etiqueta__nombre { font: 700 11pt/1.2 system-ui, sans-serif; min-height: 2.4em; }
+.etiqueta__precio { font: 800 16pt/1.2 system-ui, sans-serif; margin: 1mm 0; }
+.etiqueta svg { width: 100%; height: auto; }
+@media print {
+  body.imprimiendo > *:not(#para-imprimir) { display: none !important; }
+  body.imprimiendo #para-imprimir { display: block !important; }
+  body.imprimiendo { background: #fff !important; zoom: 1 !important; }
+  html { zoom: 1 !important; }
+}

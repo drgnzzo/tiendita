@@ -16,3 +16,4 @@ __pycache__/
 *.bak
 tests/shots/
 _orig_tmp/
+tools/_temp/

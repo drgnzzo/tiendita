@@ -1,11 +1,13 @@
 import { api, newReqId } from './api.js';
 import { S, puede } from './state.js';
+import { TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados } from './views-extra.js?v=1';
 import { html, raw, mount, on, $, $$, reiniciarRaiz, toast, ocupado, abrirHoja, confirmar, money, moneyShort, campo, errorCaja, vacio, copiarTexto, esc, glifo } from './ui.js';
 
 const TITULOS = {
   resumen: ['Resumen', 'cómo va la tiendita'], inventario: ['Productos', 'lo que hay en el estante'], cobros: ['Cobros', 'quién debe y cuánto'],
   reportes: ['Reportes', 'el mes en números'], corte: ['Contar inventario', 'contar lo que hay y compararlo con el sistema'], usuarios: ['Usuarios', 'quién entra a la tiendita'],
-  secciones: ['Secciones', 'qué está prendido y qué falta']
+  secciones: ['Secciones', 'qué está prendido y qué falta'],
+  ...TITULOS_EXTRA
 };
 const SUBS = [
   { id: 'resumen', nombre: 'Resumen', permiso: 'admin.resumen' },
@@ -14,7 +16,8 @@ const SUBS = [
   { id: 'reportes', nombre: 'Reportes', permiso: 'reporte.mes' },
   { id: 'corte', nombre: 'Contar inventario', permiso: 'corte.lista', oculta: true },
     { id: 'usuarios', nombre: 'Usuarios', permiso: 'usr.lista', oculta: true },
-  { id: 'secciones', nombre: 'Secciones', permiso: 'secciones.lista', oculta: true }
+  { id: 'secciones', nombre: 'Secciones', permiso: 'secciones.lista', oculta: true },
+  ...SUBS_EXTRA
 ];
 // Criterio de orden de todo el panel:
 //  · Productos: por sección (sopas → botanas → dulces → helados → bebidas) y de la A a la Z.
@@ -52,7 +55,7 @@ export async function renderAdmin(root, sub) {
     <div class="titulo"><h1>${(TITULOS[sub] || TITULOS.resumen)[0]}</h1><span>${(TITULOS[sub] || TITULOS.resumen)[1]}</span></div>
     <div id="admin-cuerpo"></div>`);
   const cuerpo = $('#admin-cuerpo', root);
-  const vistas = { resumen: vResumen, inventario: vInventario, productos: vInventario, cobros: vCobros, reportes: vReportes, corte: vCorte, usuarios: vUsuarios, secciones: vSecciones };
+  const vistas = { resumen: vResumen, inventario: vInventario, productos: vInventario, cobros: vCobros, reportes: vReportes, corte: vCorte, usuarios: vUsuarios, secciones: vSecciones, gastos: vGastos, etiquetas: vEtiquetas, qr: vQr, combos: vCombos, premios: vPremios, agotados: vAgotados };
   recargar = () => { cacheProds = null; precargar(); return renderAdmin($('#vista'), sub); };
   precargar();
   activarPlegado(root, cuerpo);
@@ -1114,6 +1117,7 @@ async function vSecciones(c) {
         ${x.actualizado ? html`<small>Último cambio: ${x.actualizado}</small>` : ''}
       </div>
       <div class="fila-admin__acc">
+        ${x.vista && x.construida ? html`<a class="btn btn--suave" href="#/admin/${x.vista}">Abrir</a>` : ''}
         <button class="btn ${x.encendida ? '' : 'btn--rojo'}" data-a="cambiar" data-clave="${x.clave}" data-enc="${x.encendida ? '0' : '1'}" ${x.construida ? '' : raw('disabled')}>${x.encendida ? 'Apagar' : 'Prender'}</button>
       </div>
     </div>`;

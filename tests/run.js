@@ -428,5 +428,82 @@ t('saldo inicial: despues, una edicion a mano sigue cuadrando con Movimientos', 
   ctx.onEdit(_evento(f, 6, { value: String(antes + 7), oldValue: String(antes) }));
   assert.strictEqual(run('_diferenciasStockMov().length'), 0); });
 
+
+console.log('\nFunciones nuevas (apagadas por defecto)');
+const prender = c => call('secciones.cambiar', { token: victor.token, clave: c, encendida: true });
+const apagar = c => call('secciones.cambiar', { token: victor.token, clave: c, encendida: false });
+const filaProd = sku => sheets.Productos.rows.find(r => r[0] === sku);
+t('todo lo nuevo está construido y apagado', () => { const r = call('secciones.lista', { token: victor.token }); assert.strictEqual(r.resumen.porConstruir, 0); assert.strictEqual(r.resumen.encendidas, 0); assert.ok(r.secciones.every(x => x.construida)); });
+
+// Votos
+t('votos apagado: se rechaza', () => assert.strictEqual(call('votos.lista', { token: eric.token }).code, 'SECCION_APAGADA'));
+t('votos: un pedido de producto aparece con su voto y se puede sumar y quitar', () => {
+  prender('votos');
+  call('sugerir', { token: eric.token, tipo: 'producto', mensaje: 'Quiero tamarindo' });
+  let r = call('votos.lista', { token: victor.token }); assert.ok(r.ok, JSON.stringify(r)); const ped = r.pedidos.find(x => /tamarindo/i.test(x.texto)); assert.ok(ped); assert.strictEqual(ped.votos, 1); assert.strictEqual(ped.yoVote, false);
+  r = call('votos.votar', { token: victor.token, clave: ped.clave }); assert.ok(r.ok && r.votado === true); assert.strictEqual(r.pedidos.find(x => x.clave === ped.clave).votos, 2);
+  r = call('votos.votar', { token: victor.token, clave: ped.clave }); assert.strictEqual(r.votado, false); assert.strictEqual(r.pedidos.find(x => x.clave === ped.clave).votos, 1);
+  assert.strictEqual(call('votos.votar', { token: victor.token, clave: 'no existe' }).ok, false);
+  apagar('votos'); });
+
+// Gastos
+t('gastos: solo admin; suma, resta a la ganancia y se anula', () => {
+  assert.strictEqual(call('gastos.lista', { token: eric.token }).code, 'FORBIDDEN');
+  const antes = call('gastos.lista', { token: victor.token }); assert.ok(antes.ok);
+  assert.strictEqual(call('gastos.agregar', { token: victor.token, concepto: '', monto: 10 }).ok, false);
+  assert.strictEqual(call('gastos.agregar', { token: victor.token, concepto: 'Hielo', monto: 0 }).ok, false);
+  const r = call('gastos.agregar', { token: victor.token, concepto: 'Hielo', monto: 45.5 }); assert.ok(r.ok);
+  assert.strictEqual(r.totalGastos, Math.round((antes.totalGastos + 45.5) * 100) / 100);
+  assert.strictEqual(r.gananciaReal, Math.round((r.utilidadBruta - r.totalGastos) * 100) / 100);
+  const id = r.gastos[0].id; const q = call('gastos.borrar', { token: victor.token, id }); assert.ok(q.ok); assert.strictEqual(q.totalGastos, antes.totalGastos); });
+
+// Combos
+t('combos: crear valida precio y productos; apagado no se puede comprar', () => {
+  filaProd('COC-355')[5] = 10; filaProd('MZP-GIG')[5] = 10;
+  assert.strictEqual(call('combos.guardar', { token: victor.token, nombre: 'Malo', precio: 99, items: [{ sku: 'COC-355', cantidad: 1 }, { sku: 'MZP-GIG', cantidad: 1 }] }).ok, false);
+  assert.strictEqual(call('combos.guardar', { token: victor.token, nombre: 'Malo', precio: 10, items: [{ sku: 'COC-355', cantidad: 1 }] }).ok, false);
+  const r = call('combos.guardar', { token: victor.token, nombre: 'Coca y mazapán', precio: 30, items: [{ sku: 'COC-355', cantidad: 1 }, { sku: 'MZP-GIG', cantidad: 1 }] }); assert.ok(r.ok, JSON.stringify(r));
+  assert.deepStrictEqual(call('catalogo', { token: eric.token }).combos, []);
+  const c = call('comprar', { token: eric.token, items: [{ combo: r.id, cantidad: 1 }] }); assert.strictEqual(c.ok, false); });
+t('combos prendido: aparece en el catálogo y se compra al precio del combo', () => {
+  prender('combos');
+  const cat = call('catalogo', { token: eric.token }); assert.strictEqual(cat.combos.length, 1); const cb = cat.combos[0]; assert.strictEqual(cb.precio, 30); assert.strictEqual(cb.normal, 38); assert.ok(cb.disponible);
+  const stockA = [filaProd('COC-355')[5], filaProd('MZP-GIG')[5]]; const ventasA = sheets.Ventas.rows.length;
+  const r = call('comprar', { token: eric.token, items: [{ combo: cb.id, cantidad: 2 }] }); assert.ok(r.ok, JSON.stringify(r)); assert.strictEqual(r.total, 60);
+  const nuevas = sheets.Ventas.rows.slice(ventasA); assert.strictEqual(nuevas.length, 2); assert.strictEqual(Math.round(nuevas.reduce((a, x) => a + x[7], 0) * 100) / 100, 60);
+  assert.strictEqual(filaProd('COC-355')[5], stockA[0] - 2); assert.strictEqual(filaProd('MZP-GIG')[5], stockA[1] - 2); });
+t('combos: el cliente no puede inventar precios', () => {
+  const antes = call('perfil', { token: eric.token }).usuario.deuda;
+  const r = call('comprar', { token: eric.token, items: [{ sku: 'MZP-GIG', cantidad: 1, _monto: 0.01, precio: 0.01 }] }); assert.ok(r.ok); assert.strictEqual(r.total, 12);
+  assert.strictEqual(call('comprar', { token: eric.token, items: [{ combo: 'no-existe', cantidad: 1 }] }).ok, false); });
+t('combos: sin stock de un componente queda no disponible', () => { filaProd('MZP-GIG')[5] = 0; const cb = call('catalogo', { token: eric.token }).combos[0]; assert.strictEqual(cb.disponible, false); filaProd('MZP-GIG')[5] = 5; apagar('combos'); });
+
+// Premios
+t('premios: tarjeta de 6 compras, racha, entrega y reinicio', () => {
+  assert.strictEqual(call('perfil', { token: victor.token }).premio, null);
+  prender('premios');
+  const ahora = Date.now();
+  for (let i = 0; i < 6; i++) sheets.Ventas.rows.push(['VP' + i + '-0', new Date(ahora - i * 86400000 - 5000), 'victor.walmart.04@gmail.com', 'COC-355', 'Coca', 1, 26, 26, '', 'Pendiente']);
+  const pf = call('perfil', { token: victor.token }); const p = pf.premio; assert.ok(p, JSON.stringify(Object.keys(pf)) + JSON.stringify(pf).slice(0,200)); assert.strictEqual(p.meta, 6); assert.strictEqual(p.compras, 6); assert.ok(p.listo); assert.ok(p.racha >= 6);
+  assert.strictEqual(call('premios.lista', { token: eric.token }).code, 'FORBIDDEN');
+  const l = call('premios.lista', { token: victor.token }); assert.strictEqual(l.personas[0].correo, 'victor.walmart.04@gmail.com'); assert.ok(l.personas[0].listo);
+  assert.strictEqual(call('premios.entregar', { token: victor.token, correo: 'jasso@gmail.com' }).ok, false, 'sin compras suficientes');
+  assert.ok(call('premios.entregar', { token: victor.token, correo: 'victor.walmart.04@gmail.com' }).ok);
+  const p2 = call('perfil', { token: victor.token }).premio; assert.strictEqual(p2.compras, 0); assert.strictEqual(p2.listo, false); assert.strictEqual(p2.canjeados, 1);
+  apagar('premios'); });
+
+// Agotados
+t('agotados: solo archiva lo que está en cero y no se vende hace más de N días', () => {
+  assert.strictEqual(call('agotados.revisar', { token: eric.token }).code, 'FORBIDDEN');
+  const kin = filaProd('KIN-DEL'); kin[5] = 0; filaProd('MZP-GIG')[5] = 0;
+  sheets.Ventas.rows.push(['VK-0', new Date(Date.now() - 60 * 86400000), 'eric@gmail.com', 'KIN-DEL', 'Kinder', 1, 25, 25, '', 'Pagada']);
+  const r = call('agotados.revisar', { token: victor.token }); assert.ok(r.ok && !r.ejecutado); assert.deepStrictEqual(r.candidatos.map(x => x.sku), ['KIN-DEL']);
+  assert.strictEqual(kin[9], true, 'revisar no cambia nada');
+  const e = call('agotados.revisar', { token: victor.token, ejecutar: true }); assert.ok(e.ok && e.ejecutado); assert.deepStrictEqual(e.archivados.map(x => x.sku), ['KIN-DEL']);
+  assert.strictEqual(kin[9], false); assert.strictEqual(filaProd('MZP-GIG')[9], true); filaProd('MZP-GIG')[5] = 5; });
+t('agotados automático: solo si la sección está prendida', () => {
+  const k = filaProd('KIN-DEL'); k[9] = true; k[5] = 0; run('_agotadosAuto()'); assert.strictEqual(k[9], true, 'apagado no archiva');
+  prender('agotados'); run('_agotadosAuto()'); assert.strictEqual(k[9], false); apagar('agotados'); });
+
 console.log(`\n${pass} pasaron, ${fail} fallaron`);
 process.exit(fail ? 1 : 0);

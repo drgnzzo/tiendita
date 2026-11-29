@@ -41,7 +41,11 @@ const CONFIG = {
     CONFIG_:     'Config',
     MOVIMIENTOS: 'Movimientos',
     PAGOS:       'Pagos',
-    SECCIONES:   'Secciones'
+    SECCIONES:   'Secciones',
+    GASTOS:      'Gastos',
+    VOTOS:       'Votos',
+    COMBOS:      'Combos',
+    PREMIOS:     'Premios'
   },
   COLORES: {
     HEADER:      '#0F172A',
@@ -503,7 +507,7 @@ const PERMISOS = {
     'admin.resumen', 'inv.lista', 'inv.entrada', 'inv.ajuste', 'inv.conteo',
     'inv.movimientos', 'inv.compras', 'cobros.lista', 'cobros.detalle', 'cobros.pago', 'venta.admin'
   ],
-  cliente: ['catalogo', 'buscar', 'comprar', 'perfil', 'historial', 'sugerir', 'bot', 'cambiarPin']
+  cliente: ['catalogo', 'buscar', 'comprar', 'perfil', 'historial', 'sugerir', 'bot', 'cambiarPin', 'votos.lista', 'votos.votar']
 };
 
 function _puede(rol, accion) {
@@ -537,6 +541,16 @@ const API_RUTAS = {
   'cobros.detalle': (u, p) => apiCobrosDetalle(p),
   'secciones.lista':   (u, p) => apiSeccionesLista(),
   'secciones.cambiar': (u, p) => apiSeccionesCambiar(u, p),
+  'votos.lista':    (u, p) => apiVotosLista(u),
+  'votos.votar':    (u, p) => apiVotosVotar(u, p),
+  'gastos.lista':   (u, p) => apiGastosLista(p),
+  'gastos.agregar': (u, p) => apiGastosAgregar(u, p),
+  'gastos.borrar':  (u, p) => apiGastosBorrar(u, p),
+  'combos.lista':   (u, p) => apiCombosLista(),
+  'combos.guardar': (u, p) => apiCombosGuardar(u, p),
+  'premios.lista':  (u, p) => apiPremiosLista(),
+  'premios.entregar': (u, p) => apiPremiosEntregar(u, p),
+  'agotados.revisar': (u, p) => apiAgotadosRevisar(u, p),
   'cobros.pago':    (u, p) => apiCobrosPago(u, p),
   'cobros.corte':   (u, p) => apiCobrosCorte(u),
   'prod.guardar':   (u, p) => apiProdGuardar(u, p),
@@ -553,7 +567,7 @@ const API_RUTAS = {
 };
 
 // Acciones que la tienda de siempre llama solo con el correo del cliente.
-const LEGACY_CLIENTE = { catalogo: 1, buscar: 1, perfil: 1, historial: 1, comprar: 1, sugerir: 1, bot: 1 };
+const LEGACY_CLIENTE = { catalogo: 1, buscar: 1, perfil: 1, historial: 1, comprar: 1, sugerir: 1, bot: 1, 'votos.lista': 1, 'votos.votar': 1 };
 
 // Antes de escribir al final de una hoja: que existan filas libres suficientes.
 function escrAsegurarFilas_(hoja, n) {
@@ -683,34 +697,34 @@ function _seguroCelda(v) {
 const SECCIONES_DEF = [
   { clave: 'escaner',    grupo: 'Tienda', nombre: 'Escáner de código de barras', construida: true,
     desc: 'El cliente escanea el producto con la cámara en lugar de tocar "Llevar".',
-    falta: ['Cargar el código de barras de todos los productos', 'Probar la cámara en Android y en iPhone'] },
-  { clave: 'premios',    grupo: 'Tienda', nombre: 'Premios y racha', construida: false,
-    desc: 'Tarjeta "toma 6, el 7º gratis" y racha de días en Mi cuenta.',
-    falta: ['Definir cuántas compras dan un premio', 'Revisar el premio con Samantha'] },
-  { clave: 'votos',      grupo: 'Tienda', nombre: 'Votos en "Lo que piden"', construida: false,
-    desc: 'Cada cliente da un voto a lo que quiere que lleguen y se ve el ranking.',
+    falta: ['Cargar el código de barras de todos los productos (Etiquetas puede generarlos)', 'Probar la cámara en Android y en iPhone'] },
+  { clave: 'premios',    grupo: 'Tienda', nombre: 'Premios y racha', construida: true, vista: 'premios',
+    desc: 'Tarjeta "toma 6, el 7º gratis" y racha de días en Mi cuenta. El premio lo entregas tú desde el panel.',
+    falta: ['Confirmar que 6 compras dan 1 premio', 'Revisar el premio con Samantha'] },
+  { clave: 'votos',      grupo: 'Tienda', nombre: 'Votos en "Lo que piden"', construida: true,
+    desc: 'Cada cliente da un voto a lo que quiere que lleguen y se ve el ranking en Mi cuenta.',
     falta: ['Revisar los mensajes que ya existen en Sugerencias'] },
-  { clave: 'combos',     grupo: 'Tienda', nombre: 'Combos', construida: false,
+  { clave: 'combos',     grupo: 'Tienda', nombre: 'Combos', construida: true, vista: 'combos',
     desc: 'Paquetes como sopa + bebida con un precio especial.',
     falta: ['Crear al menos un combo en el panel'] },
-  { clave: 'kiosco',     grupo: 'Tienda', nombre: 'Modo kiosco', construida: false,
-    desc: 'Pantalla para una tablet junto a los productos, con salida automática por inactividad.',
-    falta: ['Dejar una tablet fija en la tienda'] },
-  { clave: 'ayuda',      grupo: 'Tienda', nombre: 'Ayuda de 3 pasos', construida: false,
+  { clave: 'kiosco',     grupo: 'Tienda', nombre: 'Modo kiosco', construida: true,
+    desc: 'Pantalla para una tablet junto a los productos: abre la tienda con ?kiosco=1 y sale sola por inactividad.',
+    falta: ['Dejar una tablet fija en la tienda abierta en la dirección con ?kiosco=1'] },
+  { clave: 'ayuda',      grupo: 'Tienda', nombre: 'Ayuda de 3 pasos', construida: true,
     desc: 'Una guía corta dentro de la tienda para quien entra por primera vez.',
     falta: [] },
-  { clave: 'gastos',     grupo: 'Panel',  nombre: 'Gastos', construida: false,
+  { clave: 'gastos',     grupo: 'Panel',  nombre: 'Gastos', construida: true, vista: 'gastos',
     desc: 'Registrar hielo, bolsas y mermas para ver la ganancia real.',
     falta: [] },
-  { clave: 'etiquetas',  grupo: 'Panel',  nombre: 'Etiquetas con código de barras', construida: false,
+  { clave: 'etiquetas',  grupo: 'Panel',  nombre: 'Etiquetas con código de barras', construida: true, vista: 'etiquetas',
     desc: 'Imprimir etiquetas de precio y código para los productos que no lo traen.',
     falta: ['Tener una impresora o imprimir en hojas y recortar'] },
-  { clave: 'qr',         grupo: 'Panel',  nombre: 'QR de la tienda', construida: false,
+  { clave: 'qr',         grupo: 'Panel',  nombre: 'QR de la tienda', construida: true, vista: 'qr',
     desc: 'Un código QR para pegar en la tienda que abre el catálogo directo.',
     falta: [] },
-  { clave: 'agotados',   grupo: 'Panel',  nombre: 'Archivar solos los agotados', construida: false,
-    desc: 'Los productos que llevan muchos días en cero se archivan solos.',
-    falta: ['Decidir cuántos días en cero son demasiados'] }
+  { clave: 'agotados',   grupo: 'Panel',  nombre: 'Archivar solos los agotados', construida: true, vista: 'agotados',
+    desc: 'Los productos sin existencias y sin ventas en 30 días se archivan solos (con el reporte diario).',
+    falta: ['Confirmar que 30 días sin ventas son suficientes'] }
 ];
 
 // Lo que ya funciona y no tiene interruptor (solo informa).
@@ -758,7 +772,7 @@ function apiSeccionesLista() {
   const lista = SECCIONES_DEF.map(d => ({
     clave: d.clave, grupo: d.grupo, nombre: d.nombre, desc: d.desc,
     construida: d.construida, encendida: !!(d.construida && e[d.clave] && e[d.clave].encendida),
-    falta: d.falta, actualizado: (e[d.clave] || {}).actualizado || '', por: (e[d.clave] || {}).por || ''
+    falta: d.falta, vista: d.vista || '', actualizado: (e[d.clave] || {}).actualizado || '', por: (e[d.clave] || {}).por || ''
   }));
   return {
     ok: true, secciones: lista, funcionando: SECCIONES_FUNCIONANDO,
@@ -793,7 +807,9 @@ function apiSeccionesCambiar(u, p) {
 // ---------- Endpoints de clientes ----------
 
 function apiCatalogo() {
-  return { ok: true, productos: _publicos(listarProductos()), populares: _popularesSemana(6), secciones: _seccionesMapa() };
+  const mapa = _seccionesMapa();
+  return { ok: true, productos: _publicos(listarProductos()), populares: _popularesSemana(6), secciones: mapa,
+           combos: mapa.combos ? _combosPublicos() : [] };
 }
 
 // SKUs más pedidos en los últimos 14 días (todos los clientes), del más al menos pedido.
@@ -835,7 +851,9 @@ function apiPerfil(u) {
     ok: true,
     usuario: _usuarioPublico(fresco),
     historial: historialUsuario(u.correo, 60),
-    pagos: _pagosDe(u.correo, 15)
+    pagos: _pagosDe(u.correo, 15),
+    secciones: _seccionesMapa(),
+    premio: _seccionEncendida('premios') ? _premioDe(u.correo) : null
   };
 }
 
@@ -1145,6 +1163,9 @@ function registrarCompra(correo, items) {
     if (!usuario)        return { ok: false, error: 'Usuario no autorizado', code: 'NOT_WHITELISTED' };
     if (!usuario.activo) return { ok: false, error: 'Cuenta desactivada', code: 'INACTIVE' };
 
+    const expandido = _expandirCombos(items);
+    if (!expandido.ok) return { ok: false, error: expandido.error, code: 'COMBO' };
+    items = expandido.items;
     const resumen = [];
     let total = 0;
     for (let i = 0; i < items.length; i++) {
@@ -1155,8 +1176,9 @@ function registrarCompra(correo, items) {
       if (!prod)                  return { ok: false, error: 'Producto no existe: ' + sku, code: 'NO_SKU' };
       if (!prod.activo)           return { ok: false, error: 'Producto no disponible: ' + prod.nombre, code: 'INACTIVE_PRODUCT' };
       if (prod.stock < cantidad)  return { ok: false, error: 'Stock insuficiente de ' + prod.nombre + ' (quedan ' + prod.stock + ')', code: 'OUT_OF_STOCK' };
-      const monto = _round2(prod.precio * cantidad);
-      resumen.push({ sku: prod.sku, nombre: prod.nombre, precio: prod.precio, cantidad: cantidad, monto: monto });
+      const monto = it._monto != null ? _round2(it._monto) : _round2(prod.precio * cantidad);
+      const precioU = it._monto != null ? _round2(monto / cantidad) : prod.precio;
+      resumen.push({ sku: prod.sku, nombre: prod.nombre, precio: precioU, cantidad: cantidad, monto: monto });
       total += monto;
     }
     total = _round2(total);
@@ -1283,6 +1305,7 @@ function historialUsuario(correo, limite) {
 // ============================================================
 
 function enviarReporteDiario() {
+  try { _agotadosAuto(); } catch (e) { _log('ERROR', 'sistema', 'agotados: ' + e); }
   const hoy = new Date();
   const hoyIso = _fechaIsoMx(hoy);
 
@@ -3125,4 +3148,326 @@ function apiCorteAsignar(u, p) {
     return { ok: true, monto: monto, pendiente: pendiente - cant,
              mensaje: modo === 'absorber' ? 'Queda como pérdida de la tienda.' : 'Se sumaron ' + _money(monto) + ' a la deuda de ' + (cli.nombre || cli.correo) + '.' };
   }));
+}
+
+// ============================================================
+// §X  FUNCIONES NUEVAS (todas nacen apagadas, ver Secciones)
+// ============================================================
+
+function _exigirSeccion(clave) {
+  return _seccionEncendida(clave) ? null : { ok: false, error: 'Esta función está apagada.', code: 'SECCION_APAGADA' };
+}
+
+// ---------- Votos: "Lo que piden" ----------
+function _claveVoto(t) { return _normalizar(t).substring(0, 60); }
+
+function _pedidosConVotos() {
+  const sug = _memoSS(CONFIG.HOJAS.SUGERENCIAS);
+  const m = {};
+  for (let i = 1; i < sug.length; i++) {
+    if (String(sug[i][2] || '').toLowerCase() !== 'producto') continue;
+    const clave = _claveVoto(sug[i][3]);
+    if (!clave) continue;
+    if (!m[clave]) m[clave] = { clave: clave, texto: _texto(sug[i][3], 80), quienes: {} };
+    m[clave].quienes[String(sug[i][1] || '').toLowerCase()] = 1;
+  }
+  const v = _memoSS(CONFIG.HOJAS.VOTOS);
+  for (let i = 1; i < v.length; i++) {
+    const clave = String(v[i][0]);
+    if (!m[clave]) continue;
+    if (String(v[i][3]).toLowerCase() !== 'false') m[clave].quienes[String(v[i][1]).toLowerCase()] = 1;
+  }
+  return m;
+}
+
+function apiVotosLista(u) {
+  const off = _exigirSeccion('votos'); if (off) return off;
+  const m = _pedidosConVotos();
+  const me = String(u.correo).toLowerCase();
+  const lista = Object.keys(m).map(k => ({
+    clave: k, texto: m[k].texto, votos: Object.keys(m[k].quienes).length, yoVote: !!m[k].quienes[me]
+  })).sort((a, b) => b.votos - a.votos || a.texto.localeCompare(b.texto)).slice(0, 10);
+  return { ok: true, pedidos: lista };
+}
+
+function apiVotosVotar(u, p) {
+  const off = _exigirSeccion('votos'); if (off) return off;
+  const clave = _texto(p.clave, 60);
+  if (!_pedidosConVotos()[clave]) return { ok: false, error: 'No encontré ese pedido.' };
+  const me = String(u.correo).toLowerCase();
+  return _conCandado(() => {
+    const s = _asegurarHoja(CONFIG.HOJAS.VOTOS, ['Clave', 'Correo', 'Fecha', 'Activo']);
+    const d = s.getDataRange().getValues();
+    let fila = 0, activo = false;
+    for (let i = 1; i < d.length; i++) {
+      if (String(d[i][0]) === clave && String(d[i][1]).toLowerCase() === me) { fila = i + 1; activo = String(d[i][3]).toLowerCase() !== 'false'; break; }
+    }
+    if (fila) s.getRange(fila, 1, 1, 4).setValues([[clave, me, new Date(), !activo]]);
+    else s.appendRow([clave, me, new Date(), true]);
+    _invalidarCache();
+    return Object.assign(apiVotosLista(u), { votado: fila ? !activo : true });
+  });
+}
+
+// ---------- Gastos ----------
+function _mesMx(f) { return Utilities.formatDate(f, CONFIG.TZ, 'yyyy-MM'); }
+
+function apiGastosLista(p) {
+  const mes = /^\d{4}-\d{2}$/.test(String((p && p.mes) || '')) ? p.mes : _mesMx(new Date());
+  const g = _memoSS(CONFIG.HOJAS.GASTOS);
+  const items = []; let total = 0;
+  for (let i = 1; i < g.length; i++) {
+    const f = g[i];
+    if (!(f[1] instanceof Date) || _mesMx(f[1]) !== mes) continue;
+    const monto = Number(f[3]) || 0;
+    items.push({ id: String(f[0]), fecha: _fechaCortaMx(f[1]), concepto: String(f[2]), monto: monto });
+    total += monto;
+  }
+  items.reverse();
+  const costos = {};
+  const pr = _memoSS(CONFIG.HOJAS.PRODUCTOS);
+  for (let i = 1; i < pr.length; i++) costos[String(pr[i][0])] = Number(pr[i][3]) || 0;
+  const vt = _memoSS(CONFIG.HOJAS.VENTAS);
+  let ingreso = 0, costo = 0;
+  for (let i = 1; i < vt.length; i++) {
+    if (!(vt[i][1] instanceof Date) || _mesMx(vt[i][1]) !== mes) continue;
+    ingreso += Number(vt[i][7]) || 0;
+    costo += (Number(vt[i][5]) || 0) * (costos[String(vt[i][3])] || 0);
+  }
+  const utilidad = _round2(ingreso - costo);
+  return { ok: true, mes: mes, gastos: items, totalGastos: _round2(total), ventas: _round2(ingreso),
+           costoProductos: _round2(costo), utilidadBruta: utilidad, gananciaReal: _round2(utilidad - total) };
+}
+
+function apiGastosAgregar(u, p) {
+  const concepto = _texto(p.concepto, 80);
+  const monto = _round2(p.monto);
+  if (concepto.length < 2) return { ok: false, error: 'Escribe en qué se gastó.' };
+  if (!(monto > 0) || monto > 100000) return { ok: false, error: 'Pon un monto mayor a cero.' };
+  return _conCandado(() => {
+    const s = _asegurarHoja(CONFIG.HOJAS.GASTOS, ['ID', 'Fecha', 'Concepto', 'Monto', 'Por']);
+    s.appendRow(['G' + Date.now(), new Date(), _seguroCelda(concepto), monto, u.correo]);
+    _log('GASTO', u.correo, concepto + ' ' + _money(monto));
+    _invalidarCache();
+    return Object.assign(apiGastosLista({}), { guardado: true });
+  });
+}
+
+function apiGastosBorrar(u, p) {
+  const id = _texto(p.id, 40);
+  return _conCandado(() => {
+    const s = _asegurarHoja(CONFIG.HOJAS.GASTOS, ['ID', 'Fecha', 'Concepto', 'Monto', 'Por']);
+    const d = s.getDataRange().getValues();
+    for (let i = 1; i < d.length; i++) {
+      if (String(d[i][0]) === id) {
+        s.getRange(i + 1, 1, 1, 5).setValues([[id, d[i][1], d[i][2] + ' (anulado)', 0, d[i][4]]]);
+        _log('GASTO_ANULA', u.correo, id);
+        _invalidarCache();
+        return Object.assign(apiGastosLista({}), { anulado: true });
+      }
+    }
+    return { ok: false, error: 'No encontré ese gasto.' };
+  });
+}
+
+// ---------- Combos ----------
+function _combos() {
+  const d = _memoSS(CONFIG.HOJAS.COMBOS);
+  const out = [];
+  for (let i = 1; i < d.length; i++) {
+    if (!d[i][0]) continue;
+    const items = String(d[i][2] || '').split('|').map(x => {
+      const q = x.split(':'); return { sku: String(q[0] || '').trim(), cantidad: Math.max(1, parseInt(q[1], 10) || 1) };
+    }).filter(x => x.sku);
+    out.push({ id: String(d[i][0]), nombre: String(d[i][1]), items: items, precio: Number(d[i][3]) || 0,
+               activo: d[i][4] === true || String(d[i][4]).toLowerCase() === 'true' });
+  }
+  return out;
+}
+
+function _combosPublicos() {
+  const prods = {};
+  listarProductos().forEach(p => { prods[p.sku] = p; });
+  return _combos().filter(c => c.activo).map(c => {
+    let normal = 0, ok = c.items.length > 0;
+    const items = c.items.map(ci => {
+      const p = prods[ci.sku];
+      if (!p || p.stock < ci.cantidad) ok = false;
+      if (p) normal += p.precio * ci.cantidad;
+      return { sku: ci.sku, nombre: p ? p.nombre : ci.sku, cantidad: ci.cantidad };
+    });
+    return { id: c.id, nombre: c.nombre, precio: c.precio, normal: _round2(normal), disponible: ok, items: items };
+  });
+}
+
+function apiCombosLista() {
+  return { ok: true, combos: _combos() };
+}
+
+function apiCombosGuardar(u, p) {
+  const nombre = _texto(p.nombre, 60);
+  const precio = _round2(p.precio);
+  const lista = Array.isArray(p.items) ? p.items : [];
+  if (nombre.length < 2) return { ok: false, error: 'Ponle nombre al combo.' };
+  if (lista.length < 2 || lista.length > 6) return { ok: false, error: 'Un combo lleva de 2 a 6 productos.' };
+  let normal = 0;
+  const partes = [];
+  for (let i = 0; i < lista.length; i++) {
+    const prod = obtenerProducto(lista[i].sku);
+    const cant = parseInt(lista[i].cantidad, 10);
+    if (!prod) return { ok: false, error: 'Producto no existe: ' + lista[i].sku };
+    if (!(cant >= 1 && cant <= 10)) return { ok: false, error: 'Cada producto va de 1 a 10 piezas.' };
+    normal += prod.precio * cant;
+    partes.push(prod.sku + ':' + cant);
+  }
+  if (!(precio > 0)) return { ok: false, error: 'Pon el precio del combo.' };
+  if (precio > _round2(normal)) return { ok: false, error: 'El combo debe costar igual o menos que comprar todo por separado (' + _money(normal) + ').' };
+  const activo = p.activo !== false && String(p.activo) !== 'false';
+  return _conCandado(() => {
+    const s = _asegurarHoja(CONFIG.HOJAS.COMBOS, ['ID', 'Nombre', 'Items', 'Precio', 'Activo']);
+    const d = s.getDataRange().getValues();
+    const id = _texto(p.id, 30) || ('C' + Date.now());
+    const fila = [id, _seguroCelda(nombre), partes.join('|'), precio, activo];
+    let hecho = false;
+    for (let i = 1; i < d.length; i++) {
+      if (String(d[i][0]) === id) { s.getRange(i + 1, 1, 1, 5).setValues([fila]); hecho = true; break; }
+    }
+    if (!hecho) s.appendRow(fila);
+    _log('COMBO', u.correo, nombre + ' ' + _money(precio));
+    _invalidarCache();
+    return { ok: true, id: id, combos: _combos() };
+  });
+}
+
+// Convierte los renglones {combo:id} en productos sueltos con el precio del combo repartido.
+// Los renglones normales se reconstruyen solo con sku y cantidad (el cliente no puede mandar precios).
+function _expandirCombos(items) {
+  const out = [];
+  let combos = null;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i] || {};
+    if (!it.combo) { out.push({ sku: it.sku || it.SKU, cantidad: it.cantidad || it.qty || 1 }); continue; }
+    if (!_seccionEncendida('combos')) return { ok: false, error: 'Los combos no están disponibles por ahora.' };
+    combos = combos || _combos();
+    const c = combos.filter(x => x.activo && x.id === String(it.combo))[0];
+    if (!c) return { ok: false, error: 'Ese combo ya no está disponible.' };
+    const n = Math.max(1, Math.min(10, parseInt(it.cantidad || 1, 10) || 1));
+    const lineas = [];
+    let normal = 0;
+    for (let k = 0; k < c.items.length; k++) {
+      const prod = obtenerProducto(c.items[k].sku);
+      if (!prod || !prod.activo) return { ok: false, error: 'El combo ' + c.nombre + ' no está completo ahora mismo.' };
+      lineas.push({ prod: prod, cant: c.items[k].cantidad * n });
+      normal += prod.precio * c.items[k].cantidad * n;
+    }
+    const objetivo = _round2(c.precio * n);
+    let acum = 0;
+    lineas.forEach((l, k) => {
+      const monto = k === lineas.length - 1 ? _round2(objetivo - acum) : _round2(objetivo * (l.prod.precio * l.cant) / (normal || 1));
+      acum = _round2(acum + monto);
+      out.push({ sku: l.prod.sku, cantidad: l.cant, _monto: monto });
+    });
+  }
+  return { ok: true, items: out };
+}
+
+// ---------- Premios y racha ----------
+const PREMIO_COMPRAS = 6;
+
+function _premioDe(correo) {
+  const me = String(correo).toLowerCase();
+  let ultimo = 0, canjeados = 0;
+  const pr = _memoSS(CONFIG.HOJAS.PREMIOS);
+  for (let i = 1; i < pr.length; i++) {
+    if (String(pr[i][1]).toLowerCase() !== me) continue;
+    canjeados++;
+    const t = pr[i][0] instanceof Date ? pr[i][0].getTime() : 0;
+    if (t > ultimo) ultimo = t;
+  }
+  const vt = _memoSS(CONFIG.HOJAS.VENTAS);
+  const compras = {}, dias = {};
+  for (let i = 1; i < vt.length; i++) {
+    if (String(vt[i][2]).toLowerCase() !== me) continue;
+    const ts = vt[i][1] instanceof Date ? vt[i][1] : null;
+    if (!ts) continue;
+    dias[_fechaIsoMx(ts)] = 1;
+    if (ts.getTime() > ultimo) compras[String(vt[i][0]).split('-')[0]] = 1;
+  }
+  const n = Object.keys(compras).length;
+  let racha = 0;
+  let d = Date.now();
+  if (!dias[_fechaIsoMx(new Date(d))]) d -= 86400000;
+  while (dias[_fechaIsoMx(new Date(d))]) { racha++; d -= 86400000; }
+  return { meta: PREMIO_COMPRAS, compras: Math.min(n, PREMIO_COMPRAS), listo: n >= PREMIO_COMPRAS, racha: racha, canjeados: canjeados };
+}
+
+function apiPremiosLista() {
+  const lista = listarUsuarios().filter(x => x.activo).map(x => {
+    const pr = _premioDe(x.correo);
+    return { correo: x.correo, nombre: x.nombre, compras: pr.compras, meta: pr.meta, listo: pr.listo, racha: pr.racha, canjeados: pr.canjeados };
+  }).sort((a, b) => (b.listo - a.listo) || (b.compras - a.compras));
+  return { ok: true, meta: PREMIO_COMPRAS, personas: lista };
+}
+
+function apiPremiosEntregar(u, p) {
+  const correo = _texto(p.correo, 120).toLowerCase();
+  const cli = obtenerUsuario(correo);
+  if (!cli) return { ok: false, error: 'No encontré a esa persona.' };
+  return _conCandado(() => {
+    if (!_premioDe(correo).listo) return { ok: false, error: 'Todavía no completa sus compras.' };
+    const s = _asegurarHoja(CONFIG.HOJAS.PREMIOS, ['Fecha', 'Correo', 'Nota', 'Por']);
+    s.appendRow([new Date(), correo, _seguroCelda(_texto(p.nota, 80) || 'Premio entregado'), u.correo]);
+    _log('PREMIO', u.correo, 'Entregado a ' + correo);
+    _invalidarCache();
+    return apiPremiosLista();
+  });
+}
+
+// ---------- Archivar agotados ----------
+const AGOTADOS_DIAS = 30;
+
+function _agotadosCandidatos(dias) {
+  const ult = {};
+  const vt = _memoSS(CONFIG.HOJAS.VENTAS);
+  for (let i = 1; i < vt.length; i++) {
+    const t = vt[i][1] instanceof Date ? vt[i][1].getTime() : 0;
+    const sku = String(vt[i][3]);
+    if (t > (ult[sku] || 0)) ult[sku] = t;
+  }
+  const limite = Date.now() - dias * 86400000;
+  const pr = _memoSS(CONFIG.HOJAS.PRODUCTOS);
+  const out = [];
+  for (let i = 1; i < pr.length; i++) {
+    const r = pr[i];
+    if (!r[0]) continue;
+    const activo = r[9] === true || String(r[9]).toLowerCase() === 'true';
+    if (!activo || (Number(r[5]) || 0) > 0) continue;
+    const u = ult[String(r[0])] || 0;
+    if (!u || u > limite) continue;
+    out.push({ sku: String(r[0]), nombre: String(r[1]), ultimaVenta: _fechaCortaMx(new Date(u)), fila: i + 1 });
+  }
+  return out;
+}
+
+function _archivarAgotados(correo, dias) {
+  return _conCandado(() => {
+    const lista = _agotadosCandidatos(dias);
+    const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.HOJAS.PRODUCTOS);
+    lista.forEach(x => { s.getRange(x.fila, 10).setValue(false); });
+    if (lista.length) _log('AGOTADOS', correo, 'Archivados: ' + lista.map(x => x.sku).join(', '));
+    _invalidarCache();
+    return { ok: true, archivados: lista.map(x => ({ sku: x.sku, nombre: x.nombre, ultimaVenta: x.ultimaVenta })) };
+  });
+}
+
+function apiAgotadosRevisar(u, p) {
+  const dias = Math.max(7, Math.min(365, parseInt(p.dias, 10) || AGOTADOS_DIAS));
+  if (p.ejecutar === true || String(p.ejecutar) === 'true') return Object.assign(_archivarAgotados(u.correo, dias), { dias: dias, ejecutado: true });
+  return { ok: true, dias: dias, ejecutado: false,
+           candidatos: _agotadosCandidatos(dias).map(x => ({ sku: x.sku, nombre: x.nombre, ultimaVenta: x.ultimaVenta })) };
+}
+
+function _agotadosAuto() {
+  if (!_seccionEncendida('agotados')) return;
+  _archivarAgotados('sistema', AGOTADOS_DIAS);
 }
