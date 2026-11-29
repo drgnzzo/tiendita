@@ -200,3 +200,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Admin > Secciones: lista cada funcion con estado Prendida / Apagada / Por construir, boton Prender/Apagar (con confirmacion) y "Que falta para prenderla". Backend: rutas `secciones.lista` y `secciones.cambiar`, hoja `Secciones` (se crea sola), `catalogo` devuelve `secciones`.
 - Todas nacen apagadas. Solo el escaner esta construido (aun sin conectar a la tienda); las otras 9 estan "Por construir": premios/racha, votos, combos, kiosco, ayuda, gastos, etiquetas, qr, agotados.
 - Pendiente: conectar escaner al flag en catalogo.html y construir cada funcion (poner `construida:true` en SECCIONES_DEF al terminar). Tests: 121 ok.
+
+## Rediseno visual 2026 (28-nov, 23:00)
+- Tienda y Mi cuenta: sin contornos negros (linea fina + sombra suave), botones planos de un color, cabecera clara, titulos en Inter, tarjetas de producto con foto arriba (2/3/4/5 columnas segun pantalla; sin foto usa icono sobre fondo rosa). Fotos: columna Imagen_URL de Productos (enlace https).
+- Pendiente: panel admin conserva su estilo (solo tamanos unificados); revisar en vivo y con fotos reales.

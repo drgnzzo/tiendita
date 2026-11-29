@@ -97,3 +97,6 @@ Leer ESTADO.md. No editar relevo/PC2.md.
 
 ## 28-nov 21:30 - Secciones
 Hecho: pestana Secciones + motor de interruptores (commit 6c3a347). Pendiente: conectar escaner a flag y construir las 9 funciones apagadas. Continuar: ver SECCIONES_DEF en Codigo.gs y ESTADO.md.
+
+## 28-nov 23:00 - Rediseno visual
+Hecho: bloque "REDISENO 2026" al final de docs/styles.css (tienda/perfil). Pendiente: fotos reales de productos, estilo similar en admin si se pide, funciones apagadas de Secciones. styles.css?v=39, sw v61.

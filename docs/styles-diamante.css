@@ -1535,3 +1535,112 @@ body::before { background: radial-gradient(40vmax 40vmax at 12% 8%, rgba(143,166
 /* ---------- Pantallas grandes (28-nov): misma ampliacion que el panel, para que tienda y panel se vean del mismo tamano ---------- */
 @media (min-width: 1900px) { html { zoom: 1.25; } }
 @media (min-width: 2400px) { html { zoom: 1.5; } }
+
+/* ============================================================
+   REDISENO 2026 (28-nov): superficies suaves, sin contornos negros,
+   tarjetas con foto arriba, botones planos, cabecera clara.
+   ============================================================ */
+:root {
+  --linea: rgba(26, 26, 26, 0.10);
+  --sombra-1: 0 1px 2px rgba(26, 26, 26, 0.06), 0 4px 14px rgba(26, 26, 26, 0.06);
+  --sombra-2: 0 2px 4px rgba(26, 26, 26, 0.08), 0 10px 28px rgba(26, 26, 26, 0.10);
+  --accion: #1F5398;
+  --accion-hover: #19437B;
+  --fondo-app: #FAF5F6;
+}
+body { background: var(--fondo-app); }
+
+/* cabecera clara */
+.app-header { background: var(--blanco); border-bottom: 1px solid var(--linea); box-shadow: none; }
+.app-header .app-header__name, .app-header .app-header__brand { color: var(--vino); }
+.app-header .app-header__tab { color: var(--rosa-text); border: 0; }
+.app-header .app-header__tab:hover { background: var(--rosa-cream); }
+.app-header .app-header__tab--active { background: var(--rosa-cream); color: var(--accion); }
+.app-header .pill { background: var(--gris-claro); color: var(--rosa-text); border: 0; }
+.app-header .pill--blanca, .app-header .pill--rosa { background: var(--rosa-cream); color: var(--accion); border: 0; }
+.app-header .pill--negro { background: transparent; color: var(--rosa-text); border: 1px solid var(--linea); }
+
+/* barra inferior */
+.app-bottomnav { border-top: 1px solid var(--linea); box-shadow: 0 -4px 16px rgba(26,26,26,.05); }
+.app-bottomnav__item--active { background: var(--rosa-cream); color: var(--accion); }
+
+/* botones planos */
+.btn { border: 1px solid var(--linea); background: var(--blanco); box-shadow: none; }
+.btn:hover { transform: none; box-shadow: none; background: var(--rosa-cream); }
+.btn--primary, .btn--rojo { background: var(--accion); color: #fff; border-color: var(--accion); box-shadow: none; }
+.btn--primary:hover, .btn--rojo:hover { background: var(--accion-hover); border-color: var(--accion-hover); box-shadow: none; }
+.btn--primary::after, .btn--rojo::after { display: none; }
+.btn--ghost { background: transparent; }
+
+/* campos, chips y superficies */
+.input, .search-bar input { border: 1px solid var(--linea); box-shadow: none; }
+.input:focus, .search-bar input:focus { border-color: var(--accion); box-shadow: 0 0 0 3px rgba(31,83,152, .15); }
+.chip, .filtros-cat .chip { border: 1px solid var(--linea); background: var(--blanco); color: var(--rosa-text); box-shadow: none; }
+.chip--active, .chip--active:hover, .filtros-cat .chip.chip--active { background: var(--accion); color: #fff; border-color: var(--accion); }
+.card, .franja-cuenta, .sheet__resumen, .otra-vez__item { border: 0; box-shadow: var(--sombra-1); background: var(--blanco); }
+.sheet__medidor { border: 0; background: var(--gris-claro); }
+
+/* titulos de seccion */
+.app-main h1 { font-family: var(--fuente-body); font-weight: 800; letter-spacing: -.01em; }
+.seccion__titulo { border-bottom: 0; padding-bottom: 0; margin: 0 0 14px; font-family: var(--fuente-body); font-weight: 800; font-size: 20px; letter-spacing: -.01em; color: var(--rosa-text); }
+.seccion__titulo small { background: transparent; color: var(--gris); font-weight: 600; padding: 0; }
+
+/* tarjetas de producto: foto arriba */
+.catalogo-secciones, .catalogo-secciones .seccion { display: block; column-width: auto; column-gap: 0; }
+.catalogo-secciones .seccion { margin: 0 0 32px; break-inside: auto; }
+.catalogo-secciones { padding-bottom: 110px; }
+.catalogo-secciones .catalogo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; }
+@media (min-width: 640px)  { .catalogo-secciones .catalogo { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1024px) { .catalogo-secciones .catalogo { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } .catalogo-secciones { padding-bottom: 40px; } }
+@media (min-width: 1400px) { .catalogo-secciones .catalogo { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+.catalogo-secciones .catalogo .product {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden;
+  border: 0; border-radius: 16px; background: var(--blanco); box-shadow: var(--sombra-1);
+  text-align: left; transition: box-shadow .15s;
+}
+.catalogo-secciones .catalogo .product:hover { transform: none; box-shadow: var(--sombra-2); }
+.catalogo-secciones .catalogo .product__icon {
+  width: 100%; height: auto; aspect-ratio: 4 / 3; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--rosa-cream); color: var(--accion); font-size: 44px; flex: none; overflow: hidden;
+}
+.catalogo-secciones .catalogo .product__icon--ini { background: var(--rosa-cream); color: var(--accion); border: 0; }
+.catalogo-secciones .catalogo .product__icon svg { width: 42%; height: auto; }
+.catalogo-secciones .catalogo .product__info { padding: 12px 14px 0; width: auto; align-items: flex-start; flex: 1; }
+.catalogo-secciones .catalogo .product__name {
+  min-height: 0; justify-content: flex-start; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--negro);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.catalogo-secciones .catalogo .product__meta { margin-top: 4px; font-size: 12px; color: var(--gris); }
+.catalogo-secciones .catalogo .product__action {
+  flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; width: auto; margin: 0; padding: 10px 14px 14px; border: 0;
+}
+.catalogo-secciones .catalogo .product__price { font-family: var(--fuente-body); font-weight: 800; font-size: 20px; color: var(--negro); }
+.catalogo-secciones .catalogo .product .btn { min-height: 44px; padding: 8px 16px; font-size: 14px; }
+.catalogo-secciones .catalogo .product__badge {
+  top: 10px; left: 10px; right: auto; transform: none; border: 0; font-family: var(--fuente-body); font-weight: 700; font-size: 11px; letter-spacing: .02em; z-index: 1; box-shadow: var(--sombra-1);
+}
+.catalogo-secciones .catalogo .product--agotado, .catalogo-secciones .catalogo .product:has(.product__badge--agotado) { opacity: .75; }
+
+/* "Para ti" */
+.otra-vez__item { border-radius: 14px; }
+@media (min-width: 640px) { .catalogo-secciones .catalogo .product__info { padding: 14px 16px 0; } .catalogo-secciones .catalogo .product__action { padding: 10px 16px 16px; } }
+
+/* ajustes del rediseno */
+.bot-fab { background: var(--accion); color: #fff; border: 0; box-shadow: var(--sombra-2); opacity: 1; }
+.catalogo-secciones .catalogo .product__icon { aspect-ratio: 16 / 10; }
+.catalogo-secciones .catalogo .product__icon svg { width: 34%; }
+@media (max-width: 1023px) { .bot-fab { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); } }
+
+/* Mi cuenta con el mismo estilo */
+.section-title { font-family: var(--fuente-body); font-weight: 800; font-size: 20px; letter-spacing: -.01em; color: var(--rosa-text); }
+.history__item { border: 0; background: var(--blanco); box-shadow: var(--sombra-1); border-radius: 14px; }
+.history__item:hover { transform: none; }
+.debt, .stat { border: 0; box-shadow: var(--sombra-1); }
+.stat { background: var(--rosa-cream); box-shadow: none; }
+.debt__bar { border: 0; background: var(--gris-claro); }
+.debt__amount, .debt__monto { font-family: var(--fuente-body); font-weight: 800; }
+select, textarea, .app-main input[type="text"], .app-main input[type="email"], .app-main input[type="number"] { border: 1px solid var(--linea) !important; box-shadow: none; background: var(--blanco); }
+select:focus, textarea:focus { border-color: var(--accion) !important; outline: 0; box-shadow: 0 0 0 3px rgba(31,83,152,.15); }
+.debt__value, .stat__value, .history__monto { font-family: var(--fuente-body); font-weight: 800; letter-spacing: -.02em; }
+.debt__label, .stat__label { text-transform: none; letter-spacing: 0; font-size: 13px; }
