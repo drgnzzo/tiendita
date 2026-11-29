@@ -439,10 +439,11 @@
       return 'otro';
     }
     function dibujo(p) { return SVG_BASE + DIBUJOS[clave(p.categoria)] + '</svg>'; }
-    function tieneFoto(p) { return !!(p.imagenUrl && /^https:\/\//i.test(p.imagenUrl)); }
+    function urlFoto(p) { return (p.imagenUrl && /^https:\/\//i.test(p.imagenUrl)) ? p.imagenUrl : (p.sku ? 'fotos/' + encodeURIComponent(p.sku) + '.jpg' : ''); }
+    function tieneFoto(p) { return !!urlFoto(p); }
     function arteProducto(p) {
       if (!tieneFoto(p)) return dibujo(p);
-      return '<img class="product__foto" data-svg="' + tiendita.esc(dibujo(p)) + '" src="' + tiendita.esc(p.imagenUrl) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var c=this.closest(\'.product__icon\');if(c){c.classList.add(\'product__icon--ini\');c.innerHTML=this.getAttribute(\'data-svg\')}">';
+      return '<img class="product__foto" data-svg="' + tiendita.esc(dibujo(p)) + '" src="' + tiendita.esc(urlFoto(p)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var c=this.closest(\'.product__icon\');if(c){c.classList.add(\'product__icon--ini\');c.innerHTML=this.getAttribute(\'data-svg\')}">';
     }
     function iconoPorNombre(p) {
       const n = (p.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');

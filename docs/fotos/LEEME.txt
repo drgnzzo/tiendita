@@ -1,0 +1,3 @@
+Fotos de productos: guarda aqui una imagen por producto con el nombre del SKU, por ejemplo COC-355.jpg
+(cuadrada o 4:3, menos de 150 KB). La tienda la usa sola; si no hay foto, muestra el dibujo.
+Si el producto tiene Imagen_URL en la hoja, esa tiene prioridad.
