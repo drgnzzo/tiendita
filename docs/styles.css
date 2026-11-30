@@ -1923,3 +1923,10 @@ html, body { height: var(--alto-pantalla); min-height: 0 !important; overflow: h
 
 /* Contorno blanco de sticker en todos los patos (igual que SAM) */
 .mascota, .pato__duck, .bot-pato, .tile__pato, .amb, .franja__pato { filter: drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 3px 5px rgba(60,10,30,.28)); }
+
+/* ===== Sin seleccion (30-nov): textos, logo y dibujos no se pueden seleccionar ni arrastrar; los campos de escritura si ===== */
+html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+img, svg, canvas { -webkit-user-drag: none; user-drag: none; user-select: none; -webkit-user-select: none; }
+::selection { background: transparent; }
+input::selection, textarea::selection { background: rgba(194,24,91,.25); }

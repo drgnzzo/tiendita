@@ -7,7 +7,7 @@
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   // Hacia donde mira cada sticker sin voltear: 1 derecha, -1 izquierda, 0 de frente
-  var CARA = { camina1: -1, camina2: -1, paso: 1, corre: 1, salta1: 1, salta2: 1, agazapa: 1, agachado: 1, desliza: 1,
+  var CARA = { 'sec/cam_02': 1, 'sec/cam_03': 1, 'sec/cam_04': 1, 'sec/cam_05': 1, 'sec/cam_06': 1, 'sec/cam_07': 1, 'sec/cam_08': 1, 'sec/cam_09': 1, 'sec/cam_10': 1, 'sec/cam_11': 1, camina1: -1, camina2: -1, paso: 1, corre: 1, salta1: 1, salta2: 1, agazapa: 1, agachado: 1, desliza: 1,
     susto: 1, mareo: 0, ladea: 0, piensa: 1, borde: 0, pared: -1, cuelga: 0, trepa: 1, sentado_ok: 1, sentado: 1,
     escalera1: 1, escalera2: 1, cuerda1: 1, cuerda2: 1, caja1: 0, caja2: 0, posa: 0, muestra: -1, ok: 0, enamora: 0,
     rasca: 0, atento1: -1, atento2: 1, busca: 0, arriba: 1, anota: 0 };
@@ -28,6 +28,14 @@
     }
     if (/perfil/.test(location.pathname)) l.push({ t: 'Vuelve al cat\u00e1logo', f: function () { location.href = './catalogo.html'; } });
     else l.push({ t: 'Mira tu cuenta', f: function () { location.href = './perfil.html'; } });
+    // Aviso util con datos reales de la sesion: si ya va cerca del limite, es lo que mas conviene decir
+    try {
+      var se = window.tiendita && tiendita.getSession && tiendita.getSession(), lim = se ? Number(se.limiteCredito) || 0 : 0, deu = se ? Number(se.deudaAcumulada) || 0 : 0;
+      if (lim > 0 && deu / lim >= .8 && typeof window.tiendita_preguntar === 'function') {
+        var pct = Math.min(100, Math.round(deu / lim * 100));
+        return { t: 'Ya vas en ' + pct + '% de tu l\u00edmite. \u00bfVemos cu\u00e1nto te alcanza?', f: function () { window.tiendita_preguntar('cuanto me alcanza'); } };
+      }
+    } catch (_) {}
     return una(l);
   }
   function dice() { var f = frase(); if (f) decir(f.t, 5200, f.f); }
@@ -134,7 +142,8 @@
     return anim(dur, function (k) {
       var t = k * dur; st.x = x0 + (x - x0) * k;
       st.y = y0 + (y - y0) * k - Math.abs(Math.sin(t / paso * 1.6)) * (corre ? 7 : 4);
-      pose(corre ? (Math.floor(t / paso) % 2 ? 'corre' : 'paso') : (Math.floor(t / paso) % 2 ? 'camina1' : 'camina2'));
+      if (corre) pose(Math.floor(t / paso) % 2 ? 'corre' : 'paso');
+      else pose('sec/cam_' + ('0' + (2 + Math.floor(Math.abs(st.x - x0) / ((img.offsetHeight || 118) * .3)) % 10)).slice(-2));
     });
   }
   // Se queda sobre una tarjeta siguiendola si se mueve
@@ -368,10 +377,10 @@
   function iniciar() {
     document.body.appendChild(img); document.body.appendChild(burb);
     img.src = url('caja2'); st.pose = 'caja2'; medir(); window.addEventListener('resize', medir);
-    ['posa', 'camina1', 'camina2', 'paso', 'corre', 'salta1', 'salta2', 'agazapa', 'sentado', 'sentado_ok', 'dormido', 'borde', 'cuelga', 'trepa', 'susto', 'mareo', 'muestra', 'ok', 'enamora', 'cuerda1', 'cuerda2', 'caja1', 'caja2', 'desliza', 'escalera1', 'escalera2', 'piensa', 'rasca', 'busca', 'ladea', 'anota']
+    ['sec/cam_02', 'sec/cam_03', 'sec/cam_04', 'sec/cam_05', 'sec/cam_06', 'sec/cam_07', 'sec/cam_08', 'sec/cam_09', 'sec/cam_10', 'sec/cam_11', 'posa', 'camina1', 'camina2', 'paso', 'corre', 'salta1', 'salta2', 'agazapa', 'sentado', 'sentado_ok', 'dormido', 'borde', 'cuelga', 'trepa', 'susto', 'mareo', 'muestra', 'ok', 'enamora', 'cuerda1', 'cuerda2', 'caja1', 'caja2', 'desliza', 'escalera1', 'escalera2', 'piensa', 'rasca', 'busca', 'ladea', 'anota']
       .forEach(function (n) { var i = new Image(); i.src = url(n); });
     requestAnimationFrame(dibuja); vida();
   }
-  window.tiendita_sam = { llevarA: llevarA, decir: decir, celebrar: celebrar, frase: frase, dice: dice, dormir: dormir };
+  window.tiendita_sam = { llevarA: llevarA, decir: decir, celebrar: celebrar, frase: frase, dice: dice, dormir: dormir, ir: ir };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

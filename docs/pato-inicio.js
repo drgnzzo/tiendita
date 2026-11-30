@@ -46,14 +46,16 @@
   var ultimoEstilo = '';
   // modo 'click': al tocar al patito salen mas despacio y duran mas; solo transform y opacity (fluido, no traba la pagina)
   function corazones(modo) {
-    if (!capaCor.animate || capaCor.children.length > 40) return;
+    if (!capaCor.animate) return;
+    // Tantos clicks como quiera: si ya hay muchos corazones, se retiran los mas viejos en vez de ignorar el toque
+    if (capaCor.children.length > (modo === 'click' ? 150 : 40)) { if (modo !== 'click') return; for (var q = 0; q < 24 && capaCor.firstChild; q++) capaCor.removeChild(capaCor.firstChild); }
     var largo = modo === 'click';
     var z = capaCor.offsetWidth ? capaCor.getBoundingClientRect().width / capaCor.offsetWidth : 1;   // zoom de pantallas grandes
     var r = duck.getBoundingClientRect(), W = capaCor.offsetWidth || window.innerWidth, H = capaCor.offsetHeight || window.innerHeight;
     var ox = (r.left + r.width / 2) / z, oy = (r.top + r.height * 0.35) / z;
     var estilos = ['anillo', 'abanico', 'rafaga', 'lluvia'].filter(function (e) { return e !== ultimoEstilo; });
     var estilo = estilos[Math.floor(Math.random() * estilos.length)]; ultimoEstilo = estilo;
-    var n = Math.round(largo ? azar(9, 13) : azar(10, 17)), alcance = Math.max(W, H) * azar(.55, .85);   // llegan hasta las orillas
+    var n = Math.round(largo ? azar(9, 13) * (capaCor.children.length > 70 ? .6 : 1) : azar(10, 17)), alcance = Math.max(W, H) * azar(.55, .85);   // llegan hasta las orillas
     var a0 = azar(0, Math.PI * 2), abre = azar(Math.PI * .7, Math.PI * 1.3);
     for (var i = 0; i < n; i++) {
       var ang, dist = alcance * azar(.45, 1);
@@ -127,7 +129,7 @@
     var ahora = performance.now();
     if (ocupado || ahora - ultimaReaccion < (toque ? 700 : 1800)) return;
     ultimaReaccion = ahora;
-    var lista = toque ? ['ladearAmbos', 'ladearPausa', 'parpadeoDoble', 'ladear', 'ladearEspejo'] : ['ladear', 'ladearEspejo', 'parpadeo', 'sonrisa'];   // al clic/toque ya salen corazones aparte: el movimiento no suelta otros
+    var lista = toque ? ['sonrisa', 'sonrisaPausa', 'ladearAmbos'] : ['ladear', 'ladearEspejo', 'parpadeo', 'sonrisa'];
     reproducir(lista[Math.floor(Math.random() * lista.length)]);
   }
   marco.style.cursor = 'pointer';
@@ -135,8 +137,8 @@
   var ultimoClick = 0;
   marco.addEventListener('pointerdown', function (e) {
     var ahora = performance.now();
-    if (ahora - ultimoClick > 900) { ultimoClick = ahora; corazones('click'); }   // corazones en cada toque (con un respiro para no amontonar)
-    reaccionar(true);
+    if (ahora - ultimoClick > 60) { ultimoClick = ahora; corazones('click'); }   // corazones en cada toque (con un respiro para no amontonar)
+    reaccionar(e.pointerType !== 'mouse');
   });
 
   duck.src = cuadro(REPOSO);

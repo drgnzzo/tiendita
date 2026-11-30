@@ -573,3 +573,4 @@ details.ayuda { background: rgba(255,255,255,.6); }
   .subnav { overflow-x: auto; flex-wrap: nowrap; }
   .subnav a { flex: none; }
 }
+.cabecera, .subnav, .btn, img, svg { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }

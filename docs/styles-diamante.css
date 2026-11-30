@@ -1845,7 +1845,7 @@ body { background: linear-gradient(180deg, #E2F0F6 0%, #B0D4E2 100%) fixed; min-
 body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(var(--safe-bottom, 0px) + 98px) !important; }
 @media (max-width: 1023px) { .bot-fab { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; } body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(176px + env(safe-area-inset-bottom, 0px)) !important; } }
 .bot-abierto .bot-fab { display: none; }
-.bot-panel { right: 18px; bottom: calc(var(--safe-bottom, 0px) + 18px); max-width: 440px; width: min(440px, calc(100vw - 24px)); margin: 0; max-height: 72dvh; z-index: 50; }
+.bot-panel { left: auto !important; right: 18px; bottom: calc(var(--safe-bottom, 0px) + 18px); max-width: 440px; width: min(440px, calc(100vw - 24px)); margin: 0; max-height: 72dvh; z-index: 50; }
 @media (max-width: 1023px) { .bot-panel { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); right: 12px; } }
 .bot-panel .bot-msg { font-size: 15px; }
 .bot-pato { position: absolute; right: 14px; bottom: calc(100% - 14px); height: 120px; width: auto; pointer-events: none; z-index: 1; filter: drop-shadow(0 4px 8px rgba(3,27,37,.3)); }
@@ -1905,5 +1905,29 @@ html, body { height: var(--alto-pantalla); min-height: 0 !important; overflow: h
   padding-right: max(var(--gut-pag, 16px), calc((100% - var(--ancho-pag, 1200px)) / 2 + var(--gut-pag, 16px))) !important;
   padding-bottom: 120px !important; scrollbar-width: thin; scrollbar-color: rgba(31,117,152,.45) transparent; }
 
+/* ===== ENCABEZADO COMPACTO DEL CATALOGO (30-nov): titulo, buscador y categorias en una sola fila (antes eran 3 filas) ===== */
+.catalogo-top { display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "t b" "f f" "fr fr" "a a"; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.catalogo-top > .catalogo__title { grid-area: t; font-size: 22px !important; line-height: 1.1; }
+.catalogo-top > .search-bar { grid-area: b; }
+.catalogo-top > .search-bar input { min-height: 40px !important; padding-top: 8px; padding-bottom: 8px; font-size: 15px; }
+.catalogo-top > #filtros { grid-area: f; padding: 0 !important; gap: 6px; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden; min-width: 0; justify-content: flex-start !important; margin: 0 !important; }
+.catalogo-top > #franja { grid-area: fr; }
+.catalogo-top > #activos { grid-area: a; margin: 0; }
+.catalogo-top > .ayuda-link { grid-column: 1 / -1; margin: 0 !important; }
+.catalogo-top .filtros-cat .chip { min-height: 34px !important; padding: 5px 13px; font-size: 14px; }
+@media (min-width: 900px) {
+  .catalogo-top { grid-template-columns: auto minmax(200px, 1fr) auto; grid-template-areas: "t b f" "fr fr fr" "a a a"; gap: 8px 16px; }
+  .catalogo-top > #filtros { max-width: 52vw; overflow-x: auto; }
+}
+@media (max-width: 700px) { .catalogo-top > #franja { margin-top: 34px; } }
+@media (min-width: 900px) { .catalogo-top > #filtros { justify-content: center !important; } }
+
 /* Contorno blanco de sticker en todos los patos (igual que SAM) */
-.mascota, .pato__duck, .bot-pato, .tile__pato, .amb, .franja__pato { filter: drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 3px 5px rgba(24,61,76,.28)); }
+.mascota, .pato__duck, .bot-pato, .tile__pato, .amb, .franja__pato { filter: drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 3px 5px rgba(14,44,56,.28)); }
+
+/* ===== Sin seleccion (30-nov): textos, logo y dibujos no se pueden seleccionar ni arrastrar; los campos de escritura si ===== */
+html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+img, svg, canvas { -webkit-user-drag: none; user-drag: none; user-select: none; -webkit-user-select: none; }
+::selection { background: transparent; }
+input::selection, textarea::selection { background: rgba(31,117,152,.25); }

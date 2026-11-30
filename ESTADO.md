@@ -325,3 +325,14 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Versiones: styles v64/diamante v63, sw v110.
 - SAM camina con los 10 cuadros cam_02..11 según distancia (sam.js v8). Rascar/reír/guiñar aún no conectados.
 - Letrero LED 1.5x más rápido (48 px/s).
+
+## 30-nov (PC1, 3) — Siesta, sin selección, corazones sin límite
+- Siesta (docs/siesta.js v1, solo catálogo y perfil): tras 20 s sin actividad (`?siesta=N` para probar con N s) se van durmiendo hasta 4 patitos abajo, uno cada 6 s; 3 tipos (sentado, tumbado, costado) con fotogramas ORIGINALES en docs/mascota/siesta/ (78). Al mover/tocar se despiertan estirándose y se van. Hojas originales guardadas en fuentes/mascota-hojas/.
+- Sin selección de texto/imágenes en la tienda (styles.css v65); campos de texto sí.
+- Patito del login: clics sin límite (cada clic suelta corazones; se retiran los viejos si hay >150).
+- Letrero LED 1.5x más rápido. Versiones: styles v65/diamante v64, sw v112, admin css v41/39.
+
+## 30-nov (PC1, 4) — Título interactivo estilo Mario Paint + SAM más útil
+- Login: cada letra de TIENDITA hace algo distinto al tocarla (encoge/crece, invierte colores, parpadea, gira, brinca con corazones, se bambolea, estalla en estrellas, brilla). Una estrella cruza de vez en cuando; si se toca, llueven estrellas. docs/titulo-interactivo.js v1. Sin sonido.
+- SAM: si la deuda ya es ≥80% del límite, su frase lo dice con el % real y ofrece "¿cuánto me alcanza?" (sam.js v9). sw v113.
+- Ideas Mario Paint pendientes (sin hacer): sellos de patitos, minijuego de moscas, lienzo.
