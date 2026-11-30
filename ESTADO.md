@@ -337,3 +337,5 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - SAM: si la deuda ya es ≥80% del límite, su frase lo dice con el % real y ofrece "¿cuánto me alcanza?" (sam.js v9). sw v113.
 - Ideas Mario Paint pendientes (sin hacer): sellos de patitos, minijuego de moscas, lienzo.
 - (4b) Se quitó el carrito/estrella viajera (muy "videojuego"). Letras del título: solo efectos sutiles (T estalla en iconos de productos). Nuevo en todas las pantallas: botones/chips se hunden y rebotan al toque (styles v66), el logo del encabezado salta con un corazoncito (extras v9). sw v115.
+- (4c) Intro del beso aligerado (intro-beso v7): sin desenfoque de fondo ni resplandor sobre el corazón gigante (causaban trabas en pantallas grandes); rosa más corto. Grabado y revisado en copia a 2554x1377. Chrome desconectado, no verificado en vivo. sw v116.
+- (4d) Login con más vida (titulo-interactivo v3): tarjeta entra suave, patito se asoma por los lados cada 12–24 s, al escribir el correo suben corazoncitos. sw v117.

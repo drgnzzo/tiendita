@@ -17,7 +17,7 @@
   function azar(a, b) { return a + Math.random() * (b - a); }
 
   var capa = document.createElement('div');
-  capa.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:hidden;touch-action:none;background:rgba(70,10,36,.5);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)';
+  capa.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:hidden;touch-action:none;background:rgba(60,8,32,.72)';
   document.body.appendChild(capa);
 
   var cargadas = 0, listo = false, fin = false;
@@ -28,7 +28,7 @@
   function terminar(rapido) {
     if (fin) return; fin = true;
     try { window.dispatchEvent(new Event('tiendita-intro-fin')); } catch (_) {}
-    var a = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 250 : 1100, easing: 'ease-in-out', fill: 'forwards' });
+    var a = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 250 : 800, easing: 'ease-in-out', fill: 'forwards' });
     a.onfinish = function () { capa.remove(); };
   }
   // Nunca estorba: la capa deja pasar los clics y cualquier toque o tecla la quita al instante
@@ -72,7 +72,7 @@
     capa.appendChild(inundar);
     var h = document.createElement('div');
     h.innerHTML = CORAZON;
-    h.style.cssText = 'position:absolute;left:' + (cx - hw / 2) + 'px;top:' + (cy - hw / 2) + 'px;width:' + hw + 'px;height:' + hw + 'px;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 10px rgba(255,255,255,.7))';
+    h.style.cssText = 'position:absolute;left:' + (cx - hw / 2) + 'px;top:' + (cy - hw / 2) + 'px;width:' + hw + 'px;height:' + hw + 'px;pointer-events:none;will-change:transform';
     h.firstChild.style.cssText = 'width:100%;height:100%;display:block';
     capa.appendChild(h);
     var dx = W / 2 - cx, dy = H / 2 - cy;
@@ -93,6 +93,6 @@
         c.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .55, transform: 'scale(1)', offset: .4 }, { opacity: .45, transform: 'translateY(-14px) scale(1.05)' }], { duration: 900, delay: azar(0, 260), fill: 'forwards', easing: 'ease-out' });
       }
     }, DUR * .78);
-    setTimeout(function () { terminar(false); }, DUR + 380);
+    setTimeout(function () { terminar(false); }, DUR + 120);
   }
 })();
