@@ -10,8 +10,8 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=46" data-tema-css="perla">
-  <link rel="stylesheet" href="./styles-diamante.css?v=46" data-tema-css="diamante" media="not all">
+  <link rel="stylesheet" href="./styles.css?v=48" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles-diamante.css?v=48" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
 </head>
@@ -409,40 +409,45 @@
       const secciones = {};
       filtrados.forEach(p => { (secciones[p.categoria || 'Otros'] = secciones[p.categoria || 'Otros'] || []).push(p); });
       const cats = Object.keys(secciones).sort((x, y) => (rango(x === 'Otros' ? '' : x) - rango(y === 'Otros' ? '' : y)) || x.localeCompare(y, 'es'));
-      const tarjeta = (p, idx) => {
-        const iconColor = idx % 2 === 0 ? 'rojo' : 'rosa';
-        let metaTxt, metaCls, badge = '';
-        if (p.stock === 0) {
-          metaTxt = 'Sin stock';
-          metaCls = 'product__meta--agotado';
-          badge = '<div class="product__badge product__badge--agotado">AGOTADO</div>';
-        } else if (p.stock <= p.stockMinimo) {
-          metaTxt = p.stock === 1 ? 'Última pieza' : 'Últimas ' + p.stock + ' piezas';
-          metaCls = 'product__meta--bajo';
-          badge = '<div class="product__badge">ÚLTIMAS</div>';
-        } else {
-          metaTxt = p.stock + ' uds';
-          metaCls = '';
-        }
-        const disabled = p.stock === 0 ? 'disabled' : '';
+      // Mosaico: los productos que más llevas o más se piden salen grandes; el resto alterna tamaños.
+      const destacados = new Set([].concat(habituales.map(h => h.sku), popularesSku));
+      const PATRON = ['s', 's', 't', 's', 'w', 's', 's', 't'];
+      const asignarTamanos = (lista) => {
+        const n = lista.length;
+        const tam = lista.map(() => 's');
+        if (n < 3) return tam;
+        const tops = lista.map((p, k) => k).filter(k => destacados.has(lista[k].sku));
+        if (tops.length) tam[tops[0]] = 'b';
+        else tam[0] = 'b';
+        if (tops.length > 1 && n >= 6) tam[tops[1]] = 'w';
+        let c = 0;
+        for (let k = 0; k < n; k++) { if (tam[k] === 's') { const v = PATRON[c++ % PATRON.length]; if (v !== 'w' || n >= 6) tam[k] = v; } }
+        return tam;
+      };
+      const SVG_MAS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+      const SVG_SCAN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>';
+      const arteTile = (p) => {
+        if (!tieneFoto(p)) return dibujo(p);
+        return '<img class="tile__foto" data-svg="' + tiendita.esc(dibujo(p)) + '" src="' + tiendita.esc(urlFoto(p)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var c=this.closest(\'.tile__arte\');if(c){c.classList.add(\'tile__arte--ini\');c.innerHTML=this.getAttribute(\'data-svg\')}">';
+      };
+      const tarjeta = (p, idx, tam) => {
+        let nota = '';
+        if (p.stock <= p.stockMinimo) nota = '<span class="tile__nota">' + (p.stock === 1 ? 'Última pieza' : 'Últimas ' + p.stock) + '</span>';
+        const etq = (tiendita_escaner.ACTIVO ? 'Escanear ' : 'Llevar ') + p.nombre;
         return `
-          <div class="product">
-            ${badge}
-            <div class="product__icon product__icon--${iconColor}${tieneFoto(p) ? '' : ' product__icon--ini'}">${arteProducto(p)}</div>
-            <div class="product__info">
-              <div class="product__name">${tiendita.esc(p.nombre)}</div>
-              <div class="product__meta ${metaCls}">${metaTxt}</div>
-            </div>
-            <div class="product__action">
-              <div class="product__price">${tiendita.pesosCorto(p.precio)}</div>
-              <button class="btn btn--primary btn--tiny" data-sku="${p.sku}" data-precio="${p.precio}" data-nombre="${tiendita.esc(p.nombre)}" data-codigo="${tiendita.esc(p.codigoBarras || '')}" ${disabled}>${tiendita_escaner.ACTIVO ? 'Escanear' : 'Llevar'}</button>
+          <div class="tile tile--${tam}" style="--i:${idx}">
+            <div class="tile__arte${tieneFoto(p) ? '' : ' tile__arte--ini'}">${arteTile(p)}${nota}</div>
+            <div class="tile__pie">
+              <div class="tile__txt"><div class="tile__nombre">${tiendita.esc(p.nombre)}</div><div class="tile__precio">${tiendita.pesosCorto(p.precio)}</div></div>
+              <button type="button" class="tile__mas" aria-label="${tiendita.esc(etq)}" data-sku="${p.sku}" data-precio="${p.precio}" data-nombre="${tiendita.esc(p.nombre)}" data-codigo="${tiendita.esc(p.codigoBarras || '')}" ${p.stock === 0 ? 'disabled' : ''}>${tiendita_escaner.ACTIVO ? SVG_SCAN : SVG_MAS}</button>
             </div>
           </div>
         `;
       };
       elCatalogo.innerHTML = cats.map(cat => {
         const lista = secciones[cat].sort(az);
-        return `<section class="seccion"><h2 class="seccion__titulo">${tiendita.esc(cat)} <small>${lista.length}</small></h2><div class="catalogo">${lista.map(tarjeta).join('')}</div></section>`;
+        const tams = asignarTamanos(lista);
+        return `<section class="seccion"><h2 class="seccion__titulo">${tiendita.esc(cat)} <small>${lista.length}</small></h2><div class="mosaico">${lista.map((p, k) => tarjeta(p, k, tams[k])).join('')}</div></section>`;
       }).join('');
 
       elCatalogo.querySelectorAll('button[data-sku]').forEach(btn => {

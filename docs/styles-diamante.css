@@ -1745,3 +1745,33 @@ body { background: linear-gradient(180deg, #E2F0F6 0%, #B0D4E2 100%) fixed; min-
 
 /* Ventana de bienvenida: la foto sin marco oscuro */
 .bienv .bienv__arte { border: 0; box-shadow: none; }
+
+/* ===== MOSAICO DE PRODUCTOS (29-nov): fotos grandes, tamanos variados, por categoria ===== */
+.mosaico { --u: 190px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: var(--u); grid-auto-flow: dense; gap: 12px; }
+@media (min-width: 700px)  { .mosaico { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; --u: 230px; } }
+@media (min-width: 1024px) { .mosaico { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; --u: 240px; } }
+@media (min-width: 1500px) { .mosaico { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.tile { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 18px; overflow: hidden; background: #F5FCFE; box-shadow: var(--sombra-1); transition: transform .18s ease, box-shadow .18s ease; animation: tileIn .4s ease both; animation-delay: calc(var(--i, 0) * 40ms); }
+.tile:hover { transform: translateY(-3px); box-shadow: var(--sombra-2); }
+.tile--b { grid-column: span 2; grid-row: span 2; }
+.tile--w { grid-column: span 2; }
+.tile--t { grid-row: span 2; }
+.tile__arte { position: relative; flex: 1; min-height: 0; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tile__arte--ini { background: #D6F1FC; color: var(--accion); }
+.tile__arte--ini svg { width: 34%; height: auto; max-height: 70%; }
+.tile__foto { width: 100%; height: 100%; object-fit: contain; display: block; padding: 4%; box-sizing: border-box; transition: transform .35s ease; }
+.tile:hover .tile__foto { transform: scale(1.07); }
+.tile__nota { position: absolute; top: 10px; left: 10px; background: var(--accion); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.tile__pie { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; flex: none; }
+.tile__txt { flex: 1; min-width: 0; }
+.tile__nombre { font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--negro); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile__precio { font-size: 17px; font-weight: 800; color: var(--accion); margin-top: 2px; }
+.tile--b .tile__nombre { font-size: 17px; } .tile--b .tile__precio { font-size: 22px; }
+.tile__mas { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--accion); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .15s ease, background .15s; }
+.tile__mas:hover { background: var(--accion-hover); transform: scale(1.08); }
+.tile__mas:active { transform: scale(.92); }
+.tile__mas:disabled { opacity: .4; cursor: not-allowed; }
+.tile__mas.btn--bounce { animation: tileMas .35s ease; }
+@keyframes tileMas { 0% { transform: scale(1); } 40% { transform: scale(1.3) rotate(90deg); } 100% { transform: scale(1); } }
+@keyframes tileIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tile, .tile__foto, .tile__mas { animation: none !important; transition: none !important; } }

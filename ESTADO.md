@@ -236,3 +236,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Queja: la tienda quedo muy blanca. Ahora: cabecera con degradado rosa perla -> rosa oscuro, fondo con degradado hasta #E7ABBD (rosa de Perla Reluciente segun Bulbapedia, esquema BDSP), tarjetas y chips con tinte rosa, titulos de color.
 - Diamante: el generador usa hue 197 (celeste #85D2EE de Diamante Brillante) en vez de 214. Corre `python3 tools/generar_tema_diamante.py .` tras tocar estilos.
 - Tambien: ventana de bienvenida prendida en la hoja Secciones; foto de la ventana sin marco oscuro. styles ?v=46, sw v72.
+
+## Catalogo en mosaico (29-nov, 22:40)
+- La lista de tarjetas ahora es un tablero por categoria: foto grande, nombre y precio abajo, boton redondo "+" para llevar (icono de escaner si esta prendido). Tamanos variados (`.tile--b` grande 2x2, `--w` ancho, `--t` alto, chico): lo que el cliente mas lleva o mas se pide sale grande; el resto alterna. Categorias con menos de 3 productos salen parejas. Efectos: sube al pasar el cursor, zoom suave a la foto, entrada escalonada (se apaga con "reducir movimiento").
+- Codigo: renderCatalogo en catalogo.html (asignarTamanos, arteTile, tarjeta) + bloque MOSAICO en styles.css. Probado en simulador a 390 y 1440 con 21 productos. styles ?v=48, sw v73.
