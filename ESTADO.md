@@ -246,3 +246,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Fallback de foto rota: ahora reemplaza solo la imagen (antes borraba todo el cuadro).
 - Popup de bienvenida: la marca de "ya visto" (sessionStorage) se borra al iniciar sesion, asi sale en cada entrada.
 - styles.css ?v=49, sw tiendita-v75.
+
+## 29-nov (noche) - Mascota (stickers)
+- `docs/mascota/<clave>.webp`: 15 poses transparentes cortadas de la hoja de stickers. Claves: asomado, pulgar, abrazo, senala, duda, idea, corazones, lupa, laptop, megafono, saluda, ofrece, cadera, lista, dormido.
+- Uso: `tiendita_mascota.img('clave', 'clase')` (extras.js). Hoy: popup de bienvenida (abrazo, esquina inferior izquierda), busqueda sin resultados (lupa), carrito vacio (duda), compra lista (pulgar). Sin emojis en el estado vacio.
+- sw tiendita-v76, extras.js ?v=3, styles ?v=50.

@@ -1790,3 +1790,11 @@ body { background: linear-gradient(180deg, #F8E0E8 0%, #E7ABBD 100%) fixed; min-
 
 .tile__cat { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.92); color: var(--accion); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; box-shadow: var(--sombra-1); z-index: 1; }
 .tile__nota { left: auto; right: 10px; z-index: 1; }
+
+/* ===== MASCOTA (29-nov): stickers transparentes como parte de la interfaz ===== */
+.mascota { display: block; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 3px 6px rgba(80,20,40,.25)); }
+.mascota--vacio { width: 120px; margin: 0 auto 6px; }
+.bienv__pie { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; min-height: 110px; margin-top: 4px; }
+.mascota--bienv { position: absolute; left: -22px; bottom: -26px; width: 130px; }
+.empty__icon .mascota { width: 110px; margin: 0 auto; }
+@media (max-width: 400px) { .mascota--bienv { width: 104px; left: -16px; } }
