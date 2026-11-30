@@ -26,6 +26,10 @@
   logo.parentNode.insertBefore(marco, logo);
   logo.style.display = 'none';
   var duck = marco.querySelector('.pato__duck');
+  var tam = window.innerWidth <= 400 ? 130 : 150;
+  marco.style.cssText = 'position:relative;width:' + tam + 'px;height:' + tam + 'px;margin:34px auto 16px;';
+  marco.firstChild.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;';
+  duck.style.cssText = 'position:absolute;left:50%;bottom:-6px;max-height:' + Math.round(tam * .79) + 'px;max-width:' + Math.round(tam) + 'px;width:auto;height:auto;pointer-events:none;transform-origin:50% 90%;';
   var poseActual = '';
 
   function azar(a, b) { return a + Math.random() * (b - a); }
@@ -36,7 +40,7 @@
   var proxima = '';
   function cambiarPose() {
     do { proxima = una(POSES); } while (proxima === poseActual);
-    cambio = 1;
+    cambio = 1; giroIni = 0;
     setTimeout(cambiarPose, azar(4500, 8500));
   }
   function ponerPose(n) {
@@ -64,30 +68,28 @@
     }
   }
 
-  // Animacion a 12 cuadros por segundo
-  var t0 = performance.now(), ultimo = 0, semilla = 0;
-  var CUADRO = 1000 / 12;
+  // Respiracion suave y natural (sin temblores) + giro de papel al cambiar de pose, como en Paper Mario
+  var t0 = performance.now();
+  var giroIni = 0, giroHecho = false;
+  var DUR_GIRO = 560;
+  function facil(x) { return x * x * (3 - 2 * x); }
   function cuadro(ahora) {
     requestAnimationFrame(cuadro);
-    if (ahora - ultimo < CUADRO) return;
-    ultimo = ahora;
     var t = (ahora - t0) / 1000;
-    semilla++;
-    // respiracion lenta + bamboleo + temblor de dibujo a mano
-    var resp = Math.sin(t * 2.4);
-    var sway = Math.sin(t * 1.3);
-    var temblor = (Math.random() - .5) * 1.6;
-    var y = resp * 3 + temblor;
-    var rot = sway * 2.2 + (Math.random() - .5) * .8;
-    var sx = 1 - resp * .012, sy = 1 + resp * .022;
+    var resp = Math.sin(t * 1.5);                 // respiracion lenta
+    var y = resp * 2.2;
+    var rot = Math.sin(t * 0.7) * 1.1;            // se recarga un poquito de lado a lado
+    var sy = 1 + resp * 0.012, sx = 1 - resp * 0.006;
+    var giro = 0;
     if (cambio) {
-      // 1: achata  2: cambia  3: rebote
-      if (cambio === 1) { sx = 1.14; sy = .84; y = 6; cambio = 2; }
-      else if (cambio === 2) { ponerPose(proxima); sx = .9; sy = 1.14; y = -10; cambio = 3; }
-      else { sx = 1.05; sy = .96; y = 2; cambio = 0; }
+      if (!giroIni) { giroIni = ahora; giroHecho = false; }
+      var p = (ahora - giroIni) / DUR_GIRO;
+      if (p >= 1) { cambio = 0; giroIni = 0; }
+      else if (p < .5) giro = 90 * facil(p * 2);
+      else { if (!giroHecho) { ponerPose(proxima); giroHecho = true; } giro = -90 * (1 - facil((p - .5) * 2)); }
     }
-    duck.style.transform = 'translate(-50%,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
-    marco.firstChild.style.transform = 'rotate(' + (sway * -1.2).toFixed(2) + 'deg)';
+    duck.style.transform = 'translate(-50%,' + y.toFixed(2) + 'px) perspective(520px) rotateY(' + giro.toFixed(1) + 'deg) rotate(' + rot.toFixed(2) + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+    marco.firstChild.style.transform = 'rotate(' + (Math.sin(t * 0.5) * -0.8).toFixed(2) + 'deg)';
   }
   ponerPose('corazones');
   requestAnimationFrame(cuadro);

@@ -197,7 +197,24 @@
     if (MASCOTA.indexOf(clave) < 0) return '';
     return '<img class="mascota ' + (clase || '') + '" src="./mascota/' + clave + '.webp" alt="" decoding="async" onerror="this.remove()">';
   }
+  // Patos de ambiente: de vez en cuando uno se asoma por el borde de la pantalla (abajo, izquierda o derecha) y se va.
+  function ambiente() {
+    if (kioscoActivo() || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var POSES = ['saluda', 'asomado', 'pulgar', 'idea', 'senala', 'corazones', 'ofrece', 'lupa'];
+    function una(l) { return l[Math.floor(Math.random() * l.length)]; }
+    function asomar() {
+      var lado = una(['abajo', 'izq', 'der']);
+      var im = document.createElement('img');
+      im.src = './mascota/' + una(POSES) + '.webp'; im.alt = ''; im.className = 'amb amb--' + lado;
+      if (lado === 'abajo') im.style.left = (8 + Math.random() * 70) + '%';
+      im.onerror = function () { im.remove(); };
+      document.body.appendChild(im);
+      setTimeout(function () { im.remove(); }, 4300);
+      setTimeout(asomar, 14000 + Math.random() * 14000);
+    }
+    setTimeout(asomar, 7000);
+  }
   window.tiendita_mascota = { img: mascota, claves: MASCOTA };
 
-  window.tiendita_extras = { bienvenida: bienvenida, catalogo: catalogo, perfil: perfil, abrirAyuda: abrirAyuda, kioscoActivo: kioscoActivo };
+  window.tiendita_extras = { ambiente: ambiente, bienvenida: bienvenida, catalogo: catalogo, perfil: perfil, abrirAyuda: abrirAyuda, kioscoActivo: kioscoActivo };
 })();

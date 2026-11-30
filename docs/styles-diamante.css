@@ -1817,7 +1817,7 @@ body { background: linear-gradient(180deg, #E2F0F6 0%, #B0D4E2 100%) fixed; min-
 .led::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, #070308 0, rgba(7,3,8,0) 9%, rgba(7,3,8,0) 91%, #070308 100%); }
 .led__pista { width: 100%; overflow: hidden; }
 .led__cinta { display: flex; width: max-content; animation: ledCorre var(--dur, 90s) linear infinite; will-change: transform; }
-.led:hover .led__cinta, .led:active .led__cinta, .led:focus-within .led__cinta { animation-play-state: paused; }
+/* la cinta NO se detiene: si logras tocar un producto lo llevas, si no, a buscarlo */
 .led__mitad, .led__grupo { display: flex; align-items: center; flex: none; }
 .led__tit, .led__item { font: 900 38px/1 "Courier New", ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: #97DCF7; text-shadow: 0 0 7px rgba(122,210,244,.95), 0 0 18px rgba(122,210,244,.55); }
 .led__tit { color: #E8F7FD; text-shadow: 0 0 7px rgba(232,247,253,.9), 0 0 18px rgba(204,238,251,.5); }
@@ -1850,3 +1850,41 @@ body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(var(--safe-bottom, 0px) +
 .bot-panel .bot-msg { font-size: 15px; }
 .bot-pato { position: absolute; right: 14px; bottom: calc(100% - 14px); height: 120px; width: auto; pointer-events: none; z-index: 1; filter: drop-shadow(0 4px 8px rgba(3,27,37,.3)); }
 .bot-panel__head { position: relative; z-index: 2; }
+
+/* ===== TABLERO SIN HUECOS (29-nov): relleno con patos y datos; piezas colocadas a mano ===== */
+.mosaico--tablero { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-auto-flow: row; }
+.tile--relleno { align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 8px 10px; background: linear-gradient(160deg, #D6F1FC, #BBE0EF); box-shadow: var(--sombra-1); }
+.tile--relleno:hover { transform: none; }
+.tile__pato { flex: 0 1 auto; min-height: 0; max-height: 72%; width: auto; max-width: 92%; object-fit: contain; animation: patoResp 4s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 3px 5px rgba(24,61,76,.25)); }
+@keyframes patoRel { 0% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+.tile__dato { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--vino, #225C73); }
+.tile__dato--una { font-size: 14px; padding: 0 6px; }
+.tile__nombre { -webkit-line-clamp: 3; }
+@media (prefers-reduced-motion: reduce) { .tile__pato { animation: none; } }
+
+/* Patos de ambiente */
+.amb { position: fixed; z-index: 12; height: 150px; width: auto; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(3,27,37,.3)); }
+.amb--abajo { bottom: 0; transform: translateY(105%); animation: ambAbajo 4.2s ease-in-out forwards; }
+.amb--izq { left: 0; bottom: 18%; transform: translateX(-110%); animation: ambIzq 4.2s ease-in-out forwards; }
+.amb--der { right: 0; bottom: 18%; transform: translateX(110%) scaleX(-1); animation: ambDer 4.2s ease-in-out forwards; }
+@keyframes ambAbajo { 0%,100% { transform: translateY(105%); } 15%,82% { transform: translateY(8%); } }
+@keyframes ambIzq { 0%,100% { transform: translateX(-110%); } 15%,82% { transform: translateX(-6%); } }
+@keyframes ambDer { 0%,100% { transform: translateX(110%) scaleX(-1); } 15%,82% { transform: translateX(6%) scaleX(-1); } }
+@media (max-width: 600px) { .amb { height: 110px; } }
+@media (prefers-reduced-motion: reduce) { .amb { display: none; } }
+
+/* ===== TARJETA DEL CLIENTE (29-nov): grande, con color y pato ===== */
+#franja.franja-cuenta { position: relative; min-height: 150px; padding: 26px 24px 24px; border: 0; border-radius: 24px; background: linear-gradient(120deg, #1F7598 0%, #5DB3D5 55%, #AED9EA 100%); color: #fff; box-shadow: 0 10px 26px rgba(31,117,152,.35); justify-content: center; margin-top: 18px; }
+#franja .franja-cuenta__txt strong { font-size: clamp(28px, 6vw, 40px); line-height: 1.1; color: #fff; text-shadow: 0 2px 8px rgba(6,55,74,.25); }
+#franja .franja-cuenta__txt span { font-size: clamp(16px, 3.6vw, 20px); color: #EBF8FD; font-weight: 600; }
+#franja .franja-cuenta__barra { height: 16px; background: rgba(255,255,255,.35); box-shadow: inset 0 1px 3px rgba(6,55,74,.25); width: min(520px, 100%); }
+#franja .franja-cuenta__barra i { background: linear-gradient(90deg, #fff, #D6F1FC); box-shadow: 0 0 10px rgba(255,255,255,.8); }
+#franja.franja-cuenta--alerta { background: linear-gradient(120deg, #145873, #1F7598 60%, #5DB3D5); }
+.franja__pato { position: absolute; right: 26px; bottom: -4px; height: 170px; width: auto; pointer-events: none; animation: patoResp 4s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 4px 8px rgba(6,55,74,.35)); }
+@media (max-width: 700px) { .franja__pato { height: 92px; right: 10px; bottom: auto; top: -66px; } #franja.franja-cuenta { padding: 22px 16px; min-height: 120px; margin-top: 50px; } }
+@media (prefers-reduced-motion: reduce) { .franja__pato { animation: none; } }
+/* leds mas brillantes */
+.led::after { background: radial-gradient(circle at center, transparent 0 1.6px, #070308 2.15px) 0 0 / 4px 4px; }
+.led__tit, .led__item { text-shadow: 0 0 5px rgba(158,222,247,1), 0 0 14px rgba(122,210,244,.8), 0 0 28px rgba(122,210,244,.45); }
+
+@keyframes patoResp { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(.994, 1.014); } }

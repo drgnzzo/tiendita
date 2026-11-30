@@ -10,8 +10,8 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=54" data-tema-css="perla">
-  <link rel="stylesheet" href="./styles-diamante.css?v=54" data-tema-css="diamante" media="not all">
+  <link rel="stylesheet" href="./styles.css?v=58" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles-diamante.css?v=58" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
 </head>
@@ -166,7 +166,7 @@
 
   <script src="./api.js?v=12"></script>
   <script src="./escaner.js?v=1"></script>
-  <script src="./extras.js?v=4"></script>
+  <script src="./extras.js?v=5"></script>
   <script src="./app.js?v=13"></script>
   <script>
     const session = tiendita.requireSession();
@@ -268,12 +268,17 @@
       el.className = 'franja-cuenta' + (pct >= 80 ? ' franja-cuenta--alerta' : '');
       el.innerHTML = '<div class="franja-cuenta__txt"><strong>' + (nombre ? 'Hola, ' + tiendita.esc(nombre) : 'Hola') + '</strong><span>' +
         (libre > 0 ? 'Aún puedes llevarte ' + tiendita.pesosCorto(libre) : 'Ya llegaste a tu límite') + '</span></div>' +
-        '<div class="franja-cuenta__barra" role="progressbar" aria-label="Tu cuenta usada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>';
+        '<div class="franja-cuenta__barra" role="progressbar" aria-label="Tu cuenta usada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+        '<img class="franja__pato" src="./mascota/' + (pct >= 80 ? 'duda' : 'saluda') + '.webp" alt="" decoding="async" onerror="this.remove()">';
     }
     renderFranja();
 
     // "Lo que más llevas": con tus compras anteriores, los 6 productos que más te llevas y que hoy hay.
     let habituales = [];
+    let cuentaCompras = {};   // sku -> veces que ESTE cliente lo ha llevado (define qué sale grande)
+    function columnasTablero() { const w = window.innerWidth; return w >= 1500 ? 5 : w >= 1024 ? 4 : w >= 700 ? 3 : 2; }
+    let colsPintadas = 0, resizeT = 0;
+    window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (columnasTablero() !== colsPintadas && productos.length) renderCatalogo(); }, 200); });
     let ultimaCompra = [];   // [{sku, cantidad}] de tu compra más reciente
     // Ventana de entrada: cuánto le queda al cliente + lo que más compra + lo último que llevó (si es lo mismo, el siguiente más comprado).
     function mostrarBienvenida(historial, cuenta) {
@@ -313,7 +318,9 @@
         (res.historial || []).forEach(v => { const k = String(v.id || '').split('-')[0]; if (k) (grupos[k] = grupos[k] || []).push(v); });
         const ult = Object.keys(grupos).sort().pop();
         ultimaCompra = ult ? grupos[ult].map(v => ({ sku: v.sku, cantidad: Number(v.cantidad) || 1 })) : [];
+        cuentaCompras = cuenta;
         pintarHabituales();
+        if (Object.keys(cuenta).length) renderCatalogo();
         mostrarBienvenida(res.historial || [], cuenta);
       } catch (_) { /* si falla, el catálogo sigue igual */ }
     }
@@ -323,17 +330,12 @@
       const el = document.getElementById('otraVez');
       const pop = popularesSku.map(sku => productos.find(p => p.sku === sku)).filter(Boolean);
       let lista;
-      if (habituales.length > 0) {
-        lista = habituales.slice();
-        pop.forEach(p => { if (lista.length < 6 && !lista.some(x => x.sku === p.sku)) lista.push(p); });
-      } else {
-        lista = pop.length >= 3 ? pop.slice(0, 6) : [];
-      }
+      lista = pop.length >= 3 ? pop.slice(0, 6) : [];
       const ver = lista.length > 0 && categoriaActiva === 'todos' && !textoBusqueda;
       el.classList.toggle('hidden', !ver);
       if (!ver) return;
       document.getElementById('btnRepetir').classList.toggle('hidden', tiendita_escaner.ACTIVO || ultimaCompra.length === 0);
-      const rotulo = habituales.length > 0 ? 'Para ti' : 'Lo más pedido esta semana';
+      const rotulo = 'Lo más pedido esta semana';
       const clave = rotulo + '|' + lista.map(p => p.sku + p.precio).join(',');
       if (clave === ledClave) return;      // mismo contenido: la cinta sigue corriendo sin reiniciarse
       ledClave = clave;
@@ -413,28 +415,20 @@
         return;
       }
       elNoMatch.classList.add('hidden');
+      colsPintadas = columnasTablero();
 
-      // Orden: secciones en el orden de la comida (sopas → botanas → dulces → helados → bebidas),
-      // y dentro de cada sección de la A a la Z.
-      const ORDEN = ['Sopas', 'Snacks', 'Dulces', 'Helados', 'Bebidas'];
+      // Tablero personal: lo que MÁS compra este cliente sale más grande; sin historial, lo más pedido de la semana.
       const az = (a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' });
-      const rango = (c) => { const i = ORDEN.indexOf(c); return i >= 0 ? i : (c ? ORDEN.length : ORDEN.length + 1); };
-      const secciones = {};
-      filtrados.forEach(p => { (secciones[p.categoria || 'Otros'] = secciones[p.categoria || 'Otros'] || []).push(p); });
-      const cats = Object.keys(secciones).sort((x, y) => (rango(x === 'Otros' ? '' : x) - rango(y === 'Otros' ? '' : y)) || x.localeCompare(y, 'es'));
-      // Mosaico: los productos que más llevas o más se piden salen grandes; el resto alterna tamaños.
-      const destacados = new Set([].concat(habituales.map(h => h.sku), popularesSku));
-      // Un solo tablero para todo: los tamaños se reparten en toda la lista y los huecos se rellenan solos.
-      const PATRON = ['s', 't', 's', 's', 'w', 's', 't', 's', 's', 's', 'w', 's'];
-      const asignarTamanos = (lista) => {
-        const n = lista.length;
-        const tam = lista.map(() => 's');
-        if (n < 4) return tam;
-        let c = 0;
-        for (let k = 0; k < n; k++) tam[k] = PATRON[(c++) % PATRON.length];
-        const tops = lista.map((p, k) => k).filter(k => destacados.has(lista[k].sku)).slice(0, Math.max(1, Math.floor(n / 7)));
-        tops.forEach(k => { tam[k] = 'b'; });
-        return tam;
+      const puntos = (p) => (cuentaCompras[p.sku] || 0) * 100 + Math.max(0, 30 - popularesSku.indexOf(p.sku)) * (popularesSku.indexOf(p.sku) >= 0 ? 1 : 0) + (p.stock > 0 ? 1 : 0) * 0.5;
+      const orden = filtrados.slice().sort((x, y) => (puntos(y) - puntos(x)) || az(x, y));
+      const nCols = columnasTablero();
+      const tamDe = (k, n) => {
+        if (n < 4) return k === 0 && n === 3 ? 'w' : 's';
+        const grandes = Math.max(1, Math.floor(n / 8));
+        if (k < grandes) return 'b';
+        const medios = Math.max(1, Math.floor(n / 5));
+        if (k < grandes + medios) return (k % 2) ? 't' : 'w';
+        return (k % 7 === 3) ? 't' : 's';
       };
       const SVG_MAS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
       const SVG_SCAN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>';
@@ -456,16 +450,46 @@
           </div>
         `;
       };
-      const orden = [];
-      cats.forEach(cat => { secciones[cat].sort(az).forEach(p => orden.push(p)); });
-      const tams = asignarTamanos(orden);
-      let vistos = 0;
-      const piezas = [];
-      cats.forEach(cat => {
-        const lista = secciones[cat];
-        lista.forEach(p => { piezas.push(tarjeta(p, piezas.length, tams[vistos++])); });
+      const DIM = { s: [1, 2], t: [1, 3], w: [2, 2], b: [2, 4] };
+      const piezas = orden.map((p, k) => { const t = tamDe(k, orden.length); let d = DIM[t].slice(); if (d[0] > nCols) d[0] = nCols; return { w: d[0], h: d[1], html: null, p: p, t: t }; });
+      // Colocación sin huecos: cada pieza va en el primer lugar libre; lo que sobra se rellena con patos y datos.
+      const ocup = [];
+      const fila = (r) => ocup[r] || (ocup[r] = new Array(nCols).fill(false));
+      const cabe = (r, c, w, hh) => { if (c + w > nCols) return false; for (let i = 0; i < hh; i++) for (let j = 0; j < w; j++) if (fila(r + i)[c + j]) return false; return true; };
+      const marcar = (r, c, w, hh) => { for (let i = 0; i < hh; i++) for (let j = 0; j < w; j++) fila(r + i)[c + j] = true; };
+      const puestas = [];
+      piezas.forEach((it, k) => {
+        for (let r = 0; ; r++) {
+          let ok = false;
+          for (let c = 0; c + it.w <= nCols; c++) { if (cabe(r, c, it.w, it.h)) { marcar(r, c, it.w, it.h); puestas.push({ r: r, c: c, w: it.w, h: it.h, html: tarjeta(it.p, k, it.t) }); ok = true; break; } }
+          if (ok) break;
+        }
       });
-      elCatalogo.innerHTML = '<div class="mosaico mosaico--tablero">' + piezas.join('') + '</div>';
+      const filas = ocup.length;
+      const precios = orden.map(p => Number(p.precio)).filter(x => x > 0);
+      const baratoP = orden.filter(p => Number(p.precio) === Math.min.apply(null, precios))[0];
+      const DATOS = [
+        () => orden.length + (orden.length === 1 ? ' producto' : ' productos') + ' para elegir',
+        () => baratoP ? 'Lo más barato: ' + baratoP.nombre + ' ' + tiendita.pesosCorto(baratoP.precio) : 'Pide lo que quieras',
+        () => 'Llévatelo ahora, paga en quincena',
+        () => 'Toca el + y listo'
+      ];
+      const POSES_REL = ['saluda', 'pulgar', 'idea', 'ofrece', 'corazones', 'senala', 'cadera', 'megafono', 'abrazo'];
+      let nRel = 0;
+      for (let r = 0; r < filas; r++) for (let c = 0; c < nCols; c++) {
+        if (fila(r)[c]) continue;
+        let w = 1; while (c + w < nCols && !fila(r)[c + w] && w < 2) w++;
+        let hh = 1; while (r + hh < filas && hh < 3 && (function () { for (let j = 0; j < w; j++) if (fila(r + hh)[c + j]) return false; return true; })()) hh++;
+        marcar(r, c, w, hh);
+        const pose = POSES_REL[nRel % POSES_REL.length];
+        const dato = DATOS[nRel % DATOS.length]();
+        nRel++;
+        const contenido = hh >= 2
+          ? '<img class="tile__pato" src="./mascota/' + pose + '.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="tile__dato">' + tiendita.esc(dato) + '</span>'
+          : '<span class="tile__dato tile__dato--una">' + tiendita.esc(dato) + '</span>';
+        puestas.push({ r: r, c: c, w: w, h: hh, html: '<div class="tile tile--relleno tile--relleno' + hh + '" aria-hidden="true">' + contenido + '</div>' });
+      }
+      elCatalogo.innerHTML = '<div class="mosaico mosaico--tablero" style="--cols:' + nCols + '">' + puestas.map(x => x.html.replace('class="tile ', 'style="grid-column:' + (x.c + 1) + ' / span ' + x.w + ';grid-row:' + (x.r + 1) + ' / span ' + x.h + '" class="tile ')).join('') + '</div>';
 
       elCatalogo.querySelectorAll('button[data-sku]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -731,6 +755,7 @@
     });
 
     cargarCatalogo();
+    try { tiendita_extras.ambiente(); } catch (_) {}
   </script>
 
 </body>

@@ -260,3 +260,13 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## 29-nov (noche) - Pato vivo en inicio
 - `docs/pato-inicio.js` rehecho: el aro de TIENDITA (SVG fijo) se queda y el pato de adentro cambia de pose al azar cada 4.5-8.5 s (13 poses). Animacion a 12 cuadros por segundo (respira, se bambolea, tiembla como dibujo a mano; al cambiar de pose se achata y rebota). Con `corazones` y `abrazo` suelta corazones. Se apaga con "reducir movimiento" (queda el logo normal).
 - Se quitaron las visitas desde la orilla. styles ?v=53, pato-inicio.js ?v=2, sw tiendita-v79.
+
+## 29-nov (noche, tarde) - Tablero sin huecos, panel LED, tarjeta del cliente, patos suaves
+- Tablero: piezas colocadas con algoritmo (primer lugar libre) y los huecos se rellenan con cuadros de pato animado (respiracion suave) o datos. Tamano segun lo que MAS compra este cliente (`cuentaCompras`); sin historial, lo mas pedido de la semana. Se recoloca al cambiar de columnas (resize).
+- Panel LED (`.led`): cinta infinita lenta con lo mas pedido de la semana (global); NO se detiene al tocar (si lo alcanzas lo llevas). Se quito la fila "Para ti".
+- Todo centrado: titulo, cuenta, categorias, ayuda. Tarjeta "Hola, <nombre>" grande con color y pato.
+- Asistente: globo 72 px abajo a la derecha (sube si hay barra del carrito), panel mas grande, pato con poses segun lo que escribes (lupa) / espera (duda) / respuesta (pulgar).
+- Patos de ambiente: asoman por el borde (abajo/izq/der) cada 14-28 s (extras.js ambiente).
+- Pato de inicio: respiracion suave y giro de papel al cambiar de pose (sin temblores); estilos clave en linea para no depender del cache.
+- Investigacion Paper Mario: sprites planos en mundo 3D, giro de canto al voltear, animacion por cuadros clave; aplicado como giro de papel.
+- styles ?v=58, extras ?v=5, pato-inicio ?v=4, sw tiendita-v84.
