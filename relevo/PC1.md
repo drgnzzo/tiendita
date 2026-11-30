@@ -30,3 +30,5 @@
 - Hecho: pato calmado (desvanecidos), SAM duerme/descansa, globos con accion, repisas quitadas y alineadas, encabezado del catalogo compacto, caminata de 10 cuadros en el desfile. sw v94.
 - Pendiente: revisar en vivo (celular/tablet), usar las secuencias rasca/risa/guino/salto (generadas en la nube, aun no integradas), dibujo de SAM dormido propio.
 - Seguir: esperar el despliegue de TienditaAuto (~5 min + Pages) y probar con ?x=1.
+- 30-nov noche: arreglada ruta de dibujos de SAM en admin; patitos del desfile reaccionan al mouse; sw v95. Pendiente: sprites tranquilos del logo y de pato volando.
+- 30-nov: cuadros de animacion conectados (risa, guino, rasca). Falta hoja tranquila para respirar/parpadear y pato volando.

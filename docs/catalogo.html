@@ -166,9 +166,9 @@
 
   <script src="./api.js?v=12"></script>
   <script src="./escaner.js?v=1"></script>
-  <script src="./pato-secuencia.js?v=2"></script>
+  <script src="./pato-secuencia.js?v=3"></script>
   <script src="./extras.js?v=7"></script>
-  <script src="./sam.js?v=3" defer></script>
+  <script src="./sam.js?v=5" defer></script>
   <script src="./app.js?v=13"></script>
   <script>
     const session = tiendita.requireSession();
@@ -276,8 +276,8 @@
       const dp = el.querySelector('.franja__pato');
       if (dp && window.tiendita_secuencia) {
         tiendita_secuencia.vivir(dp, pct >= 80
-          ? { poses: ['duda', 'piensa', 'rasca', 'ladea', 'susto'], inicial: 'duda', salto: 12, cada: [9000, 15000] }
-          : { poses: ['saluda', 'pulgar', 'ok', 'posa', 'ofrece', 'corazones', 'idea', 'enamora', 'busca'], inicial: 'saluda', salto: 12, cada: [9000, 15000] });
+          ? { poses: ['duda', 'piensa', 'rasca', 'ladea', 'susto'], inicial: 'duda', salto: 12, cada: [9000, 15000], anims: [{ n: 'rasca', c: 16, fps: 11 }] }
+          : { poses: ['saluda', 'pulgar', 'ok', 'posa', 'ofrece', 'corazones', 'idea', 'enamora', 'busca'], inicial: 'saluda', salto: 12, cada: [9000, 15000], anims: [{ n: 'rasca', c: 16, fps: 11 }] });
       }
     }
     renderFranja();

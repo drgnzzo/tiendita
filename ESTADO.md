@@ -288,3 +288,10 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - sam.js v3: globos siempre con accion (chat / Mi cuenta), hablan poco; mas descansos; duerme tras ~10 s sin actividad (Zzz) y despierta con cualquier movimiento; repisas dibujadas quitadas de borde/cuelga/trepa/sentado/sentado_ok y alineadas al borde real de la tarjeta (tabla APOYO).
 - Catalogo: titulo + buscador + categorias en una sola fila (styles.css v62).
 - Hojas nuevas guardadas en mascota-hojas/hoja-sam-3..9.png. Hojas con repisa/pilar dibujados (salto sobre pilar) no se usan; pendiente pedir versiones sin utileria.
+
+## 30-nov (PC1, noche) — correccion en admin y patitos que reaccionan al mouse
+- BUG corregido: en /admin/ sam.js pedia ./mascota/... (404, imagenes rotas = "parpadeos"). Ahora calcula la carpeta desde donde se carga el script (sam.js v4).
+- desfile.js v3: los patitos se asustan y se apartan si el mouse/dedo pasa cerca (brinquito con el dibujo "susto"), y regresan con su mama.
+- Auditoria en copia local: admin sin errores en 390/820/1366 (Resumen, Productos, Cobros, Reportes, Secciones, Usuarios).
+- Pendiente: hoja de animacion tranquila del pato del logo (respirar 8, parpadeo 4, ladear 8, sonrisa 6) y sprites de pato volando (aun no existen).
+- 30-nov (despues): pato-secuencia.js v3 admite animaciones de cuadros (opcion anims). Pato del inicio: risa (11) y guino (10); pato de la tarjeta "Hola": rasca (16), con desvanecidos al entrar y salir. Cuadros en docs/mascota/sec/. SAM duerme tras ~20 s sin actividad (antes 10). sw v96.

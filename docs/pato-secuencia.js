@@ -18,6 +18,16 @@
             { pose: B, d: 620, y0: H * .2, y1: 0, op0: 0, op1: 1, sx0: 1, sx1: 1, sy0: 1, sy1: 1 }];
   }
 
+  // Animacion de cuadros (rascarse, reir...): se desvanece la pose actual, corren los cuadros a su ritmo y regresa a la pose
+  function pad(i) { return i < 10 ? '0' + i : '' + i; }
+  function armarAnim(A, a) {
+    var d = Math.round(1000 / (a.fps || 10)), z = function (pose, dur, o0, o1) { return { pose: pose, d: dur, y0: 0, y1: 0, op0: o0, op1: o1, sx0: 1, sx1: 1, sy0: 1, sy1: 1 }; };
+    var seq = [z(A, 380, 1, 0), z('sec/' + a.n + '_01', 380, 0, 1)];
+    for (var i = 2; i <= a.c; i++) seq.push(z('sec/' + a.n + '_' + pad(i), d, 1, 1));
+    seq.push(z('sec/' + a.n + '_' + pad(a.c), 320, 1, 0)); seq.push(z(A, 480, 0, 1));
+    return seq;
+  }
+
   // img: la imagen. o.base: transform fijo que va antes (ej. 'translateX(-50%)'); o.poses: lista; o.inicial; o.salto: altura px
   // o.cada: [min,max] ms entre cambios; o.alLlegar(pose): se llama cuando termina de llegar a una pose
   function vivir(img, o) {
@@ -25,6 +35,8 @@
     o = o || {};
     var base = o.base ? o.base + ' ' : '', poses = o.poses || [], cada = o.cada || [8000, 14000], H = o.salto || 12;
     poses.forEach(precarga);
+    var anims = o.anims || [];
+    if (anims.length) setTimeout(function () { anims.forEach(function (a) { for (var i = 1; i <= a.c; i++) precarga('sec/' + a.n + '_' + pad(i)); }); }, 2500);
     img.style.animation = 'none';
     var actual = o.inicial || '', seq = null, paso = 0, tp = 0, prox = '', t0 = performance.now(), sig = t0 + azar(5000, 8000);
     function poner(p) { if (p && img.getAttribute('data-p') !== p) { img.setAttribute('data-p', p); img.src = './mascota/' + p + '.webp'; } }
@@ -33,9 +45,9 @@
       requestAnimationFrame(cuadro);
       var op = 1, t = (ahora - t0) / 1000, resp = Math.sin(t * 1.5);
       var y = resp * 1.4, rot = Math.sin(t * 0.5) * 0.5, sy = 1 + resp * 0.012, sx = 1 - resp * 0.006;
-      if (!seq && ahora >= sig && poses.length > 1) {
-        do { prox = poses[Math.floor(Math.random() * poses.length)]; } while (prox === actual);
-        seq = armar(prox, H, actual); paso = 0; tp = ahora; poner(seq[0].pose);
+      if (!seq && ahora >= sig && (poses.length > 1 || anims.length)) {
+        if (anims.length && actual && Math.random() < .6) { prox = actual; seq = armarAnim(actual, anims[Math.floor(Math.random() * anims.length)]); }
+        else { do { prox = poses[Math.floor(Math.random() * poses.length)]; } while (prox === actual); seq = armar(prox, H, actual); } paso = 0; tp = ahora; poner(seq[0].pose);
       }
       if (seq) {
         var s = seq[paso], k = (ahora - tp) / s.d;

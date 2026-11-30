@@ -13,7 +13,9 @@
     rasca: 0, atento1: -1, atento2: 1, busca: 0, arriba: 1, anota: 0 };
   // Donde esta la orilla de apoyo (fraccion desde arriba del dibujo): ahi se alinea con el borde real de la tarjeta
   var APOYO = {"borde": 0.984, "cuelga": 0.093, "trepa": 0.417, "sentado": 0.69, "sentado_ok": 0.76};
-  var DIR = './mascota/';
+  // La carpeta de dibujos se calcula desde donde se cargo este archivo (en /admin/ la ruta './mascota/' no existe)
+  var SRC = document.currentScript && document.currentScript.src;
+  var DIR = SRC ? SRC.replace(/[^\/]*$/, '') + 'mascota/' : './mascota/';
   var admin = !!document.querySelector('.pagina') || /\/admin\//.test(location.pathname);
   // Lo que SAM dice siempre lleva a algo: tocar el globo hace esa accion
   function frase() {
@@ -249,7 +251,7 @@
       while (st.reac || st.drag) await esp(150);
       try { await (st.primera ? elegirAccion()() : (st.primera = true, entrada())); } catch (_) { await esp(800); }
       var quieto = (performance.now() - st.act) / 1000;   // segundos sin que nadie toque nada
-      if (quieto > 10 && Math.random() < Math.min(1, .2 + (quieto - 10) / 25)) { try { await dormir(); } catch (_) {} }
+      if (quieto > 20 && Math.random() < Math.min(1, .25 + (quieto - 20) / 25)) { try { await dormir(); } catch (_) {} }
       else await esp(rnd(2200, 6000));
     }
   }
