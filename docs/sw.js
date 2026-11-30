@@ -3,7 +3,7 @@
  * Tolerante a fallos: si un asset falla, no rompe el install.
  */
 
-const CACHE_VERSION = 'tiendita-v85';
+const CACHE_VERSION = 'tiendita-v86';
 const ASSETS = [
   './',
   './index.html',
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
   if (isHtml) {
     // HTML: network-first (siempre intenta lo mas fresco)
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })      // revalida siempre con el servidor (GitHub Pages guarda 10 min)
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_VERSION).then((c) => c.put(req, copy).catch(() => {}));
