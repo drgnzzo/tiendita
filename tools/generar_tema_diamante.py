@@ -8,7 +8,7 @@ Cada vez que cambies los estilos Perla, vuelve a correr este script.
 """
 import colorsys, re, sys, os
 
-AZUL = 214.0   # acero
+AZUL = 197.0   # celeste Diamante Brillante (85D2EE)
 CIAN = 190.0   # destello de hielo (reemplaza al durazno y al mango)
 
 def mapear(r, g, b):

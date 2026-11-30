@@ -1708,3 +1708,39 @@ html.kiosco .app-bottomnav, html.kiosco #adminLink { display: none; }
 .bienv__nombre { font-weight: 600; font-size: .92rem; overflow-wrap: anywhere; }
 .bienv__precio { color: var(--accion); font-weight: 700; font-size: .9rem; }
 .bienv__cerrar { margin: 0 auto; }
+
+/* ===== COLOR DE VUELTA (29-nov): fondo rosa, cabecera con degradado, titulos de color ===== */
+:root { --fondo-app: #F6D3DF; --cab-grad: linear-gradient(135deg, #D27C9A 0%, #9A3A5E 100%); }
+/* Perla Reluciente: rosa perla E7ABBD (Bulbapedia, esquema BDSP) */
+body { background: linear-gradient(180deg, #F8E0E8 0%, #E7ABBD 100%) fixed; min-height: 100vh; }
+
+.app-header { background: var(--cab-grad); border-bottom: 0; box-shadow: 0 4px 18px rgba(122, 18, 51, .28); }
+.app-header .app-header__name, .app-header .app-header__brand { color: #fff; }
+.app-header .app-header__tab { color: rgba(255, 255, 255, .92); }
+.app-header .app-header__tab:hover { background: rgba(255, 255, 255, .16); }
+.app-header .app-header__tab--active { background: #fff; color: var(--accion); }
+.app-header .pill { background: rgba(255, 255, 255, .20); color: #fff; }
+.app-header .pill--blanca, .app-header .pill--rosa { background: #fff; color: var(--accion); }
+.app-header .pill--negro { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .55); }
+
+.app-main h1 { color: var(--vino); }
+.seccion__titulo { color: var(--accion); }
+.seccion__titulo small { color: var(--vino); opacity: .7; }
+
+.chip, .filtros-cat .chip { background: #FCE9EF; color: var(--vino); border-color: rgba(194, 24, 91, .22); }
+.chip--active, .chip--active:hover, .filtros-cat .chip.chip--active { background: var(--accion); color: #fff; border-color: var(--accion); }
+
+.franja-cuenta { background: linear-gradient(135deg, #FFE3EC 0%, #FFC2D4 100%); }
+.otra-vez__item { background: #FFF4F7; }
+.card { background: #FFF4F7; }
+.search-bar input { background: #FFF4F7; border-color: rgba(194, 24, 91, .22); }
+
+.catalogo-secciones .catalogo .product { background: #FFF4F7; }
+.catalogo-secciones .catalogo .product__icon--ini, .catalogo-secciones .catalogo .product__icon { background: #FFD3E0; }
+.catalogo-secciones .catalogo .product__foto { background: #fff; }
+
+.app-bottomnav { background: #FFE9F0; border-top: 0; }
+.app-bottomnav__item--active { background: var(--accion); color: #fff; }
+
+/* Ventana de bienvenida: la foto sin marco oscuro */
+.bienv .bienv__arte { border: 0; box-shadow: none; }

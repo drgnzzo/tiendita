@@ -231,3 +231,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Seccion nueva `bienvenida`. Al entrar (una vez por sesion) el cliente ve cuanto le queda para gastar (limite - deuda) y dos tarjetas: lo que mas compra (historial) y lo ultimo que llevo (si es el mismo producto, el segundo mas comprado). Tocar una tarjeta hace el mismo flujo de "Llevar" y abre el carrito con el producto agregado. Solo para clientes con historial; solo productos con stock.
 - Codigo: extras.js (bienvenida) + mostrarBienvenida en catalogo.html + bloque CSS .bienv. Probado en simulador 390 y 1440. 132 pruebas ok. styles ?v=44, extras ?v=2, sw v70.
 - Prendida por peticion del usuario (fila en la hoja Secciones).
+
+## Color de vuelta con la paleta de Perla Reluciente / Diamante Brillante (29-nov, 22:10)
+- Queja: la tienda quedo muy blanca. Ahora: cabecera con degradado rosa perla -> rosa oscuro, fondo con degradado hasta #E7ABBD (rosa de Perla Reluciente segun Bulbapedia, esquema BDSP), tarjetas y chips con tinte rosa, titulos de color.
+- Diamante: el generador usa hue 197 (celeste #85D2EE de Diamante Brillante) en vez de 214. Corre `python3 tools/generar_tema_diamante.py .` tras tocar estilos.
+- Tambien: ventana de bienvenida prendida en la hoja Secciones; foto de la ventana sin marco oscuro. styles ?v=46, sw v72.
