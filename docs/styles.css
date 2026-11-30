@@ -1887,3 +1887,7 @@ body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(var(--safe-bottom, 0px) +
 .led__tit, .led__item { text-shadow: 0 0 5px rgba(255,150,190,1), 0 0 14px rgba(255,111,163,.8), 0 0 28px rgba(255,111,163,.45); }
 
 @keyframes patoResp { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(.994, 1.014); } }
+
+/* Sin scroll fantasma en pantallas grandes: el fondo del body tambien se compensa con el zoom */
+@media (min-width: 1900px) { body { min-height: calc(100vh / 1.25); } }
+@media (min-width: 2400px) { body { min-height: calc(100vh / 1.5); } }
