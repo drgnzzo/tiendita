@@ -63,7 +63,7 @@
   // Respira y cambia de pose con una secuencia de dibujos (agacharse, saltar, caer), sin giros. Ver pato-secuencia.js
   ponerPose('corazones');
   if (window.tiendita_secuencia) {
-    tiendita_secuencia.vivir(duck, { base: 'translateX(-50%)', poses: POSES, inicial: 'corazones', salto: 16, alLlegar: function (n) { poseActual = n; if (CON_CORAZONES[n]) setTimeout(corazones, 500); } });
+    tiendita_secuencia.vivir(duck, { base: 'translateX(-50%)', poses: POSES, inicial: 'corazones', salto: 12, cada: [9000, 15000], alLlegar: function (n) { poseActual = n; if (CON_CORAZONES[n]) setTimeout(corazones, 500); } });
   }
   var t0 = performance.now();
   (function aro(ahora) { requestAnimationFrame(aro); marco.firstChild.style.transform = 'rotate(' + (Math.sin((ahora - t0) / 1000 * 0.5) * -0.8).toFixed(2) + 'deg)'; })(t0);

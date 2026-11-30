@@ -7,7 +7,8 @@
   var capa = document.createElement('div');
   capa.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:' + (H_MAMA + 14) + 'px;overflow:hidden;pointer-events:none;z-index:1';
   document.body.appendChild(capa);
-  ['camina1', 'camina2'].forEach(function (n) { new Image().src = './mascota/' + n + '.webp'; });
+  function cuadro(i) { return './mascota/sec/cam_' + (i < 10 ? '0' : '') + i + '.webp'; }
+  for (var q = 2; q <= 11; q++) new Image().src = cuadro(q);
 
   function azar(a, b) { return a + Math.random() * (b - a); }
   function cruzar() {
@@ -15,7 +16,7 @@
     var dir = Math.random() < .5 ? 1 : -1, ancho = innerWidth, largo = SEP * NCRIAS + H_MAMA;
     var dur = Math.max(5200, Math.min(9000, ancho / 0.30)), miembros = [];
     for (var i = 0; i <= NCRIAS; i++) {
-      var im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = './mascota/camina1.webp';
+      var im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = cuadro(2);
       var h = i === 0 ? H_MAMA : H_CRIA;
       im.style.cssText = 'position:absolute;left:0;bottom:2px;height:' + h + 'px;width:auto;opacity:.92;will-change:transform;filter:drop-shadow(0 2px 3px rgba(40,0,20,.3))';
       capa.appendChild(im);
@@ -27,12 +28,11 @@
       miembros.forEach(function (m) {
         // la mama va al frente; cada patito la sigue a su distancia
         var x = dir > 0 ? -largo + (ancho + largo * 2) * k - m.atras : ancho + largo - (ancho + largo * 2) * k + m.atras;
-        var paso = Math.floor((t / 170) + m.fase) % 2;
-        var pose = paso ? 'camina1' : 'camina2';
-        if (pose !== m.pose) { m.pose = pose; m.im.src = './mascota/' + pose + '.webp'; }
-        var bote = Math.abs(Math.sin(t / 170 * Math.PI + m.fase)) * (m.cria ? 5 : 3);
-        // los sprites miran a la izquierda: se voltean si caminan a la derecha
-        m.im.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (-bote).toFixed(1) + 'px) scaleX(' + (dir > 0 ? -1 : 1) + ')';
+        // ciclo de caminata de 10 dibujos (ritmo parejo; cada patito arranca en un punto distinto)
+        var pose = 2 + Math.floor(t / (m.cria ? 80 : 95) + m.fase * 3) % 10;
+        if (pose !== m.pose) { m.pose = pose; m.im.src = cuadro(pose); }
+        // los dibujos miran a la derecha: se voltean si caminan a la izquierda
+        m.im.style.transform = 'translate(' + x.toFixed(1) + 'px,0) scaleX(' + (dir > 0 ? 1 : -1) + ')';
       });
       if (k < 1) requestAnimationFrame(f);
       else { miembros.forEach(function (m) { m.im.remove(); }); setTimeout(cruzar, azar(9000, 22000)); }

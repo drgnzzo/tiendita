@@ -13,16 +13,23 @@
     rasca: 0, atento1: -1, atento2: 1, busca: 0, arriba: 1, anota: 0 };
   var DIR = './mascota/';
   var admin = !!document.querySelector('.pagina') || /\/admin\//.test(location.pathname);
-  var DICHOS = admin
-    ? ['Todo en orden por aqui', 'Revisando numeros', 'Buen trabajo', 'Aqui sigo, vigilando']
-    : ['Hola, soy SAM', 'Pideme algo en el chat', 'Ese se ve bien', 'Mira el letrero de arriba', 'Aqui cuido la tiendita'];
+  // Lo que SAM dice siempre lleva a algo: tocar el globo hace esa accion
+  function frase() {
+    if (admin) return null;
+    var l = [], fab = document.getElementById('botFab'), panel = document.getElementById('botPanel');
+    if (fab) l.push({ t: 'P\u00eddeme algo en el chat', f: function () { if (!panel || !panel.classList.contains('is-visible')) fab.click(); } });
+    if (/perfil/.test(location.pathname)) l.push({ t: 'Vuelve al cat\u00e1logo', f: function () { location.href = './catalogo.html'; } });
+    else l.push({ t: 'Mira tu cuenta', f: function () { location.href = './perfil.html'; } });
+    return una(l);
+  }
+  function dice() { var f = frase(); if (f) decir(f.t, 5200, f.f); }
 
   var css = document.createElement('style');
   css.textContent =
     '#sam{position:fixed;left:0;top:0;height:var(--sam-h,118px);width:auto;z-index:40;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform;filter:drop-shadow(0 4px 6px rgba(40,0,20,.28));transition:opacity .25s}' +
     '#sam.sam--off{opacity:0;pointer-events:none}#sam.sam--drag{cursor:grabbing}' +
     '.sam-burbuja{position:fixed;left:0;top:0;z-index:41;max-width:210px;padding:7px 11px;border-radius:14px;background:#fff;color:#3a0d22;font:600 13px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,0,20,.25);pointer-events:none;opacity:0;transition:opacity .2s;text-align:center}' +
-    '.sam-burbuja.is-on{opacity:1}' +
+    '.sam-burbuja.is-on{opacity:1}.sam-burbuja--tap{pointer-events:auto;cursor:pointer}.sam--dormido{filter:brightness(.93) saturate(.85) drop-shadow(0 4px 6px rgba(40,0,20,.28))}' +
     '.sam-resalta{outline:3px solid var(--accion,#c2185b);outline-offset:3px;border-radius:14px;animation:samPulso .9s ease-in-out 3}' +
     '@keyframes samPulso{50%{outline-offset:7px}}' +
     '@media(max-width:699px){#sam{--sam-h:92px}}';
@@ -31,7 +38,7 @@
   var img = document.createElement('img');
   img.id = 'sam'; img.alt = ''; img.draggable = false; img.className = 'sam--off';
   var burb = document.createElement('div'); burb.className = 'sam-burbuja';
-  var st = { x: -200, y: -200, dir: 1, pose: 'posa', gen: 0, reac: false, drag: false, mx: -999, my: -999, quieto: false, clicks: [], burbT: 0 };
+  var st = { x: -200, y: -200, dir: 1, pose: 'posa', gen: 0, reac: false, drag: false, mx: -999, my: -999, quieto: false, clicks: [], burbT: 0, act: performance.now(), dormido: false, ox: .5, burbAcc: null };
 
   function url(n) { return DIR + n + '.webp'; }
   function pose(n) { if (st.pose !== n) { st.pose = n; img.src = url(n); } }
@@ -42,7 +49,7 @@
   // Un solo ciclo de dibujo: pone a SAM y su globo donde dice el estado
   function dibuja() {
     var c = CARA[st.pose] || 0, flip = c ? (st.dir === c ? 1 : -1) : 1;
-    img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-100%) scaleX(' + flip + ')';
+    img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-100%) scaleX(' + flip + ')' + (st.dormido ? ' scale(1,' + (1 + .02 * Math.sin(performance.now() / 650)).toFixed(3) + ')' : '');
     if (burb.classList.contains('is-on')) {
       var h = img.getBoundingClientRect();
       burb.style.transform = 'translate(' + (Math.max(8, Math.min(innerWidth - 220, h.left + h.width / 2 - 100)) / st.z).toFixed(1) + 'px,' + (Math.max(6, h.top - 44) / st.z).toFixed(1) + 'px)';
@@ -65,10 +72,15 @@
   }
   function pausa(ms) { var g = st.gen; return esp(ms).then(function () { return g === st.gen; }); }
 
-  function decir(txt, ms) {
+  function decir(txt, ms, accion) {
     burb.textContent = txt; burb.classList.add('is-on');
-    clearTimeout(st.burbT); st.burbT = setTimeout(function () { burb.classList.remove('is-on'); }, ms || 2600);
+    st.burbAcc = accion || null; burb.classList.toggle('sam-burbuja--tap', !!accion);
+    clearTimeout(st.burbT); st.burbT = setTimeout(function () { burb.classList.remove('is-on', 'sam-burbuja--tap'); st.burbAcc = null; }, ms || 2600);
   }
+  burb.addEventListener('click', function () {
+    var f = st.burbAcc; if (!f) return;
+    burb.classList.remove('is-on', 'sam-burbuja--tap'); st.burbAcc = null; st.act = performance.now(); try { f(); } catch (_) {}
+  });
 
   // ---- Donde puede pararse ----
   function scroller() { return document.querySelector('.app-main') || document.querySelector('.pagina') || document.body; }
@@ -142,10 +154,10 @@
     var e = elige(actual); if (!e) return pasear();
     var ox = rnd(.15, .85), a = ancla(e, ox);
     if (!(await ir(a.x, a.y, Math.random() < .4 ? 'salto' : 'camina'))) return;
-    actual = e;
+    actual = e; st.ox = ox;
     var r = await reposo(e, ox, rnd(3500, 8000), una([['sentado'], ['sentado_ok', 'sentado'], ['sentado', 'sentado_ok']]));
     if (r === 'cayo') await caer();
-    if (Math.random() < .3) decir(una(DICHOS));
+    if (Math.random() < .22) dice();
   }
   async function espiar() {
     var e = elige(actual); if (!e) return pasear();
@@ -190,6 +202,30 @@
     if (!ok) return; pose('escalera2'); await pausa(500);
     await anim(2000, function (k) { st.y = y1 + (y0 - y1) * k; pose(Math.floor(k * 2000 / 320) % 2 ? 'escalera1' : 'escalera2'); });
   }
+  async function descansar() {
+    var e = actual && document.body.contains(actual) ? actual : null;
+    if (e && ancla(e, st.ox).ok) { var r = await reposo(e, st.ox, rnd(6000, 12000), ['sentado']); if (r === 'cayo') await caer(); return; }
+    pose(una(['posa', 'piensa', 'busca'])); await pausa(rnd(4000, 8000));
+  }
+  async function dormir() {
+    var g0 = ++st.gen, t0 = performance.now(); st.dormido = true; img.classList.add('sam--dormido');
+    decir('Zzz...', 1e8);
+    var e = actual && document.body.contains(actual) ? actual : null;
+    if (e && ancla(e, st.ox).ok) await reposo(e, st.ox, 1e9, ['sentado'], true);
+    else { pose('sentado'); while (st.dormido) await esp(300); }
+    // si algo lo desperto: susto breve
+  }
+  function despertar() {
+    if (!st.dormido) return;
+    st.dormido = false; st.gen++; img.classList.remove('sam--dormido'); burb.classList.remove('is-on');
+    reaccion(async function () { pose('susto'); await pausa(420); });
+  }
+  function actividad(e) {
+    if (e && e.type === 'pointermove' && Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) < 3) return;
+    st.act = performance.now(); if (st.dormido) despertar();
+  }
+  ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (n) { document.addEventListener(n, actividad, { passive: true, capture: true }); });
+  document.addEventListener('scroll', function () { if (!st.arrastrando) { st.act = performance.now(); if (st.dormido) despertar(); } }, { passive: true, capture: true });
   async function caer() {
     pose('susto'); var y0 = st.y, y1 = Math.max(y0, suelo());
     await anim(420, function (k) { st.y = y0 + (y1 - y0) * k * k; });
@@ -197,7 +233,7 @@
   }
   async function entrada() { await cajita(); }
 
-  var ACCIONES = [[visitar, 5], [espiar, 2], [colgarse, 2], [pasear, 2], [carrera, 1], [cajita, 1], [escalada, 1]];
+  var ACCIONES = [[visitar, 4], [descansar, 4], [espiar, 1.5], [colgarse, 1.5], [pasear, 2], [carrera, .5], [cajita, .5], [escalada, .5]];
   function elegirAccion() {
     var tot = 0; ACCIONES.forEach(function (a) { tot += a[1]; }); var r = Math.random() * tot;
     for (var i = 0; i < ACCIONES.length; i++) { r -= ACCIONES[i][1]; if (r <= 0) return ACCIONES[i][0]; }
@@ -210,7 +246,9 @@
       img.classList.remove('sam--off');
       while (st.reac || st.drag) await esp(150);
       try { await (st.primera ? elegirAccion()() : (st.primera = true, entrada())); } catch (_) { await esp(800); }
-      await esp(rnd(500, 1800));
+      var quieto = (performance.now() - st.act) / 1000;   // segundos sin que nadie toque nada
+      if (quieto > 10 && Math.random() < Math.min(1, .2 + (quieto - 10) / 25)) { try { await dormir(); } catch (_) {} }
+      else await esp(rnd(2200, 6000));
     }
   }
 
@@ -270,7 +308,7 @@
       if (!fue) {
         var ahora = performance.now(); st.clicks = st.clicks.filter(function (t) { return ahora - t < 2200; }); st.clicks.push(ahora);
         if (st.clicks.length >= 3) { st.clicks = []; pose('mareo'); decir('Uy, me mareo', 1800); await pausa(1800); return; }
-        pose(una(['enamora', 'ok', 'muestra'])); decir(una(DICHOS), 2000); await saltito(); return;
+        pose(una(['enamora', 'ok', 'muestra'])); dice(); await saltito(); return;
       }
       await caer(); decir('Uf', 1200);
     });
@@ -284,7 +322,7 @@
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2, d = Math.hypot(e.clientX - cx, e.clientY - cy);
     if (!st.reac) { var dx = e.clientX - cx; if (Math.abs(dx) > 30 && d < 380) st.dir = dx > 0 ? 1 : -1; }
     var v = Math.hypot(e.movementX, e.movementY);
-    if (d < r.height * .75 && v > 22 && !st.reac && performance.now() - (st.ultHuir || 0) > 4000) {
+    if (d < r.height * .75 && v > 22 && !st.reac && performance.now() - (st.ultHuir || 0) > 9000) {
       st.ultHuir = performance.now(); reaccion(huir);
     }
   }, { passive: true });
