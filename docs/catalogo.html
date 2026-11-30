@@ -166,7 +166,8 @@
 
   <script src="./api.js?v=12"></script>
   <script src="./escaner.js?v=1"></script>
-  <script src="./extras.js?v=5"></script>
+  <script src="./extras.js?v=6"></script>
+  <script src="./sam.js?v=1" defer></script>
   <script src="./app.js?v=13"></script>
   <script>
     const session = tiendita.requireSession();
@@ -752,6 +753,16 @@
       const res = await api.bot(session.correo, q);
       agregarBotMsg(res.respuesta || (res.error || '...'), 'bot');
       botPose(res.ok === false ? 'duda' : 'pulgar', 3500);
+      try {   // SAM lleva al cliente al producto que pregunto
+        if (window.tiendita_sam && res.ok !== false) {
+          const nz = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const pal = nz(q).split(/[^a-z0-9]+/).filter(w => w.length > 3);
+          let mejor = null, pts = 0;
+          productos.forEach(p => { const n = nz(p.nombre); const c = pal.filter(w => n.includes(w)).length; if (c > pts) { pts = c; mejor = p; } });
+          const btn = mejor && elCatalogo.querySelector('button[data-sku="' + mejor.sku + '"]');
+          if (btn) tiendita_sam.llevarA(btn.closest('.tile'), 'Aqui esta');
+        }
+      } catch (_) {}
     });
 
     cargarCatalogo();

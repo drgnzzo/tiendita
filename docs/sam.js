@@ -1,0 +1,307 @@
+/* SAM: la mascota de la tienda, viva. Camina, corre, salta entre tarjetas, se asoma, se cuelga,
+   reacciona al mouse/dedo, se puede arrastrar y lleva al cliente a lo que pregunta en el chat.
+   Usa los stickers de docs/mascota/*.webp. Se apaga solo con "reducir movimiento" o en modo kiosco. */
+(function () {
+  'use strict';
+  if (window.tiendita_sam) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Hacia donde mira cada sticker sin voltear: 1 derecha, -1 izquierda, 0 de frente
+  var CARA = { camina1: -1, camina2: -1, paso: 1, corre: 1, salta1: 1, salta2: 1, agazapa: 1, agachado: 1, desliza: 1,
+    susto: 1, mareo: 0, ladea: 0, piensa: 1, borde: 0, pared: -1, cuelga: 0, trepa: 1, sentado_ok: 1, sentado: 1,
+    escalera1: 1, escalera2: 1, cuerda1: 1, cuerda2: 1, caja1: 0, caja2: 0, posa: 0, muestra: -1, ok: 0, enamora: 0,
+    rasca: 0, atento1: -1, atento2: 1, busca: 0, arriba: 1, anota: 0 };
+  var DIR = './mascota/';
+  var admin = !!document.querySelector('.pagina') || /\/admin\//.test(location.pathname);
+  var DICHOS = admin
+    ? ['Todo en orden por aqui', 'Revisando numeros', 'Buen trabajo', 'Aqui sigo, vigilando']
+    : ['Hola, soy SAM', 'Pideme algo en el chat', 'Ese se ve bien', 'Mira el letrero de arriba', 'Aqui cuido la tiendita'];
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#sam{position:fixed;left:0;top:0;height:var(--sam-h,118px);width:auto;z-index:40;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform;filter:drop-shadow(0 4px 6px rgba(40,0,20,.28));transition:opacity .25s}' +
+    '#sam.sam--off{opacity:0;pointer-events:none}#sam.sam--drag{cursor:grabbing}' +
+    '.sam-burbuja{position:fixed;left:0;top:0;z-index:41;max-width:210px;padding:7px 11px;border-radius:14px;background:#fff;color:#3a0d22;font:600 13px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,0,20,.25);pointer-events:none;opacity:0;transition:opacity .2s;text-align:center}' +
+    '.sam-burbuja.is-on{opacity:1}' +
+    '.sam-resalta{outline:3px solid var(--accion,#c2185b);outline-offset:3px;border-radius:14px;animation:samPulso .9s ease-in-out 3}' +
+    '@keyframes samPulso{50%{outline-offset:7px}}' +
+    '@media(max-width:699px){#sam{--sam-h:92px}}';
+  document.head.appendChild(css);
+
+  var img = document.createElement('img');
+  img.id = 'sam'; img.alt = ''; img.draggable = false; img.className = 'sam--off';
+  var burb = document.createElement('div'); burb.className = 'sam-burbuja';
+  var st = { x: -200, y: -200, dir: 1, pose: 'posa', gen: 0, reac: false, drag: false, mx: -999, my: -999, quieto: false, clicks: [], burbT: 0 };
+
+  function url(n) { return DIR + n + '.webp'; }
+  function pose(n) { if (st.pose !== n) { st.pose = n; img.src = url(n); } }
+  function esp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function una(l) { return l[Math.floor(Math.random() * l.length)]; }
+
+  // Un solo ciclo de dibujo: pone a SAM y su globo donde dice el estado
+  function dibuja() {
+    var c = CARA[st.pose] || 0, flip = c ? (st.dir === c ? 1 : -1) : 1;
+    img.style.transform = 'translate(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px) translate(-50%,-100%) scaleX(' + flip + ')';
+    if (burb.classList.contains('is-on')) {
+      var h = img.getBoundingClientRect();
+      burb.style.transform = 'translate(' + Math.max(8, Math.min(innerWidth - 220, h.left + h.width / 2 - 100)) + 'px,' + Math.max(6, h.top - 44) + 'px)';
+    }
+    requestAnimationFrame(dibuja);
+  }
+
+  // Animacion: llama fn(k) con k de 0 a 1. Devuelve false si algo la interrumpio
+  function anim(dur, fn) {
+    var g = st.gen;
+    return new Promise(function (res) {
+      var t0 = 0;
+      (function f(t) {
+        if (g !== st.gen || (st.drag && !st.arrastrando)) return res(false);
+        if (!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / dur); fn(k);
+        if (k < 1) requestAnimationFrame(f); else res(true);
+      })(performance.now());
+    });
+  }
+  function pausa(ms) { var g = st.gen; return esp(ms).then(function () { return g === st.gen; }); }
+
+  function decir(txt, ms) {
+    burb.textContent = txt; burb.classList.add('is-on');
+    clearTimeout(st.burbT); st.burbT = setTimeout(function () { burb.classList.remove('is-on'); }, ms || 2600);
+  }
+
+  // ---- Donde puede pararse ----
+  function scroller() { return document.querySelector('.app-main') || document.querySelector('.pagina') || document.body; }
+  function panelBot() { var p = document.querySelector('.bot-panel.is-visible'); return p ? p.getBoundingClientRect() : null; }
+  function oculto() {
+    if (window.tiendita_extras && tiendita_extras.kioscoActivo && tiendita_extras.kioscoActivo()) return true;
+    return !!document.querySelector('#bienvFondo, .sheet.is-visible, dialog[open], .modal-fondo, [aria-modal="true"]');
+  }
+  var SEL = '.tile:not(.tile--relleno), .card, .kpi, .panel, .franja, section, table, fieldset, .stat, [class*="tarjeta"]';
+  function objetivos() {
+    var s = scroller().getBoundingClientRect(), pb = panelBot(), out = [];
+    var top = Math.max(70, s.top + 20);
+    document.querySelectorAll(SEL).forEach(function (e) {
+      var r = e.getBoundingClientRect();
+      if (r.width < 130 || r.height < 70 || r.top < top + 90 || r.top > innerHeight - 80 || r.left < 0 || r.right > innerWidth + 2) return;
+      if (pb && r.right > pb.left && r.bottom > pb.top - 40 && r.top < pb.bottom) return;
+      if (e.closest('.led, #sam')) return;
+      out.push(e);
+    });
+    return out;
+  }
+  function ancla(e, ox) { var r = e.getBoundingClientRect(); return { x: r.left + ox * r.width, y: r.top + 8, ok: r.top > 60 && r.top < innerHeight - 60 }; }
+  function suelo() { return innerHeight - 6; }
+
+  // ---- Movimiento ----
+  function ir(x, y, modo) {
+    var x0 = st.x, y0 = st.y, d = Math.hypot(x - x0, y - y0);
+    if (d < 4) return Promise.resolve(true);
+    st.dir = x >= x0 ? 1 : -1;
+    var salto = modo === 'salto' || Math.abs(y - y0) > 70;
+    if (salto) {
+      var alto = Math.max(70, Math.min(220, d * 0.35)), dur = 480 + d * 0.9;
+      pose('agazapa');
+      return pausa(140).then(function (ok) {
+        if (!ok) return false;
+        return anim(dur, function (k) {
+          st.x = x0 + (x - x0) * k; st.y = y0 + (y - y0) * k - 4 * alto * k * (1 - k);
+          pose(k < .5 ? 'salta1' : 'salta2');
+        });
+      }).then(function (ok) { if (!ok) return false; pose('agazapa'); return pausa(120); });
+    }
+    var corre = d > 360, v = corre ? 560 : 190, dur = d / v * 1000, paso = corre ? 130 : 170;
+    return anim(dur, function (k) {
+      var t = k * dur; st.x = x0 + (x - x0) * k;
+      st.y = y0 + (y - y0) * k - Math.abs(Math.sin(t / paso * 1.6)) * (corre ? 7 : 4);
+      pose(corre ? (Math.floor(t / paso) % 2 ? 'corre' : 'paso') : (Math.floor(t / paso) % 2 ? 'camina1' : 'camina2'));
+    });
+  }
+  // Se queda sobre una tarjeta siguiendola si se mueve
+  function reposo(e, ox, ms, poses) {
+    var t0 = performance.now(), i = 0, g = st.gen;
+    return new Promise(function (res) {
+      (function f() {
+        if (g !== st.gen) return res(false);
+        var t = performance.now() - t0;
+        var a = ancla(e, ox);
+        if (!a.ok || !document.body.contains(e)) return res('cayo');
+        st.x = a.x; st.y = a.y + (poses[0] === 'cuelga' ? st.h : 0);
+        pose(poses[Math.floor(t / 2200) % poses.length]);
+        if (t >= ms) return res(true);
+        requestAnimationFrame(f);
+      })();
+    });
+  }
+  st.h = 118;
+
+  // ---- Acciones de SAM (se eligen al azar) ----
+  function elige(excl) { var l = objetivos().filter(function (e) { return e !== excl; }); return l.length ? una(l) : null; }
+  var actual = null;
+  async function visitar() {
+    var e = elige(actual); if (!e) return pasear();
+    var ox = rnd(.15, .85), a = ancla(e, ox);
+    if (!(await ir(a.x, a.y, Math.random() < .4 ? 'salto' : 'camina'))) return;
+    actual = e;
+    var r = await reposo(e, ox, rnd(3500, 8000), una([['sentado'], ['sentado_ok', 'sentado'], ['sentado', 'sentado_ok']]));
+    if (r === 'cayo') await caer();
+    if (Math.random() < .3) decir(una(DICHOS));
+  }
+  async function espiar() {
+    var e = elige(actual); if (!e) return pasear();
+    var ox = rnd(.2, .8), a = ancla(e, ox);
+    if (!(await ir(a.x, a.y, 'salto'))) return; actual = e;
+    var r = await reposo(e, ox, rnd(2800, 5000), ['borde']);
+    if (r === 'cayo') await caer();
+  }
+  async function colgarse() {
+    var e = elige(actual); if (!e) return pasear();
+    var ox = rnd(.25, .75), a = ancla(e, ox);
+    if (!(await ir(a.x, a.y - 4, 'salto'))) return; actual = e;
+    var r = await reposo(e, ox, 1700, ['cuelga']); if (r !== true) { if (r === 'cayo') await caer(); return; }
+    pose('trepa'); if (!(await pausa(650))) return;
+    r = await reposo(e, ox, 2500, ['sentado_ok']); if (r === 'cayo') await caer();
+  }
+  async function pasear() {
+    var y = suelo(), x = rnd(80, innerWidth - 80);
+    if (!(await ir(x, y, 'camina'))) return;
+    pose(una(['posa', 'piensa', 'rasca', 'busca', 'ladea'])); if (!(await pausa(rnd(1800, 3500)))) return;
+    if (Math.random() < .4) { pose('anota'); await pausa(2200); }
+  }
+  async function carrera() {
+    var y = suelo(), izq = st.x > innerWidth / 2, x1 = izq ? 70 : innerWidth - 70;
+    if (!(await ir(x1, y, 'camina'))) return;
+    var x2 = izq ? innerWidth - 90 : 90;
+    if (!(await ir(x2, y, 'camina'))) return;
+    st.dir = x2 > x1 ? 1 : -1; pose('desliza');
+    var xa = st.x, ok = await anim(520, function (k) { st.x = xa + st.dir * 70 * k; });
+    if (!ok) return; pose('mareo'); await pausa(1500);
+  }
+  async function cajita() {
+    var x = rnd(100, innerWidth - 100); st.x = x; st.y = suelo() + 6; st.dir = 1;
+    pose('caja2'); if (!(await pausa(1300))) return; pose('caja1'); decir('Sorpresa'); if (!(await pausa(1800))) return;
+    pose('caja2'); await pausa(700);
+    var e = elige(null); if (e) { var a = ancla(e, rnd(.2, .8)); await ir(a.x, a.y, 'salto'); actual = e; }
+  }
+  async function escalada() {
+    var der = Math.random() < .5, x = der ? innerWidth - 50 : 50, y0 = suelo() + 130, y1 = suelo() - 150;
+    st.dir = der ? -1 : 1; st.x = x; st.y = y0;
+    var ok = await anim(3200, function (k) { st.y = y0 + (y1 - y0) * k; pose(Math.floor(k * 3200 / 320) % 2 ? 'escalera1' : 'escalera2'); });
+    if (!ok) return; pose('escalera2'); await pausa(500);
+    await anim(2000, function (k) { st.y = y1 + (y0 - y1) * k; pose(Math.floor(k * 2000 / 320) % 2 ? 'escalera1' : 'escalera2'); });
+  }
+  async function caer() {
+    pose('susto'); var y0 = st.y, y1 = Math.max(y0, suelo());
+    await anim(420, function (k) { st.y = y0 + (y1 - y0) * k * k; });
+    pose('mareo'); await pausa(1100);
+  }
+  async function entrada() { await cajita(); }
+
+  var ACCIONES = [[visitar, 5], [espiar, 2], [colgarse, 2], [pasear, 2], [carrera, 1], [cajita, 1], [escalada, 1]];
+  function elegirAccion() {
+    var tot = 0; ACCIONES.forEach(function (a) { tot += a[1]; }); var r = Math.random() * tot;
+    for (var i = 0; i < ACCIONES.length; i++) { r -= ACCIONES[i][1]; if (r <= 0) return ACCIONES[i][0]; }
+    return visitar;
+  }
+  async function vida() {
+    await esp(2200);
+    while (true) {
+      if (document.hidden || oculto()) { img.classList.add('sam--off'); await esp(1000); continue; }
+      img.classList.remove('sam--off');
+      while (st.reac || st.drag) await esp(150);
+      try { await (st.primera ? elegirAccion()() : (st.primera = true, entrada())); } catch (_) { await esp(800); }
+      await esp(rnd(500, 1800));
+    }
+  }
+
+  // ---- Reacciones (interrumpen lo que haga) ----
+  async function reaccion(fn) {
+    if (st.reac) return;
+    st.reac = true; st.gen++; burb.classList.remove('is-on');
+    try { await fn(); } catch (_) {}
+    st.reac = false;
+  }
+  async function saltito(txt) {
+    var y0 = st.y; pose('salta1');
+    await anim(420, function (k) { st.y = y0 - Math.sin(k * Math.PI) * 38; });
+    st.y = y0; pose('ok'); if (txt) decir(txt, 1800); await pausa(900);
+  }
+  function celebrar() { if (!st.drag && !img.classList.contains('sam--off') && st.x > 0) reaccion(function () { return saltito(una(['Buena', 'Eso', 'Anotado'])); }); }
+  async function huir() {
+    pose('susto'); await pausa(380);
+    var e = elige(actual); if (!e) return;
+    var a = ancla(e, rnd(.2, .8)); await ir(a.x, a.y, 'salto'); actual = e;
+  }
+  // El cliente toca un producto o pregunta en el chat: SAM lo lleva hasta alli
+  function llevarA(el, txt) {
+    if (!el) return;
+    reaccion(async function () {
+      var r = el.getBoundingClientRect(), s = scroller().getBoundingClientRect();
+      if (r.top < s.top || r.bottom > innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      await esp(450);
+      var ox = .5, a = ancla(el, ox);
+      if (!(await ir(a.x, a.y, 'salto'))) return;
+      actual = el; el.classList.add('sam-resalta');
+      var rr = await reposo(el, ox, 4200, ['muestra']);
+      decir(txt || 'Aqui esta', 3200);
+      setTimeout(function () { el.classList.remove('sam-resalta'); }, 3000);
+    });
+  }
+
+  // ---- Mouse y dedo ----
+  var drag = { x0: 0, y0: 0, t0: 0, mov: false };
+  img.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); img.setPointerCapture(e.pointerId);
+    st.drag = true; st.arrastrando = true; st.gen++; burb.classList.remove('is-on');
+    drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), mov: false }; img.classList.add('sam--drag');
+    st.x = e.clientX; st.y = e.clientY + st.h * .95;
+  });
+  img.addEventListener('pointermove', function (e) {
+    if (!st.drag) return;
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.mov = true;
+    st.x = e.clientX; st.y = e.clientY + st.h * .95; st.dir = e.movementX >= 0 ? st.dir : -1;
+    pose(Math.floor(performance.now() / 180) % 2 ? 'cuerda1' : 'cuerda2');
+  });
+  function suelta() {
+    if (!st.drag) return;
+    st.drag = false; st.arrastrando = false; img.classList.remove('sam--drag');
+    var fue = drag.mov; st.reac = false;
+    reaccion(async function () {
+      if (!fue) {
+        var ahora = performance.now(); st.clicks = st.clicks.filter(function (t) { return ahora - t < 2200; }); st.clicks.push(ahora);
+        if (st.clicks.length >= 3) { st.clicks = []; pose('mareo'); decir('Uy, me mareo', 1800); await pausa(1800); return; }
+        pose(una(['enamora', 'ok', 'muestra'])); decir(una(DICHOS), 2000); await saltito(); return;
+      }
+      await caer(); decir('Uf', 1200);
+    });
+  }
+  img.addEventListener('pointerup', suelta); img.addEventListener('pointercancel', suelta);
+
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch' || st.drag) return;
+    st.mx = e.clientX; st.my = e.clientY;
+    var r = img.getBoundingClientRect(); if (img.classList.contains('sam--off') || !r.width) return;
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2, d = Math.hypot(e.clientX - cx, e.clientY - cy);
+    if (!st.reac) { var dx = e.clientX - cx; if (Math.abs(dx) > 30 && d < 380) st.dir = dx > 0 ? 1 : -1; }
+    var v = Math.hypot(e.movementX, e.movementY);
+    if (d < r.height * .75 && v > 22 && !st.reac && performance.now() - (st.ultHuir || 0) > 4000) {
+      st.ultHuir = performance.now(); reaccion(huir);
+    }
+  }, { passive: true });
+  // Agregar al carrito: SAM celebra
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.tile__mas, .sheet__qty-btn[data-action="inc"], .led__item, #btnRepetir')) celebrar();
+  }, true);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) burb.classList.remove('is-on'); });
+
+  function medir() { st.h = img.getBoundingClientRect().height || 118; }
+  function iniciar() {
+    document.body.appendChild(img); document.body.appendChild(burb);
+    img.src = url('caja2'); st.pose = 'caja2'; medir(); window.addEventListener('resize', medir);
+    ['posa', 'camina1', 'camina2', 'paso', 'corre', 'salta1', 'salta2', 'agazapa', 'sentado', 'sentado_ok', 'borde', 'cuelga', 'trepa', 'susto', 'mareo', 'muestra', 'ok', 'enamora', 'cuerda1', 'cuerda2', 'caja1', 'caja2', 'desliza', 'escalera1', 'escalera2', 'piensa', 'rasca', 'busca', 'ladea', 'anota']
+      .forEach(function (n) { var i = new Image(); i.src = url(n); });
+    requestAnimationFrame(dibuja); vida();
+  }
+  window.tiendita_sam = { llevarA: llevarA, decir: decir, celebrar: celebrar };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();

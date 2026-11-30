@@ -273,3 +273,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 
 ## Una sola pantalla (29 nov)
 - La pagina nunca hace scroll general (html/body overflow hidden, alto = --alto-pantalla compensado por zoom). Solo scrollea `.app-main` (tienda/perfil) y `.pagina` (admin). Verificado en mock a 390/820/1440/1920/2560: scrollHeight == innerHeight. styles ?v=60, admin app.css ?v=39, sw v87.
+
+## SAM, la mascota viva (29 nov)
+- `docs/sam.js` (cargado en catalogo, perfil y admin): SAM camina, corre, salta entre tarjetas, se asoma, se cuelga, sale de una caja, trepa escalera; huye si el mouse se le acerca rapido; clic = saludo, 3 clics = mareo; se arrastra (cuerda) y cae; celebra al agregar al carrito; en el chat lleva al cliente al producto preguntado (`tiendita_sam.llevarA`). Se oculta con popups/kiosco y respeta "reducir movimiento".
+- 36 stickers nuevos en `docs/mascota/` (cortados de `mascota-hojas/hoja-sam-1-poses.png` y `hoja-sam-2-movimiento.png`, originales guardados). Popup de bienvenida usa pose al azar.
+- Pendiente: verificar en vivo (zoom 1.5 a 2560px, admin), afinar frecuencia si estorba.

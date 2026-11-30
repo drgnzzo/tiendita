@@ -22,3 +22,6 @@
 
 ## Actualizacion: una sola pantalla
 - Hecho: sin scroll general; solo contenedores internos. Pendiente: revisar en vivo con Chrome (login, catalogo, popup, bot, perfil, admin) tras el deploy de Pages. Avisar al usuario solo cuando todo este estable.
+
+## Actualizacion: SAM
+- Hecho: sam.js + 36 stickers + hojas originales en mascota-hojas/. Pendiente: revisar en vivo (2560px zoom, admin) y ajustar. sw v89, extras.js v6.

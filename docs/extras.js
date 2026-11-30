@@ -92,7 +92,7 @@
       '<div class="ayuda-caja bienv"><div class="bienv__hola">Hola, ' + esc(d.nombre) + '</div>' + resto +
       ((d.top || d.ultimo) ? '<div class="bienv__pregunta">¿Lo de siempre?</div><div class="bienv__fila">' +
         tarjeta('Lo que más compras', d.top, 'top') + tarjeta('Lo último que llevaste', d.ultimo, 'ultimo') + '</div>' : '') +
-      '<div class="bienv__pie">' + mascota('corazones', 'mascota--bienv') + '<button type="button" class="btn btn--tiny bienv__cerrar" id="bienvCerrar">Ver el catálogo</button></div></div></div>');
+      '<div class="bienv__pie">' + mascota(poseAlAzar(['corazones','abrazo','saluda','pulgar','ofrece','posa','enamora','busca','anota','ok']), 'mascota--bienv') + '<button type="button" class="btn btn--tiny bienv__cerrar" id="bienvCerrar">Ver el catálogo</button></div></div></div>');
     document.body.appendChild(fondo);
     function cerrar() { fondo.remove(); }
     document.getElementById('bienvCerrar').addEventListener('click', cerrar);
@@ -192,7 +192,8 @@
 
   // ---------- Mascota: stickers transparentes (docs/mascota/<clave>.webp) ----------
   // Claves: asomado, pulgar, abrazo, senala, duda, idea, corazones, lupa, laptop, megafono, saluda, ofrece, cadera, lista, dormido
-  var MASCOTA = ['asomado','pulgar','abrazo','senala','duda','idea','corazones','lupa','laptop','megafono','saluda','ofrece','cadera','lista','dormido'];
+  var MASCOTA = ['asomado','pulgar','abrazo','senala','duda','idea','corazones','lupa','laptop','megafono','saluda','ofrece','cadera','lista','dormido','agachado','agazapa','anota','arriba','atento1','atento2','borde','busca','caja1','caja2','camina1','camina2','corre','cuelga','cuerda1','cuerda2','desliza','enamora','escalera1','escalera2','espia','ladea','mareo','muestra','ok','pared','paso','piensa','posa','rasca','salta1','salta2','sentado','sentado_ok','susto','trepa'];
+  function poseAlAzar(l) { return l[Math.floor(Math.random() * l.length)]; }
   function mascota(clave, clase) {
     if (MASCOTA.indexOf(clave) < 0) return '';
     return '<img class="mascota ' + (clase || '') + '" src="./mascota/' + clave + '.webp" alt="" decoding="async" onerror="this.remove()">';
