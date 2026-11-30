@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=61" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles.css?v=62" data-tema-css="perla">
   <link rel="stylesheet" href="./styles-diamante.css?v=61" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
@@ -166,9 +166,9 @@
 
   <script src="./api.js?v=12"></script>
   <script src="./escaner.js?v=1"></script>
-  <script src="./pato-secuencia.js?v=1"></script>
+  <script src="./pato-secuencia.js?v=2"></script>
   <script src="./extras.js?v=7"></script>
-  <script src="./sam.js?v=2" defer></script>
+  <script src="./sam.js?v=3" defer></script>
   <script src="./app.js?v=13"></script>
   <script>
     const session = tiendita.requireSession();
@@ -272,12 +272,12 @@
         (libre > 0 ? 'Aún puedes llevarte ' + tiendita.pesosCorto(libre) : 'Ya llegaste a tu límite') + '</span></div>' +
         '<div class="franja-cuenta__barra" role="progressbar" aria-label="Tu cuenta usada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
         '<img class="franja__pato" src="./mascota/' + (pct >= 80 ? 'duda' : 'saluda') + '.webp" alt="" decoding="async" onerror="this.remove()">';
-      // El pato de la tarjeta respira y cambia de pose con secuencias (agacharse, saltar, caer), igual que el del inicio
+      // El pato de la tarjeta respira y cambia de pose con cambios suaves de pose, igual que el del inicio
       const dp = el.querySelector('.franja__pato');
       if (dp && window.tiendita_secuencia) {
         tiendita_secuencia.vivir(dp, pct >= 80
-          ? { poses: ['duda', 'piensa', 'rasca', 'ladea', 'susto'], inicial: 'duda', salto: 26, cada: [5000, 9000] }
-          : { poses: ['saluda', 'pulgar', 'ok', 'posa', 'ofrece', 'corazones', 'idea', 'enamora', 'busca'], inicial: 'saluda', salto: 26, cada: [5000, 9000] });
+          ? { poses: ['duda', 'piensa', 'rasca', 'ladea', 'susto'], inicial: 'duda', salto: 12, cada: [9000, 15000] }
+          : { poses: ['saluda', 'pulgar', 'ok', 'posa', 'ofrece', 'corazones', 'idea', 'enamora', 'busca'], inicial: 'saluda', salto: 12, cada: [9000, 15000] });
       }
     }
     renderFranja();

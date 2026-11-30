@@ -25,3 +25,8 @@
 
 ## Actualizacion: SAM
 - Hecho: sam.js + 36 stickers + hojas originales en mascota-hojas/. Pendiente: revisar en vivo (2560px zoom, admin) y ajustar. sw v89, extras.js v6.
+
+## 30-nov
+- Hecho: pato calmado (desvanecidos), SAM duerme/descansa, globos con accion, repisas quitadas y alineadas, encabezado del catalogo compacto, caminata de 10 cuadros en el desfile. sw v94.
+- Pendiente: revisar en vivo (celular/tablet), usar las secuencias rasca/risa/guino/salto (generadas en la nube, aun no integradas), dibujo de SAM dormido propio.
+- Seguir: esperar el despliegue de TienditaAuto (~5 min + Pages) y probar con ?x=1.

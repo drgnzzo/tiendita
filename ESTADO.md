@@ -281,3 +281,10 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Inicio: `docs/desfile.js` (cada 9-22 s cruza por abajo mama pato con 4 patitos, mismos stickers de SAM, a veces a la derecha, a veces a la izquierda). sw v90.
 - Patos sin giro: `docs/pato-secuencia.js` (respira y llega a otra pose con secuencias: agacharse-saltar-caer, caminar en su lugar o susto). Lo usan el pato del inicio y el de la tarjeta "Hola, <cliente>". Sin voltear ni rotar.
 - Catalogo: el tamano sigue dependiendo de las compras del cliente, pero el LUGAR se mezcla en cada visita (semilla por carga). Los rellenos del tablero ya no llevan pato (solo dato); el unico pato suelto es SAM. sw v93.
+
+## 30-nov (PC1) — pato calmado, SAM que duerme, encabezado compacto
+- pato-secuencia.js: cambios de pose con desvanecido suave (sin salto/paso/susto), cada 9-15 s; respiracion mas leve.
+- desfile.js: ciclo de caminata de 10 dibujos (docs/mascota/sec/cam_02..11), mira a la derecha (se voltea al ir a la izquierda).
+- sam.js v3: globos siempre con accion (chat / Mi cuenta), hablan poco; mas descansos; duerme tras ~10 s sin actividad (Zzz) y despierta con cualquier movimiento; repisas dibujadas quitadas de borde/cuelga/trepa/sentado/sentado_ok y alineadas al borde real de la tarjeta (tabla APOYO).
+- Catalogo: titulo + buscador + categorias en una sola fila (styles.css v62).
+- Hojas nuevas guardadas en mascota-hojas/hoja-sam-3..9.png. Hojas con repisa/pilar dibujados (salto sobre pilar) no se usan; pendiente pedir versiones sin utileria.

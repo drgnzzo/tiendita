@@ -11,6 +11,8 @@
     susto: 1, mareo: 0, ladea: 0, piensa: 1, borde: 0, pared: -1, cuelga: 0, trepa: 1, sentado_ok: 1, sentado: 1,
     escalera1: 1, escalera2: 1, cuerda1: 1, cuerda2: 1, caja1: 0, caja2: 0, posa: 0, muestra: -1, ok: 0, enamora: 0,
     rasca: 0, atento1: -1, atento2: 1, busca: 0, arriba: 1, anota: 0 };
+  // Donde esta la orilla de apoyo (fraccion desde arriba del dibujo): ahi se alinea con el borde real de la tarjeta
+  var APOYO = {"borde": 0.984, "cuelga": 0.093, "trepa": 0.417, "sentado": 0.69, "sentado_ok": 0.76};
   var DIR = './mascota/';
   var admin = !!document.querySelector('.pagina') || /\/admin\//.test(location.pathname);
   // Lo que SAM dice siempre lleva a algo: tocar el globo hace esa accion
@@ -49,7 +51,7 @@
   // Un solo ciclo de dibujo: pone a SAM y su globo donde dice el estado
   function dibuja() {
     var c = CARA[st.pose] || 0, flip = c ? (st.dir === c ? 1 : -1) : 1;
-    img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-100%) scaleX(' + flip + ')' + (st.dormido ? ' scale(1,' + (1 + .02 * Math.sin(performance.now() / 650)).toFixed(3) + ')' : '');
+    img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-' + (100 * (APOYO[st.pose] || 1)).toFixed(1) + '%) scaleX(' + flip + ')' + (st.dormido ? ' scale(1,' + (1 + .02 * Math.sin(performance.now() / 650)).toFixed(3) + ')' : '');
     if (burb.classList.contains('is-on')) {
       var h = img.getBoundingClientRect();
       burb.style.transform = 'translate(' + (Math.max(8, Math.min(innerWidth - 220, h.left + h.width / 2 - 100)) / st.z).toFixed(1) + 'px,' + (Math.max(6, h.top - 44) / st.z).toFixed(1) + 'px)';
@@ -138,7 +140,7 @@
         var t = performance.now() - t0;
         var a = ancla(e, ox);
         if (!a.ok || !document.body.contains(e)) return res('cayo');
-        st.x = a.x; st.y = a.y + (poses[0] === 'cuelga' ? st.h : 0);
+        st.x = a.x; st.y = APOYO[st.pose] ? a.y - 8 : a.y;
         pose(poses[Math.floor(t / 2200) % poses.length]);
         if (t >= ms) return res(true);
         requestAnimationFrame(f);

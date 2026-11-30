@@ -3,7 +3,7 @@
  * Tolerante a fallos: si un asset falla, no rompe el install.
  */
 
-const CACHE_VERSION = 'tiendita-v93';
+const CACHE_VERSION = 'tiendita-v94';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const ASSETS = [
   './admin.html',
   './styles.css?v=40',
   './styles-diamante.css?v=40',
-  './tema.js?v=3', './app-movil.js?v=1', './escaner.js?v=1', './extras.js?v=7', './sam.js?v=2', './pato-secuencia.js?v=1', './desfile.js?v=1',
+  './tema.js?v=3', './app-movil.js?v=1', './escaner.js?v=1', './extras.js?v=7', './sam.js?v=3', './pato-secuencia.js?v=2', './desfile.js?v=2',
   './api.js?v=12',
   './app.js?v=13',
   './logo-192.png?v=2', './logo-512.png?v=2',

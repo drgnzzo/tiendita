@@ -1903,3 +1903,20 @@ html, body { height: var(--alto-pantalla); min-height: 0 !important; overflow: h
   padding-left: max(var(--gut-pag, 16px), calc((100% - var(--ancho-pag, 1200px)) / 2 + var(--gut-pag, 16px))) !important;
   padding-right: max(var(--gut-pag, 16px), calc((100% - var(--ancho-pag, 1200px)) / 2 + var(--gut-pag, 16px))) !important;
   padding-bottom: 120px !important; scrollbar-width: thin; scrollbar-color: rgba(194,24,91,.45) transparent; }
+
+/* ===== ENCABEZADO COMPACTO DEL CATALOGO (30-nov): titulo, buscador y categorias en una sola fila (antes eran 3 filas) ===== */
+.catalogo-top { display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "t b" "f f" "fr fr" "a a"; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.catalogo-top > .catalogo__title { grid-area: t; font-size: 22px !important; line-height: 1.1; }
+.catalogo-top > .search-bar { grid-area: b; }
+.catalogo-top > .search-bar input { min-height: 40px !important; padding-top: 8px; padding-bottom: 8px; font-size: 15px; }
+.catalogo-top > #filtros { grid-area: f; padding: 0 !important; gap: 6px; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden; min-width: 0; justify-content: flex-start !important; margin: 0 !important; }
+.catalogo-top > #franja { grid-area: fr; }
+.catalogo-top > #activos { grid-area: a; margin: 0; }
+.catalogo-top > .ayuda-link { grid-column: 1 / -1; margin: 0 !important; }
+.catalogo-top .filtros-cat .chip { min-height: 34px !important; padding: 5px 13px; font-size: 14px; }
+@media (min-width: 900px) {
+  .catalogo-top { grid-template-columns: auto minmax(200px, 1fr) auto; grid-template-areas: "t b f" "fr fr fr" "a a a"; gap: 8px 16px; }
+  .catalogo-top > #filtros { max-width: 52vw; overflow-x: auto; }
+}
+@media (max-width: 700px) { .catalogo-top > #franja { margin-top: 34px; } }
+@media (min-width: 900px) { .catalogo-top > #filtros { justify-content: center !important; } }
