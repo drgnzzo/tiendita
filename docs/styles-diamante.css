@@ -1904,3 +1904,6 @@ html, body { height: var(--alto-pantalla); min-height: 0 !important; overflow: h
   padding-left: max(var(--gut-pag, 16px), calc((100% - var(--ancho-pag, 1200px)) / 2 + var(--gut-pag, 16px))) !important;
   padding-right: max(var(--gut-pag, 16px), calc((100% - var(--ancho-pag, 1200px)) / 2 + var(--gut-pag, 16px))) !important;
   padding-bottom: 120px !important; scrollbar-width: thin; scrollbar-color: rgba(31,117,152,.45) transparent; }
+
+/* Contorno blanco de sticker en todos los patos (igual que SAM) */
+.mascota, .pato__duck, .bot-pato, .tile__pato, .amb, .franja__pato { filter: drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 3px 5px rgba(24,61,76,.28)); }

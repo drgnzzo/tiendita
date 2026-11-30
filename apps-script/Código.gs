@@ -1519,8 +1519,14 @@ function procesarBot(correo, query) {
   const q = _normalizar(query);
   if (!q) return { ok: true, respuesta: 'Pregúntame "¿cuánto debo?" o "¿hay coca?".' };
 
+  // Palabra exacta manda sobre la parecida: "cuanto" se parece a "cuenta" y "cuesta" a "resta", y mandaban
+  // "cuanto cuesta X" y "cuanto me alcanza" a otra intencion. Si alguna intencion tiene palabra exacta, solo esa cuenta.
+  const _intenciones = [['deuda', _BOT_KW_DEUDA], ['limite', _BOT_KW_LIMITE], ['stock', _BOT_KW_STOCK], ['precio', _BOT_KW_PRECIO], ['ayuda', _BOT_KW_AYUDA]];
+  const _exacto = _intenciones.find(i => q.split(' ').some(w => i[1].indexOf(w) >= 0));
+  const _es = (nombre, kws) => _exacto ? _exacto[0] === nombre : _contieneKeyword(q, kws);
+
   // INTENCION 1: deuda
-  if (_contieneKeyword(q, _BOT_KW_DEUDA)) {
+  if (_es('deuda', _BOT_KW_DEUDA)) {
     if (!correo) return { ok: true, respuesta: 'Inicia sesión para ver tu deuda.' };
     const u = obtenerUsuario(correo);
     if (!u) return { ok: true, respuesta: 'No te encuentro en el sistema.' };
@@ -1529,7 +1535,7 @@ function procesarBot(correo, query) {
   }
 
   // INTENCION 2: limite / saldo disponible
-  if (_contieneKeyword(q, _BOT_KW_LIMITE)) {
+  if (_es('limite', _BOT_KW_LIMITE)) {
     if (!correo) return { ok: true, respuesta: 'Inicia sesión primero.' };
     const u = obtenerUsuario(correo);
     if (!u) return { ok: true, respuesta: 'No te encuentro en el sistema.' };
@@ -1538,21 +1544,21 @@ function procesarBot(correo, query) {
   }
 
   // INTENCION 3: stock de un producto
-  if (_contieneKeyword(q, _BOT_KW_STOCK)) {
+  if (_es('stock', _BOT_KW_STOCK)) {
     const palabra = _quitarKeywords(q, _BOT_KW_STOCK.concat(_BOT_KW_VACIO));
     if (palabra.length < 2) return { ok: true, respuesta: '¿De qué producto preguntas?' };
     return _buscarYResponder(palabra, 'stock');
   }
 
   // INTENCION 4: precio de un producto
-  if (_contieneKeyword(q, _BOT_KW_PRECIO)) {
+  if (_es('precio', _BOT_KW_PRECIO)) {
     const palabra = _quitarKeywords(q, _BOT_KW_PRECIO.concat(_BOT_KW_VACIO));
     if (palabra.length < 2) return { ok: true, respuesta: '¿De qué producto preguntas el precio?' };
     return _buscarYResponder(palabra, 'precio');
   }
 
   // INTENCION 5: ayuda
-  if (_contieneKeyword(q, _BOT_KW_AYUDA)) {
+  if (_es('ayuda', _BOT_KW_AYUDA)) {
     return { ok: true, respuesta:
       'Puedo responderte:\n' +
       '• "¿cuánto debo?" — tu deuda actual\n' +

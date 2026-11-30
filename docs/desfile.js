@@ -24,9 +24,9 @@
     for (var i = 0; i <= NCRIAS; i++) {
       var im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = cuadro(2);
       var h = i === 0 ? H_MAMA : H_CRIA;
-      im.style.cssText = 'position:absolute;left:0;bottom:2px;height:' + h + 'px;width:auto;opacity:.92;will-change:transform;filter:drop-shadow(0 2px 3px rgba(40,0,20,.3))';
+      im.style.cssText = 'position:absolute;left:0;bottom:2px;height:' + h + 'px;width:auto;opacity:.92;will-change:transform;filter:drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 2px 3px rgba(40,0,20,.3))';
       capa.appendChild(im);
-      miembros.push({ im: im, atras: i === 0 ? 0 : 64 + (i - 1) * SEP + azar(-6, 6), fase: azar(0, 6), cria: i > 0, pose: '', off: 0, hop: 0, ult: 0 });
+      miembros.push({ h: h, im: im, atras: i === 0 ? 0 : 64 + (i - 1) * SEP + azar(-6, 6), fase: azar(0, 6), cria: i > 0, pose: '', off: 0, hop: 0, ult: 0 });
     }
     var t0 = performance.now();
     (function f(t) {
@@ -35,7 +35,10 @@
         // la mama va al frente; cada patito la sigue a su distancia
         var x = dir > 0 ? -largo + (ancho + largo * 2) * k - m.atras : ancho + largo - (ancho + largo * 2) * k + m.atras;
         // ciclo de caminata de 10 dibujos (ritmo parejo; cada patito arranca en un punto distinto)
-        var pose = 2 + Math.floor(t / (m.cria ? 80 : 95) + m.fase * 3) % 10;
+        // el dibujo depende de lo que ha avanzado: los pies no patinan y cada patito va en su propio paso (no todos 'un-dos' a la vez)
+        x += Math.sin(t / 900 + m.fase) * (m.cria ? 3 : 0);
+        var paso = (dir > 0 ? x : -x) / (m.h * 3 / 10);
+        var pose = 2 + (((Math.floor(paso + m.fase * 1.7)) % 10) + 10) % 10;
         // asustarse: el puntero se acerca
         var rc = m.im.getBoundingClientRect();
         if (punt.vivo && !m.hop && t - m.ult > 1400 && Math.abs(punt.x - (rc.left + rc.width / 2)) < rc.width * .9 && Math.abs(punt.y - (rc.top + rc.height / 2)) < rc.height * .9) {

@@ -20,8 +20,12 @@
   // Lo que SAM dice siempre lleva a algo: tocar el globo hace esa accion
   function frase() {
     if (admin) return null;
-    var l = [], fab = document.getElementById('botFab'), panel = document.getElementById('botPanel');
-    if (fab) l.push({ t: 'P\u00eddeme algo en el chat', f: function () { if (!panel || !panel.classList.contains('is-visible')) fab.click(); } });
+    var l = [];
+    // Solo preguntas que el chat contesta de verdad (probadas); si el chat no existe en la pagina, no se ofrece
+    if (typeof window.tiendita_preguntar === 'function') {
+      l.push({ t: '\u00bfCu\u00e1nto debo?', f: function () { window.tiendita_preguntar('cuanto debo'); } });
+      l.push({ t: '\u00bfCu\u00e1nto me alcanza?', f: function () { window.tiendita_preguntar('cuanto me alcanza'); } });
+    }
     if (/perfil/.test(location.pathname)) l.push({ t: 'Vuelve al cat\u00e1logo', f: function () { location.href = './catalogo.html'; } });
     else l.push({ t: 'Mira tu cuenta', f: function () { location.href = './perfil.html'; } });
     return una(l);
@@ -30,10 +34,10 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#sam{position:fixed;left:0;top:0;height:var(--sam-h,118px);width:auto;z-index:40;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform;filter:drop-shadow(0 4px 6px rgba(40,0,20,.28));transition:opacity .25s}' +
+    '#sam{position:fixed;left:0;top:0;height:var(--sam-h,118px);width:auto;z-index:40;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform;filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 4px 6px rgba(40,0,20,.28));transition:opacity .25s}' +
     '#sam.sam--off{opacity:0;pointer-events:none}#sam.sam--drag{cursor:grabbing}' +
     '.sam-burbuja{position:fixed;left:0;top:0;z-index:41;max-width:210px;padding:7px 11px;border-radius:14px;background:#fff;color:#3a0d22;font:600 13px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,0,20,.25);pointer-events:none;opacity:0;transition:opacity .2s;text-align:center}' +
-    '.sam-burbuja.is-on{opacity:1}.sam-burbuja--tap{pointer-events:auto;cursor:pointer}.sam--dormido{filter:brightness(.93) saturate(.85) drop-shadow(0 4px 6px rgba(40,0,20,.28))}' +
+    '.sam-burbuja.is-on{opacity:1}.sam-burbuja--tap{pointer-events:auto;cursor:pointer}.sam--dormido{filter:brightness(.93) saturate(.85) drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 4px 6px rgba(40,0,20,.28))}' +
     '.sam-resalta{outline:3px solid var(--accion,#c2185b);outline-offset:3px;border-radius:14px;animation:samPulso .9s ease-in-out 3}' +
     '@keyframes samPulso{50%{outline-offset:7px}}' +
     '@media(max-width:699px){#sam{--sam-h:92px}}';
@@ -347,6 +351,6 @@
       .forEach(function (n) { var i = new Image(); i.src = url(n); });
     requestAnimationFrame(dibuja); vida();
   }
-  window.tiendita_sam = { llevarA: llevarA, decir: decir, celebrar: celebrar };
+  window.tiendita_sam = { llevarA: llevarA, decir: decir, celebrar: celebrar, frase: frase, dice: dice };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

@@ -32,3 +32,11 @@
 - Seguir: esperar el despliegue de TienditaAuto (~5 min + Pages) y probar con ?x=1.
 - 30-nov noche: arreglada ruta de dibujos de SAM en admin; patitos del desfile reaccionan al mouse; sw v95. Pendiente: sprites tranquilos del logo y de pato volando.
 - 30-nov: cuadros de animacion conectados (risa, guino, rasca). Falta hoja tranquila para respirar/parpadear y pato volando.
+
+## 30-nov noche (PC1)
+- Hecho: globos de SAM solo con preguntas probadas (debo / me alcanza / mi cuenta); bug "cuanto" vs "cuenta" del chat corregido con pruebas; contorno blanco sticker en SAM; sam v6, sw v97.
+- Pendiente: esperar que TienditaAuto publique y verificar en vivo (sam.js?v=6, catalogo.html con tiendita_preguntar); contorno en otros patos si el usuario lo pide; borrar _to_delete/.
+- Como continuar: git status, correr node tests/run.js, mirar ESTADO.md seccion 30-nov noche.
+- Contorno sticker extendido a todos los patos (css v63/v62, desfile v4, sw v98). Pendiente: verificar en vivo tras publicar.
+- Login: pato por cuadros (mascota/logo), corazones en rafaga desde el centro, desfile por distancia. v: pato-inicio 8, desfile 5, sw v99. Pendiente: ver en vivo y ajustar velocidad/frecuencia segun el usuario.
+- Intro del beso en login + corazoncitos al agregar en catalogo. Esperando que TienditaAuto publique (necesita 60 s sin archivos modificados). Siguiente: investigar menus de Wario World y Pokemon a fondo y proponer.

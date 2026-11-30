@@ -505,5 +505,22 @@ t('agotados automático: solo si la sección está prendida', () => {
   const k = filaProd('KIN-DEL'); k[9] = true; k[5] = 0; run('_agotadosAuto()'); assert.strictEqual(k[9], true, 'apagado no archiva');
   prender('agotados'); run('_agotadosAuto()'); assert.strictEqual(k[9], false); apagar('agotados'); });
 
+console.log('\nChat: frases que SAM ofrece al cliente (si el chat no las contesta, SAM no debe decirlas)');
+const sinGuion = x => x.replace(/\s+/g, ' ');
+['cuanto debo', 'cuanto me alcanza'].forEach(q => t('SAM ofrece "' + q + '" y el chat da una respuesta real con montos', () => {
+  const r = call('bot', { token: eric.token, query: q });
+  assert.ok(r.ok, 'ok'); assert.ok(!/No entend/i.test(r.respuesta), 'no debe decir No entendi: ' + r.respuesta);
+  assert.ok(/\$?\d/.test(sinGuion(r.respuesta)), 'debe traer un monto: ' + r.respuesta);
+}));
+t('"cuanto me alcanza" responde el saldo disponible (no la deuda)', () => {
+  const r = call('bot', { token: eric.token, query: 'cuanto me alcanza' }); assert.ok(/disponible/i.test(r.respuesta), r.respuesta);
+  const f = sheets.Usuarios.rows.find(x => x[0] === 'eric@gmail.com'); const disp = Math.max(0, f[3] - f[2]);
+  assert.ok(r.respuesta.replace(/,/g, '').includes(String(Math.round(disp))), r.respuesta + ' vs disponible ' + disp); });
+t('"cuanto debo" sigue respondiendo la deuda', () => assert.ok(/deuda/i.test(call('bot', { token: eric.token, query: 'cuanto debo' }).respuesta)));
+t('"cuanto cuesta la coca" sigue respondiendo precio', () => { const r = call('bot', { token: eric.token, query: 'cuanto cuesta la coca' }).respuesta; console.log('    ->', r); assert.ok(/26/.test(r), r); });
+t('el monto de "cuanto debo" coincide con la deuda real en la hoja', () => {
+  const r = call('bot', { token: eric.token, query: 'cuanto debo' }); const deuda = sheets.Usuarios.rows.find(f => f[0] === 'eric@gmail.com')[2];
+  assert.ok(r.respuesta.replace(/,/g, '').includes(String(Math.round(deuda))), r.respuesta + ' vs ' + deuda); });
+
 console.log(`\n${pass} pasaron, ${fail} fallaron`);
 process.exit(fail ? 1 : 0);

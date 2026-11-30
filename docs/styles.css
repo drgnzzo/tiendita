@@ -1920,3 +1920,6 @@ html, body { height: var(--alto-pantalla); min-height: 0 !important; overflow: h
 }
 @media (max-width: 700px) { .catalogo-top > #franja { margin-top: 34px; } }
 @media (min-width: 900px) { .catalogo-top > #filtros { justify-content: center !important; } }
+
+/* Contorno blanco de sticker en todos los patos (igual que SAM) */
+.mascota, .pato__duck, .bot-pato, .tile__pato, .amb, .franja__pato { filter: drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 3px 5px rgba(60,10,30,.28)); }
