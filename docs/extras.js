@@ -92,7 +92,7 @@
       '<div class="ayuda-caja bienv"><div class="bienv__hola">Hola, ' + esc(d.nombre) + '</div>' + resto +
       ((d.top || d.ultimo) ? '<div class="bienv__pregunta">¿Lo de siempre?</div><div class="bienv__fila">' +
         tarjeta('Lo que más compras', d.top, 'top') + tarjeta('Lo último que llevaste', d.ultimo, 'ultimo') + '</div>' : '') +
-      '<div class="bienv__pie">' + mascota('abrazo', 'mascota--bienv') + '<button type="button" class="btn btn--tiny bienv__cerrar" id="bienvCerrar">Ver el catálogo</button></div></div></div>');
+      '<div class="bienv__pie">' + mascota('corazones', 'mascota--bienv') + '<button type="button" class="btn btn--tiny bienv__cerrar" id="bienvCerrar">Ver el catálogo</button></div></div></div>');
     document.body.appendChild(fondo);
     function cerrar() { fondo.remove(); }
     document.getElementById('bienvCerrar').addEventListener('click', cerrar);

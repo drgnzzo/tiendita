@@ -1794,7 +1794,32 @@ body { background: linear-gradient(180deg, #F8E0E8 0%, #E7ABBD 100%) fixed; min-
 /* ===== MASCOTA (29-nov): stickers transparentes como parte de la interfaz ===== */
 .mascota { display: block; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 3px 6px rgba(80,20,40,.25)); }
 .mascota--vacio { width: 120px; margin: 0 auto 6px; }
-.bienv__pie { position: relative; display: flex; align-items: flex-end; justify-content: flex-end; min-height: 110px; margin-top: 4px; }
-.mascota--bienv { position: absolute; left: -22px; bottom: -26px; width: 130px; }
+/*P*/.bienv__pie { position: relative; display: flex; align-items: flex-end; justify-content: flex-start; min-height: 170px; margin-top: 4px; }
+.bienv__pie .bienv__cerrar { margin: 0 0 6px 0; }
+.mascota--bienv { position: absolute; right: -30px; bottom: -34px; width: 220px; transform: scaleX(-1); }
 .empty__icon .mascota { width: 110px; margin: 0 auto; }
-@media (max-width: 400px) { .mascota--bienv { width: 104px; left: -16px; } }
+@media (max-width: 400px) { .mascota--bienv { width: 165px; right: -16px; } .bienv__pie { min-height: 130px; } }
+/* ===== PATO DE INICIO (29-nov): movimientos al azar, corazones y visitas ===== */
+.pato { position: relative; width: 150px; margin: 0 auto var(--s-4); }
+.pato .login__logo { margin: 0 auto; display: block; }
+@media (max-width: 400px) { .pato { width: 130px; } }
+.pato--ladea .login__logo  { animation: patoLadea 1.4s ease-in-out 1; }
+.pato--salta .login__logo  { animation: patoSalta 1s cubic-bezier(.3,1.6,.5,1) 1; }
+.pato--gira .login__logo   { animation: patoGira 1.1s ease-in-out 1; }
+.pato--late .login__logo   { animation: patoLate .9s ease-in-out 2; }
+.pato--mueve .login__logo  { animation: patoMueve 1.6s ease-in-out 1; }
+@keyframes patoLadea { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 60% { transform: rotate(10deg); } 85% { transform: rotate(-4deg); } }
+@keyframes patoSalta { 0%,100% { transform: translateY(0) scale(1,1); } 20% { transform: translateY(0) scale(1.08,.9); } 50% { transform: translateY(-26px) scale(.96,1.06); } 80% { transform: translateY(0) scale(1.06,.94); } }
+@keyframes patoGira { 0% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+@keyframes patoLate { 0%,100% { transform: scale(1); } 40% { transform: scale(1.14); } }
+@keyframes patoMueve { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-14px) rotate(-5deg); } 50% { transform: translateX(14px) rotate(5deg); } 80% { transform: translateX(-6px); } }
+.pato__corazon { position: absolute; bottom: 55%; width: var(--tam, 22px); height: var(--tam, 22px); margin-left: calc(var(--tam, 22px) / -2); color: #FF6FA3; pointer-events: none; animation: patoSube 2.2s ease-out forwards; z-index: 2; }
+.pato__corazon svg { width: 100%; height: 100%; fill: currentColor; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+@keyframes patoSube { 0% { opacity: 0; transform: translate(0,10px) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0), -120px) scale(1.15); } }
+.pato__visita { position: fixed; bottom: 0; width: 150px; height: auto; pointer-events: none; z-index: 5; filter: drop-shadow(0 4px 8px rgba(40,0,20,.35)); }
+.pato__visita--izq { left: 0; transform: translateX(-110%); animation: patoVisIzq 4s ease-in-out forwards; }
+.pato__visita--der { right: 0; transform: translateX(110%) scaleX(-1); animation: patoVisDer 4s ease-in-out forwards; }
+@keyframes patoVisIzq { 0%,100% { transform: translateX(-110%); } 18%,80% { transform: translateX(-8%); } }
+@keyframes patoVisDer { 0%,100% { transform: translateX(110%) scaleX(-1); } 18%,80% { transform: translateX(8%) scaleX(-1); } }
+@media (max-width: 400px) { .pato__visita { width: 110px; } }
+@media (prefers-reduced-motion: reduce) { .pato__corazon, .pato__visita { display: none; } }

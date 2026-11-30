@@ -251,3 +251,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - `docs/mascota/<clave>.webp`: 15 poses transparentes cortadas de la hoja de stickers. Claves: asomado, pulgar, abrazo, senala, duda, idea, corazones, lupa, laptop, megafono, saluda, ofrece, cadera, lista, dormido.
 - Uso: `tiendita_mascota.img('clave', 'clase')` (extras.js). Hoy: popup de bienvenida (abrazo, esquina inferior izquierda), busqueda sin resultados (lupa), carrito vacio (duda), compra lista (pulgar). Sin emojis en el estado vacio.
 - sw tiendita-v76, extras.js ?v=3, styles ?v=50.
+
+## 29-nov (noche) - Pato en inicio y popup
+- Popup de bienvenida: `corazones` volteado (mira a la derecha), grande, esquina inferior derecha.
+- Pantalla de inicio (`docs/pato-inicio.js`): el logo hace movimientos al azar (ladea, salta, gira, late, mueve), suelta corazones (SVG) y cada 9-16 s un sticker (saluda, pulgar, idea, corazones, megafono, ofrece, senala) se asoma por la orilla izquierda o derecha. Se apaga con "reducir movimiento".
+- styles ?v=52, sw tiendita-v78.
