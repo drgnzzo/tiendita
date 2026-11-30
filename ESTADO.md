@@ -256,3 +256,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Popup de bienvenida: `corazones` volteado (mira a la derecha), grande, esquina inferior derecha.
 - Pantalla de inicio (`docs/pato-inicio.js`): el logo hace movimientos al azar (ladea, salta, gira, late, mueve), suelta corazones (SVG) y cada 9-16 s un sticker (saluda, pulgar, idea, corazones, megafono, ofrece, senala) se asoma por la orilla izquierda o derecha. Se apaga con "reducir movimiento".
 - styles ?v=52, sw tiendita-v78.
+
+## 29-nov (noche) - Pato vivo en inicio
+- `docs/pato-inicio.js` rehecho: el aro de TIENDITA (SVG fijo) se queda y el pato de adentro cambia de pose al azar cada 4.5-8.5 s (13 poses). Animacion a 12 cuadros por segundo (respira, se bambolea, tiembla como dibujo a mano; al cambiar de pose se achata y rebota). Con `corazones` y `abrazo` suelta corazones. Se apaga con "reducir movimiento" (queda el logo normal).
+- Se quitaron las visitas desde la orilla. styles ?v=53, pato-inicio.js ?v=2, sw tiendita-v79.
