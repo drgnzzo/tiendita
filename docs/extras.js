@@ -204,6 +204,7 @@
     var POSES = ['saluda', 'asomado', 'pulgar', 'idea', 'senala', 'corazones', 'ofrece', 'lupa'];
     function una(l) { return l[Math.floor(Math.random() * l.length)]; }
     function asomar() {
+      if (window.tiendita_sam) { setTimeout(asomar, 20000); return; }   // SAM ya hace sus propias apariciones: un solo pato que se mueve
       var lado = una(['abajo', 'izq', 'der']);
       var im = document.createElement('img');
       im.src = './mascota/' + una(POSES) + '.webp'; im.alt = ''; im.className = 'amb amb--' + lado;
