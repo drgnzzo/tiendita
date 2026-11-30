@@ -1809,3 +1809,44 @@ body { background: linear-gradient(180deg, #E2F0F6 0%, #B0D4E2 100%) fixed; min-
 .pato__corazon svg { width: 100%; height: 100%; fill: currentColor; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
 @keyframes patoSube { 0% { opacity: 0; transform: translate(0,10px) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0), -110px) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .pato__corazon { display: none; } }
+
+/* ===== PANEL LED (29-nov): cinta retro infinita y lenta, estilo marcador de leds ===== */
+.otra-vez { margin: 8px 0 22px; text-align: center; }
+.led { position: relative; height: 84px; display: flex; align-items: center; background: #070308; border: 3px solid #162429; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 22px rgba(122,210,244,.22), 0 8px 22px rgba(24,61,76,.28); }
+.led::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at center, transparent 0 1.25px, #070308 1.95px) 0 0 / 4px 4px; }
+.led::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, #070308 0, rgba(7,3,8,0) 9%, rgba(7,3,8,0) 91%, #070308 100%); }
+.led__pista { width: 100%; overflow: hidden; }
+.led__cinta { display: flex; width: max-content; animation: ledCorre var(--dur, 90s) linear infinite; will-change: transform; }
+.led:hover .led__cinta, .led:active .led__cinta, .led:focus-within .led__cinta { animation-play-state: paused; }
+.led__mitad, .led__grupo { display: flex; align-items: center; flex: none; }
+.led__tit, .led__item { font: 900 38px/1 "Courier New", ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: #97DCF7; text-shadow: 0 0 7px rgba(122,210,244,.95), 0 0 18px rgba(122,210,244,.55); }
+.led__tit { color: #E8F7FD; text-shadow: 0 0 7px rgba(232,247,253,.9), 0 0 18px rgba(204,238,251,.5); }
+.led__item { background: none; border: 0; padding: 10px 0; margin: 0; cursor: pointer; min-height: 0; box-shadow: none; }
+.led__item b { color: #E8F7FD; font-weight: 900; margin-left: 14px; }
+.led__sep { flex: none; width: 12px; height: 12px; margin: 0 38px; border-radius: 50%; background: #97DCF7; box-shadow: 0 0 10px #7AD2F4; }
+@keyframes ledCorre { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.led__pie { display: flex; justify-content: center; margin-top: 10px; }
+.led__pie .btn.hidden { display: none; }
+@media (max-width: 600px) { .led { height: 68px; } .led__tit, .led__item { font-size: 30px; } .led__sep { margin: 0 28px; } }
+@media (prefers-reduced-motion: reduce) { .led__cinta { animation: none; } .led__pista { overflow-x: auto; } .led__mitad + .led__mitad { display: none; } }
+
+/* ===== TODO CENTRADO (29-nov): titulo, cuenta, categorias y ayuda ===== */
+.catalogo__title { text-align: center; }
+.franja-cuenta { flex-direction: column !important; align-items: center !important; text-align: center; gap: 8px; }
+.franja-cuenta__txt { display: flex; flex-direction: column; align-items: center; flex: none !important; gap: 2px; }
+.franja-cuenta__barra { flex: none !important; width: min(460px, 100%); }
+.filtros-cat { justify-content: center; flex-wrap: wrap; overflow: visible; }
+.activos { justify-content: center; }
+.catalogo-top .ayuda-link { align-self: center; text-align: center; margin: 10px auto 0; }
+
+/* ===== ASISTENTE (29-nov): globo grande en la esquina inferior derecha y pato que mira lo que preguntas ===== */
+.bot-fab { left: auto !important; right: 18px !important; bottom: calc(var(--safe-bottom, 0px) + 18px) !important; width: 72px; height: 72px; opacity: 1; z-index: 45; }
+.bot-fab svg { width: 34px; height: 34px; }
+body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(var(--safe-bottom, 0px) + 98px) !important; }
+@media (max-width: 1023px) { .bot-fab { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; } body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(176px + env(safe-area-inset-bottom, 0px)) !important; } }
+.bot-abierto .bot-fab { display: none; }
+.bot-panel { right: 18px; bottom: calc(var(--safe-bottom, 0px) + 18px); max-width: 440px; width: min(440px, calc(100vw - 24px)); margin: 0; max-height: 72dvh; z-index: 50; }
+@media (max-width: 1023px) { .bot-panel { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); right: 12px; } }
+.bot-panel .bot-msg { font-size: 15px; }
+.bot-pato { position: absolute; right: 14px; bottom: calc(100% - 14px); height: 120px; width: auto; pointer-events: none; z-index: 1; filter: drop-shadow(0 4px 8px rgba(3,27,37,.3)); }
+.bot-panel__head { position: relative; z-index: 2; }

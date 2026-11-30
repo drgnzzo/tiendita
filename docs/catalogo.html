@@ -10,8 +10,8 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=53" data-tema-css="perla">
-  <link rel="stylesheet" href="./styles-diamante.css?v=53" data-tema-css="diamante" media="not all">
+  <link rel="stylesheet" href="./styles.css?v=54" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles-diamante.css?v=54" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
 </head>
@@ -53,12 +53,10 @@
       </div>
 
       <div id="otraVez" class="otra-vez hidden">
-        <div class="otra-vez__cab">
-          <h2 class="otra-vez__titulo" id="otraVezTitulo">Para ti</h2>
-          <button type="button" id="btnRepetir" class="btn btn--tiny hidden">Repetir mi última compra</button>
+        <div class="led" role="region" aria-label="Productos destacados">
+          <div class="led__pista"><div id="otraVezLista" class="led__cinta"></div></div>
         </div>
-        <div id="otraVezLista" class="otra-vez__lista"></div>
-
+        <div class="led__pie"><button type="button" id="btnRepetir" class="btn btn--tiny hidden">Repetir mi última compra</button></div>
       </div>
       <div id="estadoCarga" class="catalogo">
         <!-- skeleton loaders -->
@@ -152,6 +150,7 @@
 
   <!-- Panel del bot -->
   <div id="botPanel" class="bot-panel">
+    <img id="botPato" class="bot-pato" src="./mascota/asomado.webp" alt="" decoding="async">
     <div class="bot-panel__head">
       <span class="bot-panel__title">¿qué necesitas?</span>
       <button id="botClose" class="bot-panel__close" aria-label="Cerrar">×</button>
@@ -319,6 +318,7 @@
       } catch (_) { /* si falla, el catálogo sigue igual */ }
     }
     // Una sola fila: primero lo que tú más llevas, y si sobra lugar, lo más pedido de la semana.
+    let ledClave = '';
     function pintarHabituales() {
       const el = document.getElementById('otraVez');
       const pop = popularesSku.map(sku => productos.find(p => p.sku === sku)).filter(Boolean);
@@ -332,12 +332,25 @@
       const ver = lista.length > 0 && categoriaActiva === 'todos' && !textoBusqueda;
       el.classList.toggle('hidden', !ver);
       if (!ver) return;
-      document.getElementById('otraVezTitulo').textContent = habituales.length > 0 ? 'Para ti' : 'Lo más pedido esta semana';
       document.getElementById('btnRepetir').classList.toggle('hidden', tiendita_escaner.ACTIVO || ultimaCompra.length === 0);
-      document.getElementById('otraVezLista').innerHTML = lista.map(p =>
-        '<div class="otra-vez__item"><div class="otra-vez__nombre">' + tiendita.esc(p.nombre) + '</div>' +
-        '<div class="otra-vez__pie"><span class="otra-vez__precio">' + tiendita.pesosCorto(p.precio) + '</span>' +
-        '<button type="button" class="btn btn--primary btn--tiny" data-otra="' + tiendita.esc(p.sku) + '">Llevar</button></div></div>').join('');
+      const rotulo = habituales.length > 0 ? 'Para ti' : 'Lo más pedido esta semana';
+      const clave = rotulo + '|' + lista.map(p => p.sku + p.precio).join(',');
+      if (clave === ledClave) return;      // mismo contenido: la cinta sigue corriendo sin reiniciarse
+      ledClave = clave;
+      const grupo = '<span class="led__tit">' + tiendita.esc(rotulo) + '</span><i class="led__sep" aria-hidden="true"></i>' + lista.map(p =>
+        '<button type="button" class="led__item" data-otra="' + tiendita.esc(p.sku) + '" aria-label="Llevar ' + tiendita.esc(p.nombre) + '">' + tiendita.esc(p.nombre) + ' <b>' + tiendita.pesosCorto(p.precio) + '</b></button><i class="led__sep" aria-hidden="true"></i>').join('');
+      const cinta = document.getElementById('otraVezLista');
+      cinta.style.animation = 'none';
+      cinta.innerHTML = '<div class="led__mitad"><div class="led__grupo">' + grupo + '</div></div>';
+      requestAnimationFrame(() => {
+        const ancho = cinta.querySelector('.led__grupo').offsetWidth || 600;
+        const veces = Math.max(1, Math.ceil((cinta.parentNode.offsetWidth || 600) / ancho));
+        const mitad = '<div class="led__mitad">' + '<div class="led__grupo">' + grupo + '</div>'.repeat(1) + '</div>';
+        let uno = ''; for (let i = 0; i < veces; i++) uno += '<div class="led__grupo">' + grupo + '</div>';
+        cinta.innerHTML = '<div class="led__mitad">' + uno + '</div><div class="led__mitad" aria-hidden="true">' + uno + '</div>';
+        cinta.style.setProperty('--dur', Math.max(50, Math.round(ancho * veces / 32)) + 's');
+        cinta.style.animation = '';
+      });
     }
     document.getElementById('otraVezLista').addEventListener('click', (e) => {
       const b = e.target.closest('[data-otra]');
@@ -681,11 +694,21 @@
     const elBotForm   = document.getElementById('botForm');
     const elBotClose  = document.getElementById('botClose');
 
-    elBotFab.addEventListener('click', () => {
-      elBotPanel.classList.toggle('is-visible');
-      if (elBotPanel.classList.contains('is-visible')) elBotInput.focus();
-    });
-    elBotClose.addEventListener('click', () => elBotPanel.classList.remove('is-visible'));
+    const elBotPato = document.getElementById('botPato');
+    let botPoseT = 0;
+    function botPose(n, volverEn) {
+      elBotPato.src = './mascota/' + n + '.webp';
+      clearTimeout(botPoseT);
+      if (volverEn) botPoseT = setTimeout(() => botPose('asomado'), volverEn);
+    }
+    function botAbrir(si) {
+      elBotPanel.classList.toggle('is-visible', si);
+      document.body.classList.toggle('bot-abierto', si);
+      if (si) { botPose('saluda', 2200); elBotInput.focus(); }
+    }
+    elBotFab.addEventListener('click', () => botAbrir(!elBotPanel.classList.contains('is-visible')));
+    elBotClose.addEventListener('click', () => botAbrir(false));
+    elBotInput.addEventListener('input', () => botPose(elBotInput.value.trim() ? 'lupa' : 'asomado'));
 
     function agregarBotMsg(texto, tipo) {
       const div = document.createElement('div');
@@ -701,8 +724,10 @@
       if (!q) return;
       agregarBotMsg(q, 'user');
       elBotInput.value = '';
+      botPose('duda');
       const res = await api.bot(session.correo, q);
       agregarBotMsg(res.respuesta || (res.error || '...'), 'bot');
+      botPose(res.ok === false ? 'duda' : 'pulgar', 3500);
     });
 
     cargarCatalogo();
