@@ -278,3 +278,4 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - `docs/sam.js` (cargado en catalogo, perfil y admin): SAM camina, corre, salta entre tarjetas, se asoma, se cuelga, sale de una caja, trepa escalera; huye si el mouse se le acerca rapido; clic = saludo, 3 clics = mareo; se arrastra (cuerda) y cae; celebra al agregar al carrito; en el chat lleva al cliente al producto preguntado (`tiendita_sam.llevarA`). Se oculta con popups/kiosco y respeta "reducir movimiento".
 - 36 stickers nuevos en `docs/mascota/` (cortados de `mascota-hojas/hoja-sam-1-poses.png` y `hoja-sam-2-movimiento.png`, originales guardados). Popup de bienvenida usa pose al azar.
 - Pendiente: verificar en vivo (zoom 1.5 a 2560px, admin), afinar frecuencia si estorba.
+- Inicio: `docs/desfile.js` (cada 9-22 s cruza por abajo mama pato con 4 patitos, mismos stickers de SAM, a veces a la derecha, a veces a la izquierda). sw v90.
