@@ -11,8 +11,8 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=48" data-tema-css="perla">
-  <link rel="stylesheet" href="./styles-diamante.css?v=48" data-tema-css="diamante" media="not all">
+  <link rel="stylesheet" href="./styles.css?v=49" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles-diamante.css?v=49" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
 </head>
@@ -114,6 +114,7 @@
         window.location.href = './admin/';
       } else if (res.ok) {
         tiendita.setSession(res.usuario);
+        try { sessionStorage.removeItem('tiendita_bienv_' + res.usuario.correo); } catch (_) {}
         try { TiendiTema.alEntrar(res.usuario.correo); } catch (_) {}
         window.location.href = './catalogo.html';
       } else {
