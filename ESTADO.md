@@ -279,3 +279,5 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - 36 stickers nuevos en `docs/mascota/` (cortados de `mascota-hojas/hoja-sam-1-poses.png` y `hoja-sam-2-movimiento.png`, originales guardados). Popup de bienvenida usa pose al azar.
 - Pendiente: verificar en vivo (zoom 1.5 a 2560px, admin), afinar frecuencia si estorba.
 - Inicio: `docs/desfile.js` (cada 9-22 s cruza por abajo mama pato con 4 patitos, mismos stickers de SAM, a veces a la derecha, a veces a la izquierda). sw v90.
+- Patos sin giro: `docs/pato-secuencia.js` (respira y llega a otra pose con secuencias: agacharse-saltar-caer, caminar en su lugar o susto). Lo usan el pato del inicio y el de la tarjeta "Hola, <cliente>". Sin voltear ni rotar.
+- Catalogo: el tamano sigue dependiendo de las compras del cliente, pero el LUGAR se mezcla en cada visita (semilla por carga). Los rellenos del tablero ya no llevan pato (solo dato); el unico pato suelto es SAM. sw v93.

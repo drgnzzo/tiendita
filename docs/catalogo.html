@@ -166,6 +166,7 @@
 
   <script src="./api.js?v=12"></script>
   <script src="./escaner.js?v=1"></script>
+  <script src="./pato-secuencia.js?v=1"></script>
   <script src="./extras.js?v=7"></script>
   <script src="./sam.js?v=2" defer></script>
   <script src="./app.js?v=13"></script>
@@ -271,6 +272,13 @@
         (libre > 0 ? 'Aún puedes llevarte ' + tiendita.pesosCorto(libre) : 'Ya llegaste a tu límite') + '</span></div>' +
         '<div class="franja-cuenta__barra" role="progressbar" aria-label="Tu cuenta usada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
         '<img class="franja__pato" src="./mascota/' + (pct >= 80 ? 'duda' : 'saluda') + '.webp" alt="" decoding="async" onerror="this.remove()">';
+      // El pato de la tarjeta respira y cambia de pose con secuencias (agacharse, saltar, caer), igual que el del inicio
+      const dp = el.querySelector('.franja__pato');
+      if (dp && window.tiendita_secuencia) {
+        tiendita_secuencia.vivir(dp, pct >= 80
+          ? { poses: ['duda', 'piensa', 'rasca', 'ladea', 'susto'], inicial: 'duda', salto: 26, cada: [5000, 9000] }
+          : { poses: ['saluda', 'pulgar', 'ok', 'posa', 'ofrece', 'corazones', 'idea', 'enamora', 'busca'], inicial: 'saluda', salto: 26, cada: [5000, 9000] });
+      }
     }
     renderFranja();
 
@@ -453,6 +461,11 @@
       };
       const DIM = { s: [1, 2], t: [1, 3], w: [2, 2], b: [2, 4] };
       const piezas = orden.map((p, k) => { const t = tamDe(k, orden.length); let d = DIM[t].slice(); if (d[0] > nCols) d[0] = nCols; return { w: d[0], h: d[1], html: null, p: p, t: t }; });
+      // El tamaño lo decide lo que más compra el cliente; el LUGAR cambia en cada visita (mezcla con semilla por carga, estable al filtrar o girar la pantalla)
+      if (!window.__semillaTablero) window.__semillaTablero = (Date.now() ^ (Math.random() * 4294967296)) >>> 0;
+      let sem = window.__semillaTablero;
+      const azarT = () => { sem = (sem + 0x6D2B79F5) >>> 0; let t = sem; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      for (let i = piezas.length - 1; i > 0; i--) { const j = Math.floor(azarT() * (i + 1)); const tmp = piezas[i]; piezas[i] = piezas[j]; piezas[j] = tmp; }
       // Colocación sin huecos: cada pieza va en el primer lugar libre; lo que sobra se rellena con patos y datos.
       const ocup = [];
       const fila = (r) => ocup[r] || (ocup[r] = new Array(nCols).fill(false));
@@ -485,9 +498,8 @@
         const pose = POSES_REL[nRel % POSES_REL.length];
         const dato = DATOS[nRel % DATOS.length]();
         nRel++;
-        const contenido = hh >= 2
-          ? '<img class="tile__pato" src="./mascota/' + pose + '.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="tile__dato">' + tiendita.esc(dato) + '</span>'
-          : '<span class="tile__dato tile__dato--una">' + tiendita.esc(dato) + '</span>';
+        // Sin patos fijos: el unico pato es SAM, que se mueve y se sienta en estos huecos
+        const contenido = '<span class="tile__dato tile__dato--una">' + tiendita.esc(dato) + '</span>';
         puestas.push({ r: r, c: c, w: w, h: hh, html: '<div class="tile tile--relleno tile--relleno' + hh + '" aria-hidden="true">' + contenido + '</div>' });
       }
       elCatalogo.innerHTML = '<div class="mosaico mosaico--tablero" style="--cols:' + nCols + '">' + puestas.map(x => x.html.replace('class="tile ', 'style="grid-column:' + (x.c + 1) + ' / span ' + x.w + ';grid-row:' + (x.r + 1) + ' / span ' + x.h + '" class="tile ')).join('') + '</div>';

@@ -35,14 +35,6 @@
   function azar(a, b) { return a + Math.random() * (b - a); }
   function una(lista) { return lista[Math.floor(Math.random() * lista.length)]; }
 
-  // Cambio de pose: se achata, cambia la imagen y rebota (3 cuadros)
-  var cambio = 0;   // 0 = normal; 1..3 = animando
-  var proxima = '';
-  function cambiarPose() {
-    do { proxima = una(POSES); } while (proxima === poseActual);
-    cambio = 1; giroIni = 0;
-    setTimeout(cambiarPose, azar(4500, 8500));
-  }
   function ponerPose(n) {
     poseActual = n;
     duck.src = './mascota/' + n + '.webp';
@@ -68,30 +60,11 @@
     }
   }
 
-  // Respiracion suave y natural (sin temblores) + giro de papel al cambiar de pose, como en Paper Mario
-  var t0 = performance.now();
-  var giroIni = 0, giroHecho = false;
-  var DUR_GIRO = 560;
-  function facil(x) { return x * x * (3 - 2 * x); }
-  function cuadro(ahora) {
-    requestAnimationFrame(cuadro);
-    var t = (ahora - t0) / 1000;
-    var resp = Math.sin(t * 1.5);                 // respiracion lenta
-    var y = resp * 2.2;
-    var rot = Math.sin(t * 0.7) * 1.1;            // se recarga un poquito de lado a lado
-    var sy = 1 + resp * 0.012, sx = 1 - resp * 0.006;
-    var giro = 0;
-    if (cambio) {
-      if (!giroIni) { giroIni = ahora; giroHecho = false; }
-      var p = (ahora - giroIni) / DUR_GIRO;
-      if (p >= 1) { cambio = 0; giroIni = 0; }
-      else if (p < .5) giro = 90 * facil(p * 2);
-      else { if (!giroHecho) { ponerPose(proxima); giroHecho = true; } giro = -90 * (1 - facil((p - .5) * 2)); }
-    }
-    duck.style.transform = 'translate(-50%,' + y.toFixed(2) + 'px) perspective(520px) rotateY(' + giro.toFixed(1) + 'deg) rotate(' + rot.toFixed(2) + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-    marco.firstChild.style.transform = 'rotate(' + (Math.sin(t * 0.5) * -0.8).toFixed(2) + 'deg)';
-  }
+  // Respira y cambia de pose con una secuencia de dibujos (agacharse, saltar, caer), sin giros. Ver pato-secuencia.js
   ponerPose('corazones');
-  requestAnimationFrame(cuadro);
-  setTimeout(cambiarPose, azar(3000, 5000));
+  if (window.tiendita_secuencia) {
+    tiendita_secuencia.vivir(duck, { base: 'translateX(-50%)', poses: POSES, inicial: 'corazones', salto: 16, alLlegar: function (n) { poseActual = n; if (CON_CORAZONES[n]) setTimeout(corazones, 500); } });
+  }
+  var t0 = performance.now();
+  (function aro(ahora) { requestAnimationFrame(aro); marco.firstChild.style.transform = 'rotate(' + (Math.sin((ahora - t0) / 1000 * 0.5) * -0.8).toFixed(2) + 'deg)'; })(t0);
 })();
