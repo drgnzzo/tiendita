@@ -336,3 +336,4 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Login: cada letra de TIENDITA hace algo distinto al tocarla (encoge/crece, invierte colores, parpadea, gira, brinca con corazones, se bambolea, estalla en estrellas, brilla). Una estrella cruza de vez en cuando; si se toca, llueven estrellas. docs/titulo-interactivo.js v1. Sin sonido.
 - SAM: si la deuda ya es ≥80% del límite, su frase lo dice con el % real y ofrece "¿cuánto me alcanza?" (sam.js v9). sw v113.
 - Ideas Mario Paint pendientes (sin hacer): sellos de patitos, minijuego de moscas, lienzo.
+- (4b) Se quitó el carrito/estrella viajera (muy "videojuego"). Letras del título: solo efectos sutiles (T estalla en iconos de productos). Nuevo en todas las pantallas: botones/chips se hunden y rebotan al toque (styles v66), el logo del encabezado salta con un corazoncito (extras v9). sw v115.
