@@ -550,6 +550,21 @@
       });
     }
 
+    // Tocar la foto o el nombre del producto = tocar su botón de agregar.
+    (function () {
+      var cont = document.getElementById('catalogo');
+      if (!cont) return;
+      cont.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target.closest('.tile') : null;
+        if (!t || e.target.closest('.tile__mas')) return;
+        var b = t.querySelector('.tile__mas');
+        if (b && !b.disabled) b.click();
+      });
+      var st = document.createElement('style');
+      st.textContent = '.tile:has(.tile__mas){cursor:pointer;-webkit-tap-highlight-color:transparent}';
+      document.head.appendChild(st);
+    })();
+
     // Solo foto real del producto (Imagen_URL). Sin foto: no se muestra nada (ni emoji ni imagen genérica).
     // Sin foto: dibujo de línea según la categoría (sin emojis ni imágenes genéricas de internet).
     var SVG_BASE = '<svg class="ico-prod" viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';

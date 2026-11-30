@@ -312,3 +312,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - 30-nov: intro-beso.js v5 / sw tiendita-v105: la capa nunca bloquea (deja pasar clics; cualquier toque o tecla la quita). Probado: se puede escribir en el correo durante el intro y en pantalla grande (zoom).
 - 30-nov (login, pato central): repertorio ampliado con los mismos 30 cuadros (11 movimientos: parpadeo doble, ladear con pausa, ladear espejo, sonrisa con pausa, combos); reacciona al raton (pasar por encima) y al clic/toque con corazones fluidos (solo transform/opacidad, tope 40 vivos; peor cuadro 17 ms en prueba) ; coordenadas corregidas para pantallas con zoom (intro y corazones). pato-inicio.js v12, intro-beso.js v6, sw tiendita-v108. Las poses/animaciones viejas del login (13 stickers, risa, guino, salto) NO se borraron: siguen en docs/mascota y las usan el hero del catalogo y SAM; el login ya no las usa.
 - Pendiente: el usuario dice que no ve patitos abajo ni arriba (desfile / ambiente) en la pagina en vivo: no se pudo verificar en vivo (Chrome desconectado); en la prueba local el desfile y el ambiente aparecen.
+
+## 30-nov (PC1) — Panel de admin rediseñado + tocar producto = agregar
+- Panel admin: tema claro como el catálogo (fondo rosa, tarjetas blancas con sombra suave, sin bordes gruesos, pestañas en pastilla, botones rosa); bloque "REDISEÑO" al final de `docs/admin/css/app.css`; Diamante regenerado con tools/generar_tema_diamante.py. Versiones: app.css v40, diamante v38, sw v109.
+- Catálogo: tocar foto o nombre del producto = botón de agregar (respeta modo escáner).
+- Pendiente: confirmar en vivo; revisar patitos abajo/arriba (el usuario dice que no se ven); Wario/Pokémon.
