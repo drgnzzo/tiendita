@@ -1776,12 +1776,18 @@ body { background: linear-gradient(180deg, #E2F0F6 0%, #B0D4E2 100%) fixed; min-
 @keyframes tileIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tile, .tile__foto, .tile__mas { animation: none !important; transition: none !important; } }
 
-/* TABLERO UNICO (29-nov): un solo mosaico, huecos rellenados, rotulos de categoria como cuadros */
-.mosaico--tablero { --u: 150px; gap: 10px; }
-@media (min-width: 700px)  { .mosaico--tablero { --u: 180px; } }
-@media (min-width: 1024px) { .mosaico--tablero { --u: 200px; } }
-.tile--cat { grid-column: span 2; grid-row: span 1; justify-content: center; padding: 0 18px; background: linear-gradient(135deg, var(--accion), #B0D4E2); color: #fff; box-shadow: var(--sombra-1); }
+/* TABLERO UNICO (29-nov): un solo mosaico en filas finas; los huecos se rellenan solos */
+.mosaico--tablero { --u: 92px; grid-auto-rows: var(--u); gap: 10px; }
+@media (min-width: 700px)  { .mosaico--tablero { --u: 104px; } }
+@media (min-width: 1024px) { .mosaico--tablero { --u: 112px; } }
+.mosaico--tablero .tile { grid-column: span 1; grid-row: span 2; }
+.mosaico--tablero .tile--t { grid-row: span 3; }
+.mosaico--tablero .tile--w { grid-column: span 2; grid-row: span 2; }
+.mosaico--tablero .tile--b { grid-column: span 2; grid-row: span 4; }
+.mosaico--tablero .tile--cat { grid-column: span 2; grid-row: span 1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; padding: 0 18px; background: linear-gradient(135deg, var(--accion), #B0D4E2); color: #fff; align-self: stretch; align-items: center; }
 .tile--cat:hover { transform: none; }
-.tile__catn { font-size: 26px; font-weight: 800; line-height: 1.1; }
-.tile--cat small { font-size: 13px; opacity: .9; margin-top: 4px; }
-.tile--w .tile__arte, .tile--s .tile__arte { min-height: 0; }
+.tile__catn { font-size: 24px; font-weight: 800; line-height: 1.1; }
+.tile--cat small { font-size: 13px; opacity: .9; }
+
+.tile__cat { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.92); color: var(--accion); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; box-shadow: var(--sombra-1); z-index: 1; }
+.tile__nota { left: auto; right: 10px; z-index: 1; }

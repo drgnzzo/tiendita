@@ -240,3 +240,9 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## Catalogo en mosaico (29-nov, 22:40)
 - La lista de tarjetas ahora es un tablero por categoria: foto grande, nombre y precio abajo, boton redondo "+" para llevar (icono de escaner si esta prendido). Tamanos variados (`.tile--b` grande 2x2, `--w` ancho, `--t` alto, chico): lo que el cliente mas lleva o mas se pide sale grande; el resto alterna. Categorias con menos de 3 productos salen parejas. Efectos: sube al pasar el cursor, zoom suave a la foto, entrada escalonada (se apaga con "reducir movimiento").
 - Codigo: renderCatalogo en catalogo.html (asignarTamanos, arteTile, tarjeta) + bloque MOSAICO en styles.css. Probado en simulador a 390 y 1440 con 21 productos. styles ?v=48, sw v73.
+
+## 29-nov (noche) - Tablero unico y popup
+- Catalogo: un solo tablero continuo (filas finas, `grid-auto-flow: dense`), tamanos mezclados (s/t/w/b) repartidos en toda la lista; cada cuadro lleva una etiqueta con su categoria. Se quitaron las secciones separadas.
+- Fallback de foto rota: ahora reemplaza solo la imagen (antes borraba todo el cuadro).
+- Popup de bienvenida: la marca de "ya visto" (sessionStorage) se borra al iniciar sesion, asi sale en cada entrada.
+- styles.css ?v=49, sw tiendita-v75.

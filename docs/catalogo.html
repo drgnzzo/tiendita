@@ -427,7 +427,7 @@
       const SVG_SCAN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>';
       const arteTile = (p) => {
         if (!tieneFoto(p)) return dibujo(p);
-        return '<img class="tile__foto" data-svg="' + tiendita.esc(dibujo(p)) + '" src="' + tiendita.esc(urlFoto(p)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var c=this.closest(\'.tile__arte\');if(c){c.classList.add(\'tile__arte--ini\');c.innerHTML=this.getAttribute(\'data-svg\')}">';
+        return '<img class="tile__foto" data-svg="' + tiendita.esc(dibujo(p)) + '" src="' + tiendita.esc(urlFoto(p)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var c=this.closest(\'.tile__arte\');if(c){c.classList.add(\'tile__arte--ini\');this.outerHTML=this.getAttribute(\'data-svg\')}">';
       };
       const tarjeta = (p, idx, tam) => {
         let nota = '';
@@ -435,7 +435,7 @@
         const etq = (tiendita_escaner.ACTIVO ? 'Escanear ' : 'Llevar ') + p.nombre;
         return `
           <div class="tile tile--${tam}" style="--i:${idx}">
-            <div class="tile__arte${tieneFoto(p) ? '' : ' tile__arte--ini'}">${arteTile(p)}${nota}</div>
+            <div class="tile__arte${tieneFoto(p) ? '' : ' tile__arte--ini'}">${arteTile(p)}<span class="tile__cat">${tiendita.esc(p.categoria || '')}</span>${nota}</div>
             <div class="tile__pie">
               <div class="tile__txt"><div class="tile__nombre">${tiendita.esc(p.nombre)}</div><div class="tile__precio">${tiendita.pesosCorto(p.precio)}</div></div>
               <button type="button" class="tile__mas" aria-label="${tiendita.esc(etq)}" data-sku="${p.sku}" data-precio="${p.precio}" data-nombre="${tiendita.esc(p.nombre)}" data-codigo="${tiendita.esc(p.codigoBarras || '')}" ${p.stock === 0 ? 'disabled' : ''}>${tiendita_escaner.ACTIVO ? SVG_SCAN : SVG_MAS}</button>
@@ -450,7 +450,6 @@
       const piezas = [];
       cats.forEach(cat => {
         const lista = secciones[cat];
-        piezas.push('<div class="tile tile--cat" style="--i:' + piezas.length + '"><span class="tile__catn">' + tiendita.esc(cat) + '</span><small>' + lista.length + (lista.length === 1 ? ' producto' : ' productos') + '</small></div>');
         lista.forEach(p => { piezas.push(tarjeta(p, piezas.length, tams[vistos++])); });
       });
       elCatalogo.innerHTML = '<div class="mosaico mosaico--tablero">' + piezas.join('') + '</div>';
