@@ -12,7 +12,7 @@
     escalera1: 1, escalera2: 1, cuerda1: 1, cuerda2: 1, caja1: 0, caja2: 0, posa: 0, muestra: -1, ok: 0, enamora: 0,
     rasca: 0, atento1: -1, atento2: 1, busca: 0, arriba: 1, anota: 0 };
   // Donde esta la orilla de apoyo (fraccion desde arriba del dibujo): ahi se alinea con el borde real de la tarjeta
-  var APOYO = {"borde": 0.984, "cuelga": 0.093, "trepa": 0.417, "sentado": 0.69, "sentado_ok": 0.76};
+  var APOYO = {"borde": 0.984, "cuelga": 0.093, "trepa": 0.417, "sentado": 0.69, "sentado_ok": 0.76, "dormido": 0.9};
   // La carpeta de dibujos se calcula desde donde se cargo este archivo (en /admin/ la ruta './mascota/' no existe)
   var SRC = document.currentScript && document.currentScript.src;
   var DIR = SRC ? SRC.replace(/[^\/]*$/, '') + 'mascota/' : './mascota/';
@@ -57,7 +57,7 @@
   // Un solo ciclo de dibujo: pone a SAM y su globo donde dice el estado
   function dibuja() {
     var c = CARA[st.pose] || 0, flip = c ? (st.dir === c ? 1 : -1) : 1;
-    img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-' + (100 * (APOYO[st.pose] || 1)).toFixed(1) + '%) scaleX(' + flip + ')' + (st.dormido ? ' scale(1,' + (1 + .02 * Math.sin(performance.now() / 650)).toFixed(3) + ')' : '');
+    img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-' + (100 * (APOYO[st.pose] || 1)).toFixed(1) + '%) scaleX(' + flip + ')' + (st.dormido ? ' scale(1,' + (1 + .035 * Math.sin(performance.now() / 900)).toFixed(3) + ') rotate(' + (1.4 * Math.sin(performance.now() / 1800)).toFixed(2) + 'deg)' : '');
     if (burb.classList.contains('is-on')) {
       var h = img.getBoundingClientRect();
       burb.style.transform = 'translate(' + (Math.max(8, Math.min(innerWidth - 220, h.left + h.width / 2 - 100)) / st.z).toFixed(1) + 'px,' + (Math.max(6, h.top - 44) / st.z).toFixed(1) + 'px)';
@@ -215,12 +215,33 @@
     if (e && ancla(e, st.ox).ok) { var r = await reposo(e, st.ox, rnd(6000, 12000), ['sentado']); if (r === 'cayo') await caer(); return; }
     pose(una(['posa', 'piensa', 'busca'])); await pausa(rnd(4000, 8000));
   }
+  // Z que suben, crecen y se desvanecen desde la cabeza mientras duerme (respiracion lenta, no solo texto)
+  function zetas(g) {
+    (function una() {
+      if (!st.dormido || g !== st.gen - 0 && !st.dormido) return;
+      if (!st.dormido) return;
+      var h = img.getBoundingClientRect(), z = document.createElement('div');
+      z.textContent = 'Z';
+      var t = 12 + Math.random() * 6;
+      z.style.cssText = 'position:fixed;left:' + (h.left + h.width * .68) + 'px;top:' + (h.top + h.height * .18) + 'px;z-index:41;pointer-events:none;font:800 ' + t + 'px system-ui,sans-serif;color:#fff;-webkit-text-stroke:1px #c2185b;paint-order:stroke fill;text-shadow:0 1px 3px rgba(60,10,30,.3);opacity:0';
+      document.body.appendChild(z);
+      if (z.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var a = z.animate([
+          { opacity: 0, transform: 'translate(0,0) scale(.6)' },
+          { opacity: 1, transform: 'translate(8px,-18px) scale(.9)', offset: .25 },
+          { opacity: .9, transform: 'translate(-4px,-40px) scale(1.15)', offset: .65 },
+          { opacity: 0, transform: 'translate(10px,-64px) scale(1.4)' }], { duration: 2800, easing: 'ease-out' });
+        a.onfinish = function () { z.remove(); };
+      } else { z.style.opacity = '1'; setTimeout(function () { z.remove(); }, 1500); }
+      setTimeout(una, 1500 + Math.random() * 700);
+    })();
+  }
   async function dormir() {
     var g0 = ++st.gen, t0 = performance.now(); st.dormido = true; img.classList.add('sam--dormido');
-    decir('Zzz...', 1e8);
+    zetas(g0);
     var e = actual && document.body.contains(actual) ? actual : null;
-    if (e && ancla(e, st.ox).ok) await reposo(e, st.ox, 1e9, ['sentado'], true);
-    else { pose('sentado'); while (st.dormido) await esp(300); }
+    if (e && ancla(e, st.ox).ok) await reposo(e, st.ox, 1e9, ['dormido'], true);
+    else { pose('dormido'); while (st.dormido) await esp(300); }
     // si algo lo desperto: susto breve
   }
   function despertar() {
@@ -347,10 +368,10 @@
   function iniciar() {
     document.body.appendChild(img); document.body.appendChild(burb);
     img.src = url('caja2'); st.pose = 'caja2'; medir(); window.addEventListener('resize', medir);
-    ['posa', 'camina1', 'camina2', 'paso', 'corre', 'salta1', 'salta2', 'agazapa', 'sentado', 'sentado_ok', 'borde', 'cuelga', 'trepa', 'susto', 'mareo', 'muestra', 'ok', 'enamora', 'cuerda1', 'cuerda2', 'caja1', 'caja2', 'desliza', 'escalera1', 'escalera2', 'piensa', 'rasca', 'busca', 'ladea', 'anota']
+    ['posa', 'camina1', 'camina2', 'paso', 'corre', 'salta1', 'salta2', 'agazapa', 'sentado', 'sentado_ok', 'dormido', 'borde', 'cuelga', 'trepa', 'susto', 'mareo', 'muestra', 'ok', 'enamora', 'cuerda1', 'cuerda2', 'caja1', 'caja2', 'desliza', 'escalera1', 'escalera2', 'piensa', 'rasca', 'busca', 'ladea', 'anota']
       .forEach(function (n) { var i = new Image(); i.src = url(n); });
     requestAnimationFrame(dibuja); vida();
   }
-  window.tiendita_sam = { llevarA: llevarA, decir: decir, celebrar: celebrar, frase: frase, dice: dice };
+  window.tiendita_sam = { llevarA: llevarA, decir: decir, celebrar: celebrar, frase: frase, dice: dice, dormir: dormir };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

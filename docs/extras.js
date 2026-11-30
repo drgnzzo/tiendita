@@ -203,18 +203,30 @@
     if (kioscoActivo() || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     var POSES = ['saluda', 'asomado', 'pulgar', 'idea', 'senala', 'corazones', 'ofrece', 'lupa'];
     function una(l) { return l[Math.floor(Math.random() * l.length)]; }
-    function asomar() {
-      if (window.tiendita_sam) { setTimeout(asomar, 20000); return; }   // SAM ya hace sus propias apariciones: un solo pato que se mueve
-      var lado = una(['abajo', 'izq', 'der']);
+    var ultimo = '', activo = false, ultFin = 0;
+    function asomar(lado, rapido) {
+      if (activo) return;
+      if (!lado) { var op = ['izq', 'der', 'abajo'].filter(function (x) { return x !== ultimo; }); lado = una(op); }
+      ultimo = lado; activo = true;
       var im = document.createElement('img');
       im.src = './mascota/' + una(POSES) + '.webp'; im.alt = ''; im.className = 'amb amb--' + lado;
+      if (rapido) im.style.animationDuration = '1.8s';
       if (lado === 'abajo') im.style.left = (8 + Math.random() * 70) + '%';
-      im.onerror = function () { im.remove(); };
+      else im.style.bottom = (10 + Math.random() * 30) + '%';
+      im.onerror = function () { im.remove(); activo = false; };
       document.body.appendChild(im);
-      setTimeout(function () { im.remove(); }, 4300);
-      setTimeout(asomar, 14000 + Math.random() * 14000);
+      setTimeout(function () { im.remove(); activo = false; ultFin = Date.now(); }, rapido ? 1900 : 2900);
     }
-    setTimeout(asomar, 7000);
+    function ciclo() { asomar(); setTimeout(ciclo, 14000 + Math.random() * 14000); }
+    // Si el mouse se acerca al borde izquierdo o derecho, el pato se asoma por ese lado.
+    var rondaBorde = 0;
+    document.addEventListener('mousemove', function (e) {
+      if (activo || Date.now() - ultFin < 5000) return;
+      var w = document.documentElement.clientWidth || window.innerWidth;
+      if (e.clientX <= 14) asomar('izq', true);
+      else if (e.clientX >= w - 14) asomar('der', true);
+    }, { passive: true });
+    setTimeout(ciclo, 7000);
   }
   window.tiendita_mascota = { img: mascota, claves: MASCOTA };
 

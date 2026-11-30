@@ -1863,9 +1863,9 @@ body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(var(--safe-bottom, 0px) +
 
 /* Patos de ambiente */
 .amb { position: fixed; z-index: 12; height: 150px; width: auto; pointer-events: none; filter: drop-shadow(0 4px 8px rgba(40,0,20,.3)); }
-.amb--abajo { bottom: 0; transform: translateY(105%); animation: ambAbajo 4.2s ease-in-out forwards; }
-.amb--izq { left: 0; bottom: 18%; transform: translateX(-110%); animation: ambIzq 4.2s ease-in-out forwards; }
-.amb--der { right: 0; bottom: 18%; transform: translateX(110%) scaleX(-1); animation: ambDer 4.2s ease-in-out forwards; }
+.amb--abajo { bottom: 0; transform: translateY(105%); animation: ambAbajo 2.8s ease-in-out forwards; }
+.amb--izq { left: 0; bottom: 18%; transform: translateX(-110%); animation: ambIzq 2.8s ease-in-out forwards; }
+.amb--der { right: 0; bottom: 18%; transform: translateX(110%) scaleX(-1); animation: ambDer 2.8s ease-in-out forwards; }
 @keyframes ambAbajo { 0%,100% { transform: translateY(105%); } 15%,82% { transform: translateY(8%); } }
 @keyframes ambIzq { 0%,100% { transform: translateX(-110%); } 15%,82% { transform: translateX(-6%); } }
 @keyframes ambDer { 0%,100% { transform: translateX(110%) scaleX(-1); } 15%,82% { transform: translateX(6%) scaleX(-1); } }

@@ -317,3 +317,9 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Panel admin: tema claro como el catálogo (fondo rosa, tarjetas blancas con sombra suave, sin bordes gruesos, pestañas en pastilla, botones rosa); bloque "REDISEÑO" al final de `docs/admin/css/app.css`; Diamante regenerado con tools/generar_tema_diamante.py. Versiones: app.css v40, diamante v38, sw v109.
 - Catálogo: tocar foto o nombre del producto = botón de agregar (respeta modo escáner).
 - Pendiente: confirmar en vivo; revisar patitos abajo/arriba (el usuario dice que no se ven); Wario/Pokémon.
+
+## 30-nov (PC1, 2) — Vida discreta
+- Patos de ambiente: alternan lado (nunca el mismo dos veces), 1.5x más rápidos, y si el mouse llega al borde izq/der se asoma por ese lado (extras.js v8).
+- Desfile 1.5x más rápido (desfile.js v6). SAM dormido: sprite dormido.webp, respiración + balanceo lento y Z que suben (sam.js v7; `tiendita_sam.dormir()` para probar).
+- Catálogo: cada 9–20 s UNA sola foto de producto hace un gesto sutil (balanceo/giro/destello/sacudida). Sin animación si reduce-motion.
+- Versiones: styles v64/diamante v63, sw v110.

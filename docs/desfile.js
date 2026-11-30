@@ -20,7 +20,7 @@
   function cruzar() {
     if (document.hidden) return setTimeout(cruzar, 4000);
     var dir = Math.random() < .5 ? 1 : -1, ancho = innerWidth, largo = SEP * NCRIAS + H_MAMA;
-    var dur = Math.max(5200, Math.min(9000, ancho / 0.30)), miembros = [];
+    var dur = Math.max(3500, Math.min(6000, ancho / 0.45)), miembros = [];
     for (var i = 0; i <= NCRIAS; i++) {
       var im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = cuadro(2);
       var h = i === 0 ? H_MAMA : H_CRIA;

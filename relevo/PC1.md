@@ -44,3 +44,4 @@
 - Login: repertorio 11 movimientos + reaccion a raton/toque + corazones al clic. Falta confirmar en vivo el desfile y el ambiente (el usuario dice que no los ve).
 
 - 30-nov: panel admin rediseñado (ver ESTADO.md) y tap en producto = agregar. Pendiente: patitos abajo/arriba y verificar en vivo.
+- 30-nov: patos laterales, desfile, SAM dormido y gestos de fotos (ver ESTADO). Pendiente verificar en vivo.
