@@ -1844,7 +1844,7 @@ body { background: linear-gradient(180deg, #F8E0E8 0%, #E7ABBD 100%) fixed; min-
 body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(var(--safe-bottom, 0px) + 98px) !important; }
 @media (max-width: 1023px) { .bot-fab { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; } body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(176px + env(safe-area-inset-bottom, 0px)) !important; } }
 .bot-abierto .bot-fab { display: none; }
-.bot-panel { right: 18px; bottom: calc(var(--safe-bottom, 0px) + 18px); max-width: 440px; width: min(440px, calc(100vw - 24px)); margin: 0; max-height: 72dvh; z-index: 50; }
+.bot-panel { left: auto !important; right: 18px; bottom: calc(var(--safe-bottom, 0px) + 18px); max-width: 440px; width: min(440px, calc(100vw - 24px)); margin: 0; max-height: 72dvh; z-index: 50; }
 @media (max-width: 1023px) { .bot-panel { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); right: 12px; } }
 .bot-panel .bot-msg { font-size: 15px; }
 .bot-pato { position: absolute; right: 14px; bottom: calc(100% - 14px); height: 120px; width: auto; pointer-events: none; z-index: 1; filter: drop-shadow(0 4px 8px rgba(40,0,20,.3)); }
