@@ -324,3 +324,4 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Catálogo: cada 9–20 s UNA sola foto de producto hace un gesto sutil (balanceo/giro/destello/sacudida). Sin animación si reduce-motion.
 - Versiones: styles v64/diamante v63, sw v110.
 - SAM camina con los 10 cuadros cam_02..11 según distancia (sam.js v8). Rascar/reír/guiñar aún no conectados.
+- Letrero LED 1.5x más rápido (48 px/s).
