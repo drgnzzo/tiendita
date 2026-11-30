@@ -270,3 +270,6 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Pato de inicio: respiracion suave y giro de papel al cambiar de pose (sin temblores); estilos clave en linea para no depender del cache.
 - Investigacion Paper Mario: sprites planos en mundo 3D, giro de canto al voltear, animacion por cuadros clave; aplicado como giro de papel.
 - styles ?v=58, extras ?v=5, pato-inicio ?v=4, sw tiendita-v84.
+
+## Una sola pantalla (29 nov)
+- La pagina nunca hace scroll general (html/body overflow hidden, alto = --alto-pantalla compensado por zoom). Solo scrollea `.app-main` (tienda/perfil) y `.pagina` (admin). Verificado en mock a 390/820/1440/1920/2560: scrollHeight == innerHeight. styles ?v=60, admin app.css ?v=39, sw v87.

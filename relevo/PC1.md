@@ -19,3 +19,6 @@
 ## Como continuar
 - GitHub Pages tarda 3-5 min despues de "verificado"; para ver lo ultimo abrir con ?x=<numero> o Ctrl+F5.
 - Pruebas: `node tests/run.js` (132). Git: commit con -c user.name arc-caos; mover .git/*.lock a .git/stale-*.
+
+## Actualizacion: una sola pantalla
+- Hecho: sin scroll general; solo contenedores internos. Pendiente: revisar en vivo con Chrome (login, catalogo, popup, bot, perfil, admin) tras el deploy de Pages. Avisar al usuario solo cuando todo este estable.

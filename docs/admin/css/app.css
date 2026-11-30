@@ -488,3 +488,13 @@ details.ayuda ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; color: 
 .fila-txt { min-width: 0; flex: 1; }
 .fila-foto { width: 52px; height: 52px; flex: none; object-fit: contain; background: #fff; border-radius: 10px; border: 1px solid var(--borde); padding: 3px; box-sizing: border-box; }
 .fila-foto--vacia { background: transparent; border-style: dashed; opacity: .5; }
+
+/* UNA SOLA PANTALLA: la pagina no hace scroll; solo el contenedor de contenido */
+:root { --alto-pantalla: 100dvh; }
+@media (min-width: 1900px) { :root { --alto-pantalla: calc(100dvh / 1.25); } }
+@media (min-width: 2400px) { :root { --alto-pantalla: calc(100dvh / 1.5); } }
+html, body { height: var(--alto-pantalla); min-height: 0 !important; overflow: hidden; overscroll-behavior: none; }
+#app { height: var(--alto-pantalla); display: flex; flex-direction: column; overflow: hidden; }
+#app > .cabecera { position: relative; top: auto; flex: none; }
+#app > .pagina { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; max-width: none; width: 100%; margin: 0;
+  padding-left: max(var(--gutter), calc((100% - var(--ancho)) / 2 + var(--gutter))); padding-right: max(var(--gutter), calc((100% - var(--ancho)) / 2 + var(--gutter))); padding-bottom: calc(var(--nav-alto) + 48px); scrollbar-width: thin; }

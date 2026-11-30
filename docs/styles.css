@@ -1891,3 +1891,15 @@ body:has(.cart-bar.is-visible) .bot-fab { bottom: calc(var(--safe-bottom, 0px) +
 /* Sin scroll fantasma en pantallas grandes: el fondo del body tambien se compensa con el zoom */
 @media (min-width: 1900px) { body { min-height: calc(100vh / 1.25); } }
 @media (min-width: 2400px) { body { min-height: calc(100vh / 1.5); } }
+
+/* ===== UNA SOLA PANTALLA (29-nov): la pagina nunca hace scroll; solo se desplaza el contenedor de contenido ===== */
+:root { --alto-pantalla: 100dvh; }
+@media (min-width: 1900px) { :root { --alto-pantalla: calc(100dvh / 1.25); } }
+@media (min-width: 2400px) { :root { --alto-pantalla: calc(100dvh / 1.5); } }
+html, body { height: var(--alto-pantalla); min-height: 0 !important; overflow: hidden; overscroll-behavior: none; }
+.page { height: var(--alto-pantalla); min-height: 0 !important; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0 !important; }
+.page > .app-header { position: relative; top: auto; flex: none; }
+.page > .app-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; max-width: none !important; width: 100%; margin: 0 !important;
+  padding-left: max(var(--gut-pag, 16px), calc((100% - var(--ancho-pag, 1200px)) / 2 + var(--gut-pag, 16px))) !important;
+  padding-right: max(var(--gut-pag, 16px), calc((100% - var(--ancho-pag, 1200px)) / 2 + var(--gut-pag, 16px))) !important;
+  padding-bottom: 120px !important; scrollbar-width: thin; scrollbar-color: rgba(194,24,91,.45) transparent; }
