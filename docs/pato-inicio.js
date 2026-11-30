@@ -44,13 +44,16 @@
   capaCor.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:hidden';
   document.body.appendChild(capaCor);
   var ultimoEstilo = '';
-  function corazones() {
-    if (!capaCor.animate) return;
-    var r = duck.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
-    var ox = r.left + r.width / 2, oy = r.top + r.height * 0.35;
+  // modo 'click': al tocar al patito salen mas despacio y duran mas; solo transform y opacity (fluido, no traba la pagina)
+  function corazones(modo) {
+    if (!capaCor.animate || capaCor.children.length > 40) return;
+    var largo = modo === 'click';
+    var z = capaCor.offsetWidth ? capaCor.getBoundingClientRect().width / capaCor.offsetWidth : 1;   // zoom de pantallas grandes
+    var r = duck.getBoundingClientRect(), W = capaCor.offsetWidth || window.innerWidth, H = capaCor.offsetHeight || window.innerHeight;
+    var ox = (r.left + r.width / 2) / z, oy = (r.top + r.height * 0.35) / z;
     var estilos = ['anillo', 'abanico', 'rafaga', 'lluvia'].filter(function (e) { return e !== ultimoEstilo; });
     var estilo = estilos[Math.floor(Math.random() * estilos.length)]; ultimoEstilo = estilo;
-    var n = Math.round(azar(10, 17)), alcance = Math.max(W, H) * azar(.55, .85);   // llegan hasta las orillas
+    var n = Math.round(largo ? azar(9, 13) : azar(10, 17)), alcance = Math.max(W, H) * azar(.55, .85);   // llegan hasta las orillas
     var a0 = azar(0, Math.PI * 2), abre = azar(Math.PI * .7, Math.PI * 1.3);
     for (var i = 0; i < n; i++) {
       var ang, dist = alcance * azar(.45, 1);
@@ -60,10 +63,10 @@
       else { ang = -Math.PI / 2 + azar(-1.2, 1.2); dist *= azar(.5, 1); }
       var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * (estilo === 'lluvia' ? 1 : .8);
       if (estilo === 'lluvia') dy -= azar(20, 80);
-      var tam = Math.round(azar(14, 26)), dur = azar(1800, 3000), esp = azar(0, 500), giro = azar(-30, 30), crece = azar(3, 6.5);   // empiezan diminutos y crecen: parecen venir de lejos
+      var tam = Math.round(azar(14, 26)), dur = largo ? azar(2600, 4200) : azar(1800, 3000), esp = azar(0, largo ? 700 : 500), giro = azar(-30, 30), crece = azar(3, 6.5);   // empiezan diminutos y crecen: parecen venir de lejos
       var h = document.createElement('span');
       h.innerHTML = CORAZON;
-      h.style.cssText = 'position:absolute;left:' + (ox - tam / 2).toFixed(0) + 'px;top:' + (oy - tam / 2).toFixed(0) + 'px;width:' + tam + 'px;height:' + tam + 'px;color:' + COLORES[Math.floor(Math.random() * COLORES.length)] + ';opacity:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))';
+      h.style.cssText = 'position:absolute;left:' + (ox - tam / 2).toFixed(0) + 'px;top:' + (oy - tam / 2).toFixed(0) + 'px;width:' + tam + 'px;height:' + tam + 'px;color:' + COLORES[Math.floor(Math.random() * COLORES.length)] + ';opacity:0;will-change:transform,opacity';
       h.firstChild.style.cssText = 'width:100%;height:100%;fill:currentColor;display:block';
       capaCor.appendChild(h);
       var an = h.animate([
@@ -76,26 +79,65 @@
     }
   }
 
-  // Quieto varios segundos -> un movimiento rapido cuadro por cuadro -> quieto otra vez. Nunca repite el mismo dos veces seguidas.
-  var ultimo = '';
+  // Repertorio: cada movimiento es una lista de pasos [primer cuadro, ultimo cuadro, opciones]. Se combinan los mismos 30 cuadros:
+  // parpadeo doble, ladear con pausa, ladear al otro lado (espejo), sonrisa con corazones, respirar y parpadear, etc.
+  // pausa: se queda quieto en el ultimo cuadro (ms); espejo: voltea el dibujo; cor: suelta corazones.
+  var REP = {
+    respirar:        { p: 2,   s: [[1, 8]] },
+    parpadeo:        { p: 3,   s: [[9, 16]] },
+    parpadeoDoble:   { p: 1.6, s: [[9, 16, { pausa: 220 }], [9, 16]] },
+    ladear:          { p: 2,   s: [[17, 24]] },
+    ladearPausa:     { p: 1.6, s: [[17, 21, { pausa: 1100 }], [22, 24]] },
+    ladearEspejo:    { p: 2,   s: [[17, 24, { espejo: 1 }]] },
+    ladearAmbos:     { p: 1.2, s: [[17, 24, { pausa: 350 }], [17, 24, { espejo: 1 }]] },
+    sonrisa:         { p: 1.6, s: [[25, 30, { cor: 1 }]] },
+    sonrisaPausa:    { p: 1.2, s: [[25, 27, { pausa: 900, cor: 1 }], [28, 30]] },
+    respirarParpadeo:{ p: 1.5, s: [[1, 8, { pausa: 250 }], [9, 16]] },
+    parpadeoSonrisa: { p: 1.2, s: [[9, 16, { pausa: 300 }], [25, 30, { cor: 1 }]] }
+  };
+  var ultimo = '', ocupado = false, tDesc = 0;
   function elegir() {
-    var peso = { respirar: 2, parpadeo: 3, ladear: 2, sonrisa: 1.5 }, tot = 0, n;
-    for (n in peso) if (n !== ultimo) tot += peso[n];
+    var tot = 0, n;
+    for (n in REP) if (n !== ultimo) tot += REP[n].p;
     var r = Math.random() * tot;
-    for (n in peso) { if (n === ultimo) continue; r -= peso[n]; if (r <= 0) return n; }
+    for (n in REP) { if (n === ultimo) continue; r -= REP[n].p; if (r <= 0) return n; }
     return 'respirar';
   }
+  // Quieto varios segundos -> un movimiento rapido cuadro por cuadro -> quieto otra vez. Nunca repite el mismo dos veces seguidas.
   function reproducir(nombre) {
-    var c = CLIPS[nombre], i = c[0];
-    ultimo = nombre;
-    if (c[2]) setTimeout(corazones, 350);
-    (function paso() {
-      duck.src = cuadro(i);
-      if (i < c[1]) { i++; setTimeout(paso, 1000 / FPS); }
-      else setTimeout(function () { duck.src = cuadro(REPOSO); descansar(); }, 1000 / FPS);
+    var pasos = REP[nombre].s, k = 0, fps = azar(11, 14);
+    ultimo = nombre; ocupado = true; clearTimeout(tDesc);
+    (function tramo() {
+      var t = pasos[k], op = t[2] || {}, i = t[0];
+      duck.style.transform = op.espejo ? 'translate(-50%, 0) scaleX(-1)' : '';
+      if (op.cor) setTimeout(corazones, 350);
+      (function paso() {
+        duck.src = cuadro(i);
+        if (i < t[1]) { i++; setTimeout(paso, 1000 / fps); }
+        else if (++k < pasos.length) setTimeout(tramo, (op.pausa || 0) + 1000 / fps);
+        else setTimeout(function () { duck.style.transform = ''; duck.src = cuadro(REPOSO); ocupado = false; descansar(); }, (op.pausa || 0) + 1000 / fps);
+      })();
     })();
   }
-  function descansar() { setTimeout(function () { reproducir(elegir()); }, azar(3500, 7000)); }
+  function descansar() { clearTimeout(tDesc); tDesc = setTimeout(function () { reproducir(elegir()); }, azar(3200, 6500)); }
+
+  // Reacciona al raton (pasar por encima) y al toque en celular o tablet. Si esta en medio de un movimiento, espera; no se amontona.
+  var ultimaReaccion = 0;
+  function reaccionar(toque) {
+    var ahora = performance.now();
+    if (ocupado || ahora - ultimaReaccion < (toque ? 700 : 1800)) return;
+    ultimaReaccion = ahora;
+    var lista = toque ? ['ladearAmbos', 'ladearPausa', 'parpadeoDoble', 'ladear', 'ladearEspejo'] : ['ladear', 'ladearEspejo', 'parpadeo', 'sonrisa'];   // al clic/toque ya salen corazones aparte: el movimiento no suelta otros
+    reproducir(lista[Math.floor(Math.random() * lista.length)]);
+  }
+  marco.style.cursor = 'pointer';
+  marco.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') reaccionar(false); });
+  var ultimoClick = 0;
+  marco.addEventListener('pointerdown', function (e) {
+    var ahora = performance.now();
+    if (ahora - ultimoClick > 900) { ultimoClick = ahora; corazones('click'); }   // corazones en cada toque (con un respiro para no amontonar)
+    reaccionar(true);
+  });
 
   duck.src = cuadro(REPOSO);
   // con el intro del beso, los corazones salen justo cuando el rosa se desvanece

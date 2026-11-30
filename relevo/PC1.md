@@ -40,3 +40,5 @@
 - Contorno sticker extendido a todos los patos (css v63/v62, desfile v4, sw v98). Pendiente: verificar en vivo tras publicar.
 - Login: pato por cuadros (mascota/logo), corazones en rafaga desde el centro, desfile por distancia. v: pato-inicio 8, desfile 5, sw v99. Pendiente: ver en vivo y ajustar velocidad/frecuencia segun el usuario.
 - Intro del beso en login + corazoncitos al agregar en catalogo. Esperando que TienditaAuto publique (necesita 60 s sin archivos modificados). Siguiente: investigar menus de Wario World y Pokemon a fondo y proponer.
+- Intro v5 listo y probado (sobre el icono del logo, suave, sin bloquear). Publicar con TienditaAuto; no hacer 'git stash' (deja index.lock y frena la publicacion).
+- Login: repertorio 11 movimientos + reaccion a raton/toque + corazones al clic. Falta confirmar en vivo el desfile y el ambiente (el usuario dice que no los ve).
