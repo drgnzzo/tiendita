@@ -42,10 +42,10 @@
   // Un solo ciclo de dibujo: pone a SAM y su globo donde dice el estado
   function dibuja() {
     var c = CARA[st.pose] || 0, flip = c ? (st.dir === c ? 1 : -1) : 1;
-    img.style.transform = 'translate(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px) translate(-50%,-100%) scaleX(' + flip + ')';
+    img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-100%) scaleX(' + flip + ')';
     if (burb.classList.contains('is-on')) {
       var h = img.getBoundingClientRect();
-      burb.style.transform = 'translate(' + Math.max(8, Math.min(innerWidth - 220, h.left + h.width / 2 - 100)) + 'px,' + Math.max(6, h.top - 44) + 'px)';
+      burb.style.transform = 'translate(' + (Math.max(8, Math.min(innerWidth - 220, h.left + h.width / 2 - 100)) / st.z).toFixed(1) + 'px,' + (Math.max(6, h.top - 44) / st.z).toFixed(1) + 'px)';
     }
     requestAnimationFrame(dibuja);
   }
@@ -133,7 +133,7 @@
       })();
     });
   }
-  st.h = 118;
+  st.h = 118; st.z = 1;
 
   // ---- Acciones de SAM (se eligen al azar) ----
   function elige(excl) { var l = objetivos().filter(function (e) { return e !== excl; }); return l.length ? una(l) : null; }
@@ -294,7 +294,10 @@
   }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) burb.classList.remove('is-on'); });
 
-  function medir() { st.h = img.getBoundingClientRect().height || 118; }
+  function medir() {   // el zoom de pantallas grandes hace que los px de la pagina no sean los de la ventana
+    var r = img.getBoundingClientRect(), o = img.offsetHeight;
+    st.z = (r.height && o) ? r.height / o : 1; st.h = r.height || 118;
+  }
   function iniciar() {
     document.body.appendChild(img); document.body.appendChild(burb);
     img.src = url('caja2'); st.pose = 'caja2'; medir(); window.addEventListener('resize', medir);
