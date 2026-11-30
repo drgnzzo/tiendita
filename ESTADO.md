@@ -323,3 +323,4 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Desfile 1.5x más rápido (desfile.js v6). SAM dormido: sprite dormido.webp, respiración + balanceo lento y Z que suben (sam.js v7; `tiendita_sam.dormir()` para probar).
 - Catálogo: cada 9–20 s UNA sola foto de producto hace un gesto sutil (balanceo/giro/destello/sacudida). Sin animación si reduce-motion.
 - Versiones: styles v64/diamante v63, sw v110.
+- SAM camina con los 10 cuadros cam_02..11 según distancia (sam.js v8). Rascar/reír/guiñar aún no conectados.

@@ -45,3 +45,4 @@
 
 - 30-nov: panel admin rediseñado (ver ESTADO.md) y tap en producto = agregar. Pendiente: patitos abajo/arriba y verificar en vivo.
 - 30-nov: patos laterales, desfile, SAM dormido y gestos de fotos (ver ESTADO). Pendiente verificar en vivo.
+- 30-nov: SAM camina por fotogramas (v8). Pendiente: gestos rasca/risa/guino.
