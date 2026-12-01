@@ -522,5 +522,32 @@ t('el monto de "cuanto debo" coincide con la deuda real en la hoja', () => {
   const r = call('bot', { token: eric.token, query: 'cuanto debo' }); const deuda = sheets.Usuarios.rows.find(f => f[0] === 'eric@gmail.com')[2];
   assert.ok(r.respuesta.replace(/,/g, '').includes(String(Math.round(deuda))), r.respuesta + ' vs ' + deuda); });
 
+console.log('\nReporte especial por cliente (Cocas de Victor)');
+const _espera = ms => { const t0 = Date.now(); while (Date.now() - t0 < ms); };
+t('reporte por cliente: cuenta lo llevado y se reinicia cuando la cuenta llega a cero', () => {
+  call('perfil', { token: victor.token });   // crea la hoja con la semilla de Victor
+  const f = sheets.Reportes_Cliente.rows; assert.ok(f.some(x => x[0] === 'victor.walmart.04@gmail.com' && /COC-PET/.test(x[2])), 'semilla de Victor');
+  f.push(['eric@gmail.com', 'Reporte de prueba', 'COC-355', true]);
+  const antes = call('perfil', { token: eric.token }).reportes; assert.strictEqual(antes.length, 1); const u0 = antes[0].totalUnidades;
+  const r = call('comprar', { token: eric.token, reqId: 'rep1', items: [{ sku: 'COC-355', cantidad: 1 }] }); assert.ok(r.ok, JSON.stringify(r));
+  const med = call('perfil', { token: eric.token }).reportes[0]; assert.strictEqual(med.totalUnidades, u0 + 1); assert.ok(med.totalMonto > 0); assert.ok(med.compras.length >= 1);
+  const d = call('perfil', { token: eric.token }).usuario.deuda;
+  const p = call('cobros.pago', { token: victor.token, correo: 'eric@gmail.com', monto: d, metodo: 'efectivo' }); assert.ok(p.ok, JSON.stringify(p));
+  const des = call('perfil', { token: eric.token }).reportes[0]; assert.strictEqual(des.totalUnidades, 0, 'al llegar a cero el reporte empieza de nuevo'); assert.ok(des.desde);
+  _espera(5);
+  const r2 = call('comprar', { token: eric.token, reqId: 'rep2', items: [{ sku: 'COC-355', cantidad: 1 }] }); assert.ok(r2.ok, JSON.stringify(r2));
+  assert.strictEqual(call('perfil', { token: eric.token }).reportes[0].totalUnidades, 1); });
+
+console.log('\nCorte actual por producto (lo que aun no se cobra)');
+t('prod.corte suma lo pendiente por persona y se vacía al pagar', () => {
+  const d0 = call('prod.corte', { token: victor.token, sku: 'MZP-GIG' }); assert.ok(d0.ok && Array.isArray(d0.personas));
+  const r = call('comprar', { token: eric.token, reqId: 'corte1', items: [{ sku: 'MZP-GIG', cantidad: 2 }] }); assert.ok(r.ok, JSON.stringify(r));
+  const d1 = call('prod.corte', { token: victor.token, sku: 'MZP-GIG' }); assert.strictEqual(d1.unidades, d0.unidades + 2);
+  const yo = d1.personas.find(x => x.correo === 'eric@gmail.com'); assert.ok(yo && yo.unidades >= 2 && yo.monto > 0 && yo.nombre);
+  const deuda = call('perfil', { token: eric.token }).usuario.deuda;
+  assert.ok(call('cobros.pago', { token: victor.token, correo: 'eric@gmail.com', monto: deuda, metodo: 'efectivo' }).ok);
+  assert.ok(!call('prod.corte', { token: victor.token, sku: 'MZP-GIG' }).personas.some(x => x.correo === 'eric@gmail.com'), 'al pagar sale del corte actual'); });
+t('el cliente no puede ver el corte de un producto', () => assert.strictEqual(call('prod.corte', { token: eric.token, sku: 'MZP-GIG' }).code, 'FORBIDDEN'));
+
 console.log(`\n${pass} pasaron, ${fail} fallaron`);
 process.exit(fail ? 1 : 0);

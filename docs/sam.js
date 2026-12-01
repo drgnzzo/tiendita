@@ -329,7 +329,7 @@
   img.addEventListener('pointerdown', function (e) {
     e.preventDefault(); img.setPointerCapture(e.pointerId);
     st.drag = true; st.arrastrando = true; st.gen++; burb.classList.remove('is-on');
-    drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), mov: false }; img.classList.add('sam--drag');
+    drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), mov: false, acc: (burb.classList.contains('is-on') ? st.burbAcc : null) }; img.classList.add('sam--drag');
     st.x = e.clientX; st.y = e.clientY + st.h * .95;
   });
   img.addEventListener('pointermove', function (e) {
@@ -341,8 +341,12 @@
   function suelta() {
     if (!st.drag) return;
     st.drag = false; st.arrastrando = false; img.classList.remove('sam--drag');
-    var fue = drag.mov; st.reac = false;
+    var fue = drag.mov, acc = drag.acc; st.reac = false;
     reaccion(async function () {
+      if (!fue && acc) {            // el pato estaba diciendo algo: tocarlo hace lo mismo que tocar el globo (abre el chat con esa pregunta)
+        st.burbAcc = null; burb.classList.remove('is-on', 'sam-burbuja--tap'); st.act = performance.now();
+        pose('ok'); try { acc(); } catch (_) {} return;
+      }
       if (!fue) {
         var ahora = performance.now(); st.clicks = st.clicks.filter(function (t) { return ahora - t < 2200; }); st.clicks.push(ahora);
         if (st.clicks.length >= 3) { st.clicks = []; pose('mareo'); decir('Uy, me mareo', 1800); await pausa(1800); return; }

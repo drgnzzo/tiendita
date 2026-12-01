@@ -13,6 +13,20 @@
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
   <link rel="stylesheet" href="./styles.css?v=66" data-tema-css="perla">
   <link rel="stylesheet" href="./styles-diamante.css?v=64" data-tema-css="diamante" media="not all">
+  <script>
+    /* Intro del beso: mientras corre, el login queda oculto (sin esto se veia la pagina ya cargada detras). */
+    try {
+      var _i = /[?&]intro=1/.test(location.search) || !sessionStorage.getItem('tiendita_intro_beso');
+      if (_i && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        document.documentElement.classList.add('intro-pend');
+        setTimeout(function () { document.documentElement.classList.remove('intro-pend'); }, 4500);
+      }
+    } catch (_) {}
+  </script>
+  <style>
+    .login { transition: opacity .75s ease; }
+    .intro-pend .login { opacity: 0; transition: none; }
+  </style>
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
 </head>
@@ -61,7 +75,7 @@
 
   </div>
 
-  <script src="./intro-beso.js?v=7" defer></script>
+  <script src="./intro-beso.js?v=8" defer></script>
   <script src="./pato-secuencia.js?v=3" defer></script>
   <script src="./pato-inicio.js?v=9" defer></script>
   <script src="./desfile.js?v=6" defer></script>
@@ -133,7 +147,7 @@
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') intentarLogin(); });
     claveInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') intentarLogin(); });
     input.addEventListener('input', clearError);
-    input.focus();
+    // Sin input.focus(): el teclado solo se abre cuando la persona toca el campo.
   </script>
 
 </body>

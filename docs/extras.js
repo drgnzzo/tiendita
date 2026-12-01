@@ -200,6 +200,7 @@
   }
   // Patos de ambiente: de vez en cuando uno se asoma por el borde de la pantalla (abajo, izquierda o derecha) y se va.
   function ambiente() {
+    return;   // apagado 1-dic: el usuario no quiere patos que se asomen solos (solo SAM)
     if (kioscoActivo() || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     var POSES = ['saluda', 'asomado', 'pulgar', 'idea', 'senala', 'corazones', 'ofrece', 'lupa'];
     function una(l) { return l[Math.floor(Math.random() * l.length)]; }

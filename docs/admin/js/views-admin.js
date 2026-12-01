@@ -534,6 +534,19 @@ async function nuevoProducto() {
   formProducto(null, cats);
 }
 
+// "Corte actual" dentro de Editar producto: lo vendido de este producto que todavía no se cobra, por persona.
+function pintarCorteProducto(h, sku) {
+  const caja = $('#pr-corte', h.el);
+  if (!caja) return;
+  api('prod.corte', { sku }).then((r) => {
+    if (!r || !r.ok) { caja.remove(); return; }
+    mount(caja, html`<div class="corte-act__titulo">Corte actual <small>lo que aún no se cobra</small></div>
+      ${r.unidades ? html`<div class="corte-act__total"><strong class="num">${r.unidades}</strong> piezas · <strong class="num">${money(r.monto)}</strong></div>
+        <div class="corte-act__lista">${r.personas.map((x) => html`<div class="corte-act__fila"><span>${x.nombre}</span><span class="num">${x.unidades} pzas · ${money(x.monto)}</span></div>`)}</div>`
+        : html`<p class="suave" style="margin:4px 0 0">Nadie debe este producto por ahora.</p>`}`);
+  }).catch(() => caja.remove());
+}
+
 function formProducto(p, cats, alGuardar) {
   const nuevo = !p;
   const reqId = newReqId();
@@ -543,6 +556,7 @@ function formProducto(p, cats, alGuardar) {
     cuerpo: html`
       <form id="form-prod" novalidate>
         <div class="error-form" id="prod-error" role="alert"></div>
+        ${nuevo ? '' : html`<div class="corte-act" id="pr-corte"><span class="suave">Cargando corte actual…</span></div>`}
         <div class="fila-campos">
           ${campo({ id: 'pr-nombre', etiqueta: 'Nombre', valor: p.nombre, attrs: 'maxlength="80" autocomplete="off"' })}
           <div class="campo"><label for="pr-cat">Categoría</label>
@@ -574,6 +588,7 @@ function formProducto(p, cats, alGuardar) {
         <div class="acciones"><button class="btn btn--suave" type="button" data-cerrar>Cancelar</button><button class="btn btn--rojo" type="submit">${nuevo ? 'Crear producto' : 'Guardar cambios'}</button></div>
       </form>`
   });
+  if (!nuevo && p.sku) pintarCorteProducto(h, p.sku);
   const ar = $('[data-archivo]', h.el);
   if (ar) ar.addEventListener('click', async () => { if (await cambiarArchivo(p, p.activo)) h.cerrar(); });
   $('#pr-subir', h.el).addEventListener('click', () => $('#pr-archivo', h.el).click());

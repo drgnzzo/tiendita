@@ -2,6 +2,7 @@
    Al volver a tocar, se despiertan estirándose y se van. Fotogramas originales en mascota/siesta/. */
 (function () {
   'use strict';
+  return;   // apagado 1-dic: el usuario quiere solo el pato principal (SAM)
   if (/\/admin\//.test(location.pathname)) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var SRC = (document.currentScript && document.currentScript.src) || '';

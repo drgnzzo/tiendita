@@ -574,3 +574,19 @@ details.ayuda { background: rgba(255,255,255,.6); }
   .subnav a { flex: none; }
 }
 .cabecera, .subnav, .btn, img, svg { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+
+/* 1-dic: la ventana "Editar producto" siempre centrada (antes se pegaba a la izquierda en el celular) y sin zoom de iOS al escribir */
+.hoja { position: fixed; inset: 0; margin: auto; left: 0; right: 0; box-sizing: border-box; }
+.hoja input, .hoja select, .hoja textarea { font-size: 16px; }
+@media (max-width: 639px) {
+  .hoja { width: calc(100% - 16px); max-height: 92dvh; max-height: 92vh; margin: auto; border-radius: 22px; border-bottom: 2px solid var(--borde); }
+  @supports (height: 1dvh) { .hoja { max-height: 92dvh; } }
+}
+
+/* 1-dic: "Corte actual" dentro de Editar producto */
+.corte-act { margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--rosa-soft, rgba(0,0,0,.06)); border: 1px solid var(--borde, rgba(0,0,0,.12)); }
+.corte-act__titulo { font-weight: 800; font-size: 14px; letter-spacing: .3px; }
+.corte-act__titulo small { font-weight: 500; opacity: .75; margin-left: 6px; }
+.corte-act__total { font-size: 18px; margin: 6px 0; }
+.corte-act__lista { display: grid; gap: 4px; max-height: 150px; overflow-y: auto; }
+.corte-act__fila { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }

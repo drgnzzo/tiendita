@@ -505,7 +505,7 @@ const PERMISOS = {
   operador: [
     'catalogo', 'buscar', 'comprar', 'perfil', 'historial', 'sugerir', 'bot', 'cambiarPin',
     'admin.resumen', 'inv.lista', 'inv.entrada', 'inv.ajuste', 'inv.conteo',
-    'inv.movimientos', 'inv.compras', 'cobros.lista', 'cobros.detalle', 'cobros.pago', 'venta.admin'
+    'inv.movimientos', 'inv.compras', 'cobros.lista', 'cobros.detalle', 'cobros.pago', 'venta.admin', 'prod.corte'
   ],
   cliente: ['catalogo', 'buscar', 'comprar', 'perfil', 'historial', 'sugerir', 'bot', 'cambiarPin', 'votos.lista', 'votos.votar']
 };
@@ -554,6 +554,7 @@ const API_RUTAS = {
   'cobros.pago':    (u, p) => apiCobrosPago(u, p),
   'cobros.corte':   (u, p) => apiCobrosCorte(u),
   'prod.guardar':   (u, p) => apiProdGuardar(u, p),
+  'prod.corte':     (u, p) => apiProdCorte(u, p),
   'usr.lista':      (u, p) => apiUsrLista(),
   'usr.guardar':    (u, p) => apiUsrGuardar(u, p),
   'usr.resetPin':   (u, p) => apiUsrResetPin(u, p),
@@ -855,8 +856,106 @@ function apiPerfil(u) {
     usuario: _usuarioPublico(fresco),
     historial: historialUsuario(u.correo, 60),
     pagos: _pagosDe(u.correo, 15),
+    reportes: _reportesClienteDe(u.correo),
     secciones: _seccionesMapa(),
     premio: _seccionEncendida('premios') ? _premioDe(u.correo) : null
+  };
+}
+
+// ============================================================
+// Reporte especial por cliente (1-dic-2026)
+// Muestra en el perfil de una persona cuanto se ha llevado de ciertos productos desde la ultima vez que su
+// cuenta llego a cero (el reporte "se reinicia" solo cuando un Pago deja su deuda en 0).
+// Se configura en la hoja "Reportes_Cliente": Correo | Titulo | SKUs (separados por coma) | Activo.
+// ============================================================
+const REPORTES_HOJA = 'Reportes_Cliente';
+const REPORTES_HEADERS = ['Correo', 'Titulo', 'SKUs', 'Activo'];
+const REPORTES_SEMILLA = [['victor.walmart.04@gmail.com', 'Mis Cocas de 355', 'COC-PET, CON-PET', true]];
+
+function _reportesClienteDe(correo) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let s = ss.getSheetByName(REPORTES_HOJA);
+    if (!s) {
+      s = _asegurarHoja(REPORTES_HOJA, REPORTES_HEADERS);
+      s.getRange(2, 1, REPORTES_SEMILLA.length, 4).setValues(REPORTES_SEMILLA);
+    }
+    const c = String(correo || '').toLowerCase().trim();
+    const filas = s.getDataRange().getValues();
+    const defs = [];
+    for (let i = 1; i < filas.length; i++) {
+      if (String(filas[i][0]).toLowerCase().trim() !== c) continue;
+      if (filas[i][3] === false || String(filas[i][3]).toLowerCase() === 'false') continue;
+      const skus = String(filas[i][2] || '').split(/[,;\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean);
+      if (skus.length) defs.push({ titulo: String(filas[i][1] || 'Mi reporte'), skus: skus });
+    }
+    if (!defs.length) return [];
+
+    // Inicio del ciclo: el ultimo pago que dejo la deuda en cero.
+    let inicio = null;
+    const sp = ss.getSheetByName(CONFIG.HOJAS.PAGOS);
+    if (sp) {
+      const pg = sp.getDataRange().getValues();
+      for (let i = 1; i < pg.length; i++) {
+        if (String(pg[i][2]).toLowerCase().trim() !== c) continue;
+        if (!(pg[i][1] instanceof Date) || Number(pg[i][8]) !== 0) continue;
+        if (!inicio || pg[i][1] > inicio) inicio = pg[i][1];
+      }
+    }
+    const ventas = _memoSS(CONFIG.HOJAS.VENTAS);
+    return defs.map(d => {
+      const por = {}; d.skus.forEach(k => { por[k] = { sku: k, producto: k, unidades: 0, monto: 0 }; });
+      const compras = [];
+      for (let i = ventas.length - 1; i >= 1; i--) {
+        if (String(ventas[i][2]).toLowerCase().trim() !== c) continue;
+        const sku = String(ventas[i][3]).toUpperCase().trim();
+        if (!por[sku]) continue;
+        const ts = ventas[i][1];
+        if (inicio && ts instanceof Date && ts <= inicio) continue;
+        const cant = Number(ventas[i][5]) || 0, monto = _round2(ventas[i][7]);
+        por[sku].producto = String(ventas[i][4]) || sku;
+        por[sku].unidades += cant; por[sku].monto = _round2(por[sku].monto + monto);
+        if (compras.length < 40) compras.push({ fechaMx: ts instanceof Date ? _fechaLargaMx(ts) : '', producto: String(ventas[i][4]), cantidad: cant, monto: monto });
+      }
+      const lista = d.skus.map(k => por[k]);
+      return {
+        titulo: d.titulo,
+        desde: inicio ? _fechaLargaMx(inicio) : '',
+        productos: lista,
+        totalUnidades: lista.reduce((a, x) => a + x.unidades, 0),
+        totalMonto: _round2(lista.reduce((a, x) => a + x.monto, 0)),
+        compras: compras
+      };
+    });
+  } catch (e) {
+    _log('ERROR', 'sistema', 'reporte cliente: ' + e);
+    return [];
+  }
+}
+
+// Corte actual de un producto: lo vendido que todavia no se cobra (ventas "Pendiente"), por persona.
+// Cuando alguien paga y su cuenta llega a cero, sus compras salen solas de aqui. Solo lectura.
+function apiProdCorte(u, p) {
+  const sku = _texto(p.sku, 40).toUpperCase().trim();
+  if (!sku) return { ok: false, error: 'Falta el producto.' };
+  const ventas = _memoSS(CONFIG.HOJAS.VENTAS);
+  const por = {};
+  for (let i = 1; i < ventas.length; i++) {
+    if (String(ventas[i][3]).toUpperCase().trim() !== sku) continue;
+    if (String(ventas[i][9]) !== 'Pendiente') continue;
+    const c = String(ventas[i][2]).toLowerCase().trim();
+    if (!por[c]) por[c] = { correo: c, unidades: 0, monto: 0 };
+    por[c].unidades += Number(ventas[i][5]) || 0;
+    por[c].monto = _round2(por[c].monto + _round2(ventas[i][7]));
+  }
+  const personas = Object.keys(por).map(c => {
+    const us = obtenerUsuario(c);
+    return { correo: c, nombre: us ? us.nombre : c, unidades: por[c].unidades, monto: por[c].monto };
+  }).sort((a, b) => b.unidades - a.unidades || b.monto - a.monto);
+  return {
+    ok: true, sku: sku, personas: personas,
+    unidades: personas.reduce((a, x) => a + x.unidades, 0),
+    monto: _round2(personas.reduce((a, x) => a + x.monto, 0))
   };
 }
 

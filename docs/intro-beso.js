@@ -3,10 +3,11 @@
    Cuadros del beso: mascota/beso/b_01..b_08. Tocar la pantalla lo salta. */
 (function () {
   'use strict';
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function liberar() { document.documentElement.classList.remove('intro-pend'); }   // muestra el login (con fundido, ver index.html)
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { liberar(); return; }
   var forzar = /[?&]intro=1/.test(location.search);
-  try { if (!forzar && sessionStorage.getItem('tiendita_intro_beso')) return; } catch (_) {}
-  if (!document.body || !document.body.animate) return;
+  try { if (!forzar && sessionStorage.getItem('tiendita_intro_beso')) { liberar(); return; } } catch (_) {}
+  if (!document.body || !document.body.animate) { liberar(); return; }
   window.__introBeso = true;                       // pato-inicio.js espera el final del intro para soltar sus corazones
   try { sessionStorage.setItem('tiendita_intro_beso', '1'); } catch (_) {}
 
@@ -17,7 +18,7 @@
   function azar(a, b) { return a + Math.random() * (b - a); }
 
   var capa = document.createElement('div');
-  capa.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:hidden;touch-action:none;background:rgba(60,8,32,.72)';
+  capa.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:hidden;touch-action:none;background:linear-gradient(160deg,#7a0a45,#3c0820)';
   document.body.appendChild(capa);
 
   var cargadas = 0, listo = false, fin = false;
@@ -27,6 +28,7 @@
 
   function terminar(rapido) {
     if (fin) return; fin = true;
+    liberar();                                     // el login aparece a la vez que el rosa se va (cruce suave)
     try { window.dispatchEvent(new Event('tiendita-intro-fin')); } catch (_) {}
     var a = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 250 : 800, easing: 'ease-in-out', fill: 'forwards' });
     a.onfinish = function () { capa.remove(); };
