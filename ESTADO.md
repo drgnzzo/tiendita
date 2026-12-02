@@ -339,3 +339,10 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - (4b) Se quitó el carrito/estrella viajera (muy "videojuego"). Letras del título: solo efectos sutiles (T estalla en iconos de productos). Nuevo en todas las pantallas: botones/chips se hunden y rebotan al toque (styles v66), el logo del encabezado salta con un corazoncito (extras v9). sw v115.
 - (4c) Intro del beso aligerado (intro-beso v7): sin desenfoque de fondo ni resplandor sobre el corazón gigante (causaban trabas en pantallas grandes); rosa más corto. Grabado y revisado en copia a 2554x1377. Chrome desconectado, no verificado en vivo. sw v116.
 - (4d) Login con más vida (titulo-interactivo v3): tarjeta entra suave, patito se asoma por los lados cada 12–24 s, al escribir el correo suben corazoncitos. sw v117.
+
+## 1-dic (PC1, noche) - desfile v7, transicion de SAM, documentos base
+- Desfile de patos (desfile.js v7): 5 rutas distintas (suelo, ola, diagonal, pared, techo) que no se repiten seguidas; los patitos marcan los pasos con ciclo de 10 fotogramas.
+- SAM (sam.js v11): al cambiar de pose (con signos, lupa, etc.) deja un fantasma de la pose anterior que se desvanece y un pequeno rebote, para que no brinque de una a otra. Se mezclo con el cambio de PC2 (tocar a SAM mientras habla abre el chat).
+- Nuevo documentacion/MANUAL_PROYECTO.md (base provisional: marcar [VERIFICAR]) y documentacion/IDENTIDAD_CORPORATIVA.md (propuestas de mision/vision/valores por aprobar). Nueva tools/coherencia.js (alertas de incoherencia: node tools/coherencia.js).
+- Siesta y patos que se asoman: ya apagados por PC2. sw v103. Pruebas: 141 pasaron.
+- Automatico: AUTO-INSTALAR.bat corre _auto.bat cada 5 min; _auto.bat ahora escribe logs\auto_vivo.txt (latido). Falta instalarlo en PC2.

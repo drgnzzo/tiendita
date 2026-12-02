@@ -42,8 +42,8 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#sam{position:fixed;left:0;top:0;height:var(--sam-h,118px);width:auto;z-index:40;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform;filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 4px 6px rgba(40,0,20,.28));transition:opacity .25s}' +
-    '#sam.sam--off{opacity:0;pointer-events:none}#sam.sam--drag{cursor:grabbing}' +
+    '#sam,#sam-f{position:fixed;left:0;top:0;height:var(--sam-h,118px);width:auto;z-index:40;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform;filter:drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 4px 6px rgba(40,0,20,.28));transition:opacity .25s}' +
+    '#sam-f{pointer-events:none;z-index:39;opacity:0;transition:none;cursor:default}#sam.sam--off{opacity:0;pointer-events:none}#sam.sam--drag{cursor:grabbing}' +
     '.sam-burbuja{position:fixed;left:0;top:0;z-index:41;max-width:210px;padding:7px 11px;border-radius:14px;background:#fff;color:#3a0d22;font:600 13px/1.25 system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,0,20,.25);pointer-events:none;opacity:0;transition:opacity .2s;text-align:center}' +
     '.sam-burbuja.is-on{opacity:1}.sam-burbuja--tap{pointer-events:auto;cursor:pointer}.sam--dormido{filter:brightness(.93) saturate(.85) drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 4px 6px rgba(40,0,20,.28))}' +
     '.sam-resalta{outline:3px solid var(--accion,#c2185b);outline-offset:3px;border-radius:14px;animation:samPulso .9s ease-in-out 3}' +
@@ -57,7 +57,27 @@
   var st = { x: -200, y: -200, dir: 1, pose: 'posa', gen: 0, reac: false, drag: false, mx: -999, my: -999, quieto: false, clicks: [], burbT: 0, act: performance.now(), dormido: false, ox: .5, burbAcc: null };
 
   function url(n) { return DIR + n + '.webp'; }
-  function pose(n) { if (st.pose !== n) { st.pose = n; img.src = url(n); } }
+  // Puente entre dos dibujos: el anterior se desvanece encima (fantasma) y el nuevo hace un "pop" corto,
+  // para que no salte de una postura a otra de golpe. No se usa en los ciclos rápidos de caminar.
+  var ghost = document.createElement('img');
+  ghost.id = 'sam-f'; ghost.alt = ''; ghost.draggable = false; ghost.setAttribute('aria-hidden', 'true');
+  var CICLO = /^(sec\/cam_|camina|paso$|corre$|escalera|cuerda)/;
+  var puente = { t: 0, p: '', fin: 0, dir: 1 };
+  function pose(n) {
+    if (st.pose === n) return;
+    var ant = st.pose, ahora = performance.now();
+    st.pose = n;
+    var ciclo = CICLO.test(ant) && CICLO.test(n);
+    if (!ciclo && ant && ahora - puente.t > 160 && !img.classList.contains('sam--off') && ghost.parentNode && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      puente.t = ahora; puente.p = ant; puente.fin = ahora + 170; puente.dir = st.dir;
+      ghost.src = url(ant);
+      try {
+        ghost.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'forwards' });
+        img.animate([{ scale: '.9 1.08' }, { scale: '1.04 .97', offset: .55 }, { scale: '1 1' }], { duration: 230, easing: 'ease-out' });
+      } catch (_) {}
+    }
+    img.src = url(n);
+  }
   function esp(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function una(l) { return l[Math.floor(Math.random() * l.length)]; }
@@ -65,6 +85,10 @@
   // Un solo ciclo de dibujo: pone a SAM y su globo donde dice el estado
   function dibuja() {
     var c = CARA[st.pose] || 0, flip = c ? (st.dir === c ? 1 : -1) : 1;
+    if (puente.fin > performance.now()) {
+      var cf = CARA[puente.p] || 0, ff = cf ? (puente.dir === cf ? 1 : -1) : 1;
+      ghost.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-' + (100 * (APOYO[puente.p] || 1)).toFixed(1) + '%) scaleX(' + ff + ')';
+    }
     img.style.transform = 'translate(' + (st.x / st.z).toFixed(1) + 'px,' + (st.y / st.z).toFixed(1) + 'px) translate(-50%,-' + (100 * (APOYO[st.pose] || 1)).toFixed(1) + '%) scaleX(' + flip + ')' + (st.dormido ? ' scale(1,' + (1 + .035 * Math.sin(performance.now() / 900)).toFixed(3) + ') rotate(' + (1.4 * Math.sin(performance.now() / 1800)).toFixed(2) + 'deg)' : '');
     if (burb.classList.contains('is-on')) {
       var h = img.getBoundingClientRect();
@@ -379,7 +403,7 @@
     st.z = (r.height && o) ? r.height / o : 1; st.h = r.height || 118;
   }
   function iniciar() {
-    document.body.appendChild(img); document.body.appendChild(burb);
+    document.body.appendChild(ghost); document.body.appendChild(img); document.body.appendChild(burb);
     img.src = url('caja2'); st.pose = 'caja2'; medir(); window.addEventListener('resize', medir);
     ['sec/cam_02', 'sec/cam_03', 'sec/cam_04', 'sec/cam_05', 'sec/cam_06', 'sec/cam_07', 'sec/cam_08', 'sec/cam_09', 'sec/cam_10', 'sec/cam_11', 'posa', 'camina1', 'camina2', 'paso', 'corre', 'salta1', 'salta2', 'agazapa', 'sentado', 'sentado_ok', 'dormido', 'borde', 'cuelga', 'trepa', 'susto', 'mareo', 'muestra', 'ok', 'enamora', 'cuerda1', 'cuerda2', 'caja1', 'caja2', 'desliza', 'escalera1', 'escalera2', 'piensa', 'rasca', 'busca', 'ladea', 'anota']
       .forEach(function (n) { var i = new Image(); i.src = url(n); });
