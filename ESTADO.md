@@ -351,3 +351,7 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Desfile v8: la diagonal ahora sigue hasta salir por arriba (antes desaparecia a medio camino); los patitos se pueden agarrar, arrastrar y soltar (vuelven al camino y siguen).
 - SAM v13: puente entre poses APAGADO (causaba un tiron rapido de lado a lado al cambiar de pose). Para suavizar se usaran fotogramas intermedios reales, no fantasmas. sw v105.
 - Login: fondo suave de boulevard (calle, edificios, arboles, farolas) en lineas rosa muy tenues: docs/fondo-boulevard.svg, capa .login__fondo en index.html (opacity .13). Para quitarlo: borrar el div login__fondo. sw v106.
+
+## 1-dic (PC1, 22:00) - toque a SAM, teclado, ritmo
+- SAM v14: un toque a SAM ya no agrega al carrito lo que hay detras (se traga el clic siguiente, touchend sin clic). Menos quieto: pausas 2-3 veces mas cortas y mas paseos/carreras/escaladas.
+- Teclado del celular: meta viewport con interactive-widget=overlays-content en las 4 paginas (el teclado se encima, ya no empuja la pantalla; Chrome/Android; iPhone ya no empujaba). sw v107.

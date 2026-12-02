@@ -196,7 +196,7 @@
     var ox = rnd(.15, .85), a = ancla(e, ox);
     if (!(await ir(a.x, a.y, Math.random() < .4 ? 'salto' : 'camina'))) return;
     actual = e; st.ox = ox;
-    var r = await reposo(e, ox, rnd(3500, 8000), una([['sentado'], ['sentado_ok', 'sentado'], ['sentado', 'sentado_ok']]));
+    var r = await reposo(e, ox, rnd(1800, 3800), una([['sentado'], ['sentado_ok', 'sentado'], ['sentado', 'sentado_ok']]));
     if (r === 'cayo') await caer();
     if (Math.random() < .22) dice();
   }
@@ -213,12 +213,12 @@
     if (!(await ir(a.x, a.y - 4, 'salto'))) return; actual = e;
     var r = await reposo(e, ox, 1700, ['cuelga']); if (r !== true) { if (r === 'cayo') await caer(); return; }
     pose('trepa'); if (!(await pausa(650))) return;
-    r = await reposo(e, ox, 2500, ['sentado_ok']); if (r === 'cayo') await caer();
+    r = await reposo(e, ox, 1300, ['sentado_ok']); if (r === 'cayo') await caer();
   }
   async function pasear() {
     var y = suelo(), x = rnd(80, innerWidth - 80);
     if (!(await ir(x, y, 'camina'))) return;
-    pose(una(['posa', 'piensa', 'rasca', 'busca', 'ladea'])); if (!(await pausa(rnd(1800, 3500)))) return;
+    pose(una(['posa', 'piensa', 'rasca', 'busca', 'ladea'])); if (!(await pausa(rnd(1200, 2200)))) return;
     if (Math.random() < .4) { pose('anota'); await pausa(2200); }
   }
   async function carrera() {
@@ -245,8 +245,8 @@
   }
   async function descansar() {
     var e = actual && document.body.contains(actual) ? actual : null;
-    if (e && ancla(e, st.ox).ok) { var r = await reposo(e, st.ox, rnd(6000, 12000), ['sentado']); if (r === 'cayo') await caer(); return; }
-    pose(una(['posa', 'piensa', 'busca'])); await pausa(rnd(4000, 8000));
+    if (e && ancla(e, st.ox).ok) { var r = await reposo(e, st.ox, rnd(2500, 5000), ['sentado']); if (r === 'cayo') await caer(); return; }
+    pose(una(['posa', 'piensa', 'busca'])); await pausa(rnd(2000, 4000));
   }
   // Z que suben, crecen y se desvanecen desde la cabeza mientras duerme (respiracion lenta, no solo texto)
   function zetas(g) {
@@ -295,7 +295,7 @@
   }
   async function entrada() { await cajita(); }
 
-  var ACCIONES = [[visitar, 4], [descansar, 4], [espiar, 1.5], [colgarse, 1.5], [pasear, 2], [carrera, .5], [cajita, .5], [escalada, .5]];
+  var ACCIONES = [[visitar, 4], [descansar, 1.5], [espiar, 1.5], [colgarse, 1.5], [pasear, 3], [carrera, 1], [cajita, .7], [escalada, 1]];
   function elegirAccion() {
     var tot = 0; ACCIONES.forEach(function (a) { tot += a[1]; }); var r = Math.random() * tot;
     for (var i = 0; i < ACCIONES.length; i++) { r -= ACCIONES[i][1]; if (r <= 0) return ACCIONES[i][0]; }
@@ -310,7 +310,7 @@
       try { await (st.primera ? elegirAccion()() : (st.primera = true, entrada())); } catch (_) { await esp(800); }
       var quieto = (performance.now() - st.act) / 1000;   // segundos sin que nadie toque nada
       if (quieto > 20 && Math.random() < Math.min(1, .25 + (quieto - 20) / 25)) { try { await dormir(); } catch (_) {} }
-      else await esp(rnd(2200, 6000));
+      else await esp(rnd(700, 2200));
     }
   }
 
@@ -380,6 +380,12 @@
     });
   }
   img.addEventListener('pointerup', suelta); img.addEventListener('pointercancel', suelta);
+  // Un toque a SAM nunca debe tocar lo que hay detras (p. ej. agregar al carrito): se traga el clic que sigue a su toque
+  var ultToque = 0;
+  img.addEventListener('pointerdown', function () { ultToque = performance.now(); }, true);
+  img.addEventListener('pointerup', function () { ultToque = performance.now(); }, true);
+  img.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('click', function (e) { if (e.target !== img && performance.now() - ultToque < 700) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   document.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch' || st.drag) return;
