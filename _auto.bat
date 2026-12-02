@@ -6,6 +6,7 @@ cd /d "%~dp0"
 if not exist logs mkdir logs
 set "AUTOLOG=logs\auto.log"
 set "ESTADO=logs\auto_estado.txt"
+>"logs\auto_vivo.txt" echo %date% %time%
 
 REM 1) Otra ejecucion en curso (candado fresco, menos de 15 minutos)
 if exist "logs\auto.lock" (
