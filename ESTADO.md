@@ -346,3 +346,8 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 - Nuevo documentacion/MANUAL_PROYECTO.md (base provisional: marcar [VERIFICAR]) y documentacion/IDENTIDAD_CORPORATIVA.md (propuestas de mision/vision/valores por aprobar). Nueva tools/coherencia.js (alertas de incoherencia: node tools/coherencia.js).
 - Siesta y patos que se asoman: ya apagados por PC2. sw v103. Pruebas: 141 pasaron.
 - Automatico: AUTO-INSTALAR.bat corre _auto.bat cada 5 min; _auto.bat ahora escribe logs\auto_vivo.txt (latido). Falta instalarlo en PC2.
+
+## 1-dic (PC1, 21:30) - correcciones de patos
+- Desfile v8: la diagonal ahora sigue hasta salir por arriba (antes desaparecia a medio camino); los patitos se pueden agarrar, arrastrar y soltar (vuelven al camino y siguen).
+- SAM v13: puente entre poses APAGADO (causaba un tiron rapido de lado a lado al cambiar de pose). Para suavizar se usaran fotogramas intermedios reales, no fantasmas. sw v105.
+- Login: fondo suave de boulevard (calle, edificios, arboles, farolas) en lineas rosa muy tenues: docs/fondo-boulevard.svg, capa .login__fondo en index.html (opacity .13). Para quitarlo: borrar el div login__fondo. sw v106.

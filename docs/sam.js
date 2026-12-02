@@ -61,13 +61,13 @@
   // para que no salte de una postura a otra de golpe. No se usa en los ciclos rápidos de caminar.
   var ghost = document.createElement('img');
   ghost.id = 'sam-f'; ghost.alt = ''; ghost.draggable = false; ghost.setAttribute('aria-hidden', 'true');
-  var CICLO = /^(sec\/cam_|camina|paso$|corre$|escalera|cuerda)/;
+  var CICLO = /^(sec\/cam_|camina|paso$|corre$|escalera|cuerda|agazapa|salta|desliza|trepa|susto|mareo)/;   // poses de movimiento: sin fantasma ni rebote (causaban espasmos en los saltos)
   var puente = { t: 0, p: '', fin: 0, dir: 1 };
   function pose(n) {
     if (st.pose === n) return;
     var ant = st.pose, ahora = performance.now();
     st.pose = n;
-    var ciclo = CICLO.test(ant) && CICLO.test(n);
+    var ciclo = true;   // 1-dic: puente apagado (el fantasma y el rebote se veian como un tiron al cambiar de pose)
     if (!ciclo && ant && ahora - puente.t > 160 && !img.classList.contains('sam--off') && ghost.parentNode && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       puente.t = ahora; puente.p = ant; puente.fin = ahora + 170; puente.dir = st.dir;
       ghost.src = url(ant);

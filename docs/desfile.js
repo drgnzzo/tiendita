@@ -39,15 +39,14 @@
       } };
     }
     if (t === 'diagonal') {   // sube o baja por un costado (nunca cruza el centro)
-      var izq = Math.random() < .5, x0 = izq ? -margen * .2 : W + margen * .2, x1 = izq ? W * .3 : W * .7, y0d = H - 4, y1d = H * .38;
+      var izq = Math.random() < .5, x0 = izq ? -margen * .2 : W + margen * .2, x1 = izq ? W * .3 : W * .7, y0d = H - 4, y1d = -H_MAMA * 1.4;
       var dx = x1 - x0, dy = y1d - y0d, L = Math.hypot(dx, dy) + margen * 2, ang = Math.atan2(dy, dx) * 180 / Math.PI, sube = Math.random() < .5;
-      var tilt = Math.max(-28, Math.min(28, (dx >= 0 ? ang : ang - 180)));
       return { t: t, len: L, at: function (s) {
         var u = (s - margen) / (L - margen * 2); if (!sube) u = 1 - u;
         var x = x0 + dx * u, y = y0d + dy * u;
         var avanza = sube ? (dx >= 0 ? 1 : -1) : (dx >= 0 ? -1 : 1);
         var g = avanza > 0 ? (Math.atan2(dy, dx) * 180 / Math.PI) : (Math.atan2(-dy, -dx) * 180 / Math.PI);
-        return [x, y, Math.max(-28, Math.min(28, g)), avanza];
+        return [x, y, Math.max(-40, Math.min(40, g)), avanza];
       } };
     }
     if (t === 'pared') {   // trepa o baja una pared lateral con los pies pegados al borde
@@ -62,6 +61,17 @@
     // techo: caminan colgados, con los pies en el borde de arriba
     return { t: t, len: W + margen * 2, at: function (s) { var x = dir > 0 ? -margen + s : W + margen - s; return [x, 2, 180, -f]; } };
   }
+  // Arrastrar y soltar: se puede agarrar un patito, moverlo por la pantalla y soltarlo; vuelve al camino y sigue
+  function agarrable(m) {
+    function aCapa(e) { var r = capa.getBoundingClientRect(), z = (r.width / (capa.offsetWidth || 1)) || 1; m.px = (e.clientX - r.left) / z; m.py = (e.clientY - r.top) / z; }
+    m.im.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); try { m.im.setPointerCapture(e.pointerId); } catch (_) {}
+      m.drag = true; m.hop = 0; m.im.style.cursor = 'grabbing'; aCapa(e);
+    });
+    m.im.addEventListener('pointermove', function (e) { if (m.drag) aCapa(e); });
+    function suelta() { if (!m.drag) return; m.drag = false; m.vuelta = performance.now(); m.sx = m.lx; m.sy = m.ly; m.im.style.cursor = 'grab'; }
+    m.im.addEventListener('pointerup', suelta); m.im.addEventListener('pointercancel', suelta);
+  }
   function cruzar() {
     if (document.hidden) return setTimeout(cruzar, 4000);
     var W = capa.offsetWidth || innerWidth, H = capa.offsetHeight || innerHeight, largo = SEP * NCRIAS + H_MAMA;
@@ -69,10 +79,11 @@
     for (var i = 0; i <= NCRIAS; i++) {
       var im = document.createElement('img'); im.alt = ''; im.draggable = false; im.src = cuadro(2);
       var h = i === 0 ? H_MAMA : H_CRIA;
-      im.style.cssText = 'position:absolute;left:0;top:0;height:' + h + 'px;width:auto;opacity:.92;will-change:transform;transform-origin:50% 100%;filter:drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 2px 3px rgba(40,0,20,.3))';
+      im.style.cssText = 'pointer-events:auto;cursor:grab;touch-action:none;position:absolute;left:0;top:0;height:' + h + 'px;width:auto;opacity:.92;will-change:transform;transform-origin:50% 100%;filter:drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 2px 3px rgba(40,0,20,.3))';
       im.style.visibility = 'hidden';
       capa.appendChild(im);
-      miembros.push({ h: h, w: h * RATIO, im: im, atras: i === 0 ? 0 : 64 + (i - 1) * SEP + azar(-6, 6), fase: azar(0, 6), cria: i > 0, pose: '', off: 0, hop: 0, ult: 0 });
+      var mm = { h: h, w: h * RATIO, im: im, atras: i === 0 ? 0 : 64 + (i - 1) * SEP + azar(-6, 6), fase: azar(0, 6), cria: i > 0, pose: '', off: 0, hop: 0, ult: 0, drag: false, vuelta: 0, px: 0, py: 0, lx: 0, ly: 0 };
+      miembros.push(mm); agarrable(mm);
     }
     var t0 = performance.now();
     (function f(t) {
@@ -84,11 +95,18 @@
         var paso = s / (m.h * 3 / 10);
         var pose = 2 + (((Math.floor(paso + m.fase * 1.7)) % 10) + 10) % 10;
         var rc = m.im.getBoundingClientRect();
-        if (punt.vivo && !m.hop && t - m.ult > 1400 && Math.abs(punt.x - (rc.left + rc.width / 2)) < rc.width * .9 && Math.abs(punt.y - (rc.top + rc.height / 2)) < rc.height * .9) { m.hop = t; m.ult = t; }
+        if (punt.vivo && !m.drag && !m.vuelta && !m.hop && t - m.ult > 1400 && Math.abs(punt.x - (rc.left + rc.width / 2)) < rc.width * .9 && Math.abs(punt.y - (rc.top + rc.height / 2)) < rc.height * .9) { m.hop = t; m.ult = t; }
         var salto = 0;
         if (m.hop) { var kk = (t - m.hop) / 520; if (kk >= 1) m.hop = 0; else { salto = Math.sin(kk * Math.PI) * (m.cria ? 26 : 16); pose = 'susto'; } }
+        if (m.drag) { x = m.px; y = m.py + m.h * .5; ang = 0; salto = 0; pose = 'susto'; m.ult = t; }
+        else if (m.vuelta) {
+          var kv = (t - m.vuelta) / 450;
+          if (kv >= 1) m.vuelta = 0;
+          else { var e2 = 1 - (1 - kv) * (1 - kv); x = m.sx + (x - m.sx) * e2; y = m.sy + (y - m.sy) * e2; ang *= e2; salto = Math.sin(kv * Math.PI) * 24; pose = 'susto'; }
+        }
+        m.lx = x; m.ly = y;
         if (pose !== m.pose) { m.pose = pose; m.im.src = pose === 'susto' ? './mascota/susto.webp' : cuadro(pose); }
-        var dentro = sLider - m.atras > 0 && sLider - m.atras < cam.len;
+        var dentro = m.drag || m.vuelta || (sLider - m.atras > 0 && sLider - m.atras < cam.len);
         m.im.style.visibility = dentro ? 'visible' : 'hidden';
         // los dibujos miran a la derecha: se voltean si caminan hacia el otro lado; el giro deja los pies en el borde o en la curva
         m.im.style.transform = 'translate(' + (x - m.w / 2).toFixed(1) + 'px,' + (y - m.h).toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg) translateY(' + (-salto).toFixed(1) + 'px) scaleX(' + flip + ')';
