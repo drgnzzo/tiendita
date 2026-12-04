@@ -1961,3 +1961,6 @@ html, body { overflow-x: hidden; overflow-wrap: break-word; }
   .tile__pie { padding: 8px 8px 8px 10px; gap: 6px; }
   .tile__nombre { font-size: 13px; }
 }
+
+/* 4-dic: el boton del chat tambien a la izquierda en pantalla grande (no tapa el "+" de las tarjetas ni "Ver carrito") */
+@media (min-width: 1024px) { .bot-fab { right: auto !important; left: 20px !important; width: 56px !important; height: 56px !important; } }
