@@ -1931,3 +1931,11 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 img, svg, canvas { -webkit-user-drag: none; user-drag: none; user-select: none; -webkit-user-select: none; }
 ::selection { background: transparent; }
 input::selection, textarea::selection { background: rgba(31,117,152,.25); }
+
+/* ===== Ajustes 4-dic: pato de la tarjeta completo (sobre las categorias) y boton del chat que no tapa el "+" ===== */
+#franja.franja-cuenta { z-index: 3; }
+@media (max-width: 700px) { .catalogo-top > #franja { margin-top: 62px; } }
+@media (max-width: 1023px) {
+  .bot-fab { right: auto !important; left: 12px !important; width: 56px !important; height: 56px !important; opacity: .95; }
+  .bot-fab svg { width: 26px !important; height: 26px !important; }
+}

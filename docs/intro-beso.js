@@ -48,14 +48,14 @@
     if (r && r.width > 20) {
       var icx = (r.left + r.width / 2) / z, icy = (r.top + r.height / 2) / z;
       alto = Math.max(110, Math.min(r.height / z * 1.05, 190)); ancho = alto * RATIO;
-      izq = icx - ancho * 0.36; arr = icy - alto * 0.52;
+      izq = icx - ancho * 0.48; arr = icy - alto * 0.50;
     } else {
       alto = Math.max(120, Math.min(H * 0.26, 190)); ancho = alto * RATIO;
       izq = (W - ancho) / 2; arr = (H - alto) / 2 - H * 0.03;
     }
     var duck = document.createElement('img');
     duck.alt = ''; duck.draggable = false; duck.src = cuadro(1);
-    duck.style.cssText = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;height:' + alto + 'px;width:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(40,0,20,.35))';
+    duck.style.cssText = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;height:' + alto + 'px;width:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(40,0,20,.35));-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 99%);mask-image:linear-gradient(to right,#000 90%,transparent 99%)';
     capa.appendChild(duck);
     duck.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
 
