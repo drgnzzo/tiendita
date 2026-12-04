@@ -42,3 +42,7 @@
 - styles v67/66 y diamante v65: el pato de la tarjeta "Hola" queda por encima de las categorias (z-index y mas espacio en celular); el boton del chat pasa a la izquierda y mas chico en celular para no tapar el "+".
 - sw.js v108. extras.js (ambiente) y siesta.js siguen apagados; los patos que se asomaban eran el de la tarjeta (cortado) y el cache.
 - Pendiente: fotos mal puestas (Oreo, Canelitas, Yogurt Alpura, Papas Sabritas) las sube el usuario en Editar producto; ok foto, ok compartir, chat.
+
+- 4-dic 13:40 PC2 (revision completa): sintaxis de todos los .js y de los scripts de las paginas, archivos referenciados y desborde horizontal revisados en 320/360/390/768/1280 px con datos de ejemplo: sin errores ni scroll lateral. Publicado 10:33 (GitHub 13a8ed5a40, Apps Script @102): regla sin barras de desplazamiento, filtros en varias filas, sw v109.
+- 4-dic 13:45 PC2: ajustes para pantallas angostas (styles v69 / diamante v67, sw v110): buscador a 16 px (sin zoom en iPhone), encabezado compacto bajo 380 px (se oculta la palabra TIENDITA, "Salir" ya no se corta), boton "+" y nombre mas chicos bajo 380 px. En carpeta, sin publicar. Fotos de Oreo, Canelitas, Sabritas y Alpura ya corregidas en la hoja.
+- Nota: no se borro nada; las entradas anteriores siguen arriba.

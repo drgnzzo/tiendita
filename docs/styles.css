@@ -1950,3 +1950,13 @@ html, body { overflow-x: hidden; overflow-wrap: break-word; }
 .otra-vez__lista > * { width: auto !important; min-width: 0; }
 .led__pista { overflow: hidden !important; }
 .page > .app-main, .hoja__cuerpo { scrollbar-width: none !important; }
+
+/* ===== 4-dic: ajustes de pantallas angostas (320-380 px) ===== */
+#search, .search-bar input { font-size: 16px !important; }
+.chip { min-height: 38px; }
+@media (max-width: 379px) {
+  .app-header__name { display: none; }
+  .tile__mas { width: 38px; height: 38px; }
+  .tile__pie { padding: 8px 8px 8px 10px; gap: 6px; }
+  .tile__nombre { font-size: 13px; }
+}
