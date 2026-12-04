@@ -1,7 +1,8 @@
 import { api, newReqId } from './api.js';
 import { S, puede } from './state.js';
-import { on as onUnico, TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados } from './views-extra.js?v=2';
+import { on as onUnico, TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados } from './views-extra.js?v=3';
 import { html, raw, mount, on, $, $$, reiniciarRaiz, toast, ocupado, abrirHoja, confirmar, money, moneyShort, campo, errorCaja, vacio, copiarTexto, esc, glifo } from './ui.js';
+import { conDia, diaCorto, diaMes } from './fechas.js?v=1';
 
 const TITULOS = {
   resumen: ['Resumen', 'cómo va la tiendita'], inventario: ['Productos', 'lo que hay en el estante'], cobros: ['Cobros', 'quién debe y cuánto'],
@@ -83,7 +84,7 @@ async function vResumen(c) {
       <section>
         <h2>Ventas de la semana</h2>
         <div class="barras" role="img" aria-label="Ventas por día">
-          ${r.dias.map((d) => html`<div><b class="num">${d.monto ? moneyShort(d.monto) : ''}</b><i style="height:${Math.round((d.monto / max) * 84)}px"></i><span>${d.etiqueta}</span></div>`)}
+          ${r.dias.map((d) => html`<div><b class="num">${d.monto ? moneyShort(d.monto) : ''}</b><i style="height:${Math.round((d.monto / max) * 84)}px"></i><span><em>${diaCorto(d.etiqueta)}</em>${d.etiqueta}</span></div>`)}
         </div>
         <p class="suave num">Ganancia estimada de 30 días: <strong>${money(r.ganancia30)}</strong> sobre ${money(r.ventas30)} vendidos.</p>
       </section>
@@ -113,7 +114,7 @@ async function vResumen(c) {
         <h2>Lo que piden</h2>
         ${r.sugerencias.length === 0 ? vacio('Sin mensajes todavía') : r.sugerencias.slice(0, 5).map((s) => html`
           <div class="renglon">
-            <div>${s.mensaje}<br><small>${s.correo} · ${s.fecha}</small></div>
+            <div>${s.mensaje}<br><small>${s.correo} · ${conDia(s.fecha)}</small></div>
             <span class="sello ${s.tipo === 'queja' ? 'sello--rojo' : ''}">${s.tipo}</span>
           </div>`)}
       </section>
@@ -247,7 +248,7 @@ function listaMovimientos(movs) {
   const clase = { ENTRADA: 'sello--ok', VENTA: '', AJUSTE: 'sello--rojo', CONTEO: 'sello--tinta', CORTE: 'sello--tinta', INICIAL: '' };
   return html`${movs.map((m) => html`
     <div class="renglon">
-      <div><strong>${m.producto}</strong><br><small>${m.fecha}${m.usuario ? ' · ' + m.usuario : ''}${m.notas ? ' · ' + m.notas : ''}${m.proveedor ? ' · ' + m.proveedor : ''}</small></div>
+      <div><strong>${m.producto}</strong><br><small>${conDia(m.fecha)}${m.usuario ? ' · ' + m.usuario : ''}${m.notas ? ' · ' + m.notas : ''}${m.proveedor ? ' · ' + m.proveedor : ''}</small></div>
       <div style="text-align:right"><span class="sello ${clase[m.tipo] || ''}">${m.tipo}</span><br>
         <strong class="num">${m.cantidad > 0 ? '+' : ''}${m.cantidad}</strong> <small class="num">→ ${m.stockDespues}</small></div>
     </div>`)}`;
@@ -463,7 +464,7 @@ async function vCobros(c) {
       <section>
         <h2>Pagos recientes</h2>
         ${r.pagos.length === 0 ? vacio('Aún no hay pagos registrados') : r.pagos.map((p) => html`
-          <div class="renglon"><div>${p.correo}<br><small>${p.fecha} · ${p.metodo}${p.recibidoPor ? ' · recibió ' + p.recibidoPor.split('@')[0] : ''}</small></div>
+          <div class="renglon"><div>${p.correo}<br><small>${conDia(p.fecha)} · ${p.metodo}${p.recibidoPor ? ' · recibió ' + p.recibidoPor.split('@')[0] : ''}</small></div>
             <div class="num"><strong>${money(p.monto)}</strong></div></div>`)}
       </section>
     </div>`);
@@ -488,12 +489,12 @@ async function abrirDesglose({ correo, nombre }) {
     <h3>Compras sin pagar</h3>
     ${r.dias.length === 0 ? vacio('Sin compras pendientes') : r.dias.map((d) => html`
       <div class="desglose-dia">
-        <div class="renglon"><div><strong>${d.fecha}</strong></div><div class="num"><strong>${money(d.total)}</strong></div></div>
+        <div class="renglon"><div><strong>${conDia(d.fecha)}</strong></div><div class="num"><strong>${money(d.total)}</strong></div></div>
         ${d.items.map((i) => html`<div class="desglose-item"><span>${i.cantidad} × ${i.producto}</span><span class="num">${money(i.monto)}</span></div>`)}
       </div>`)}
     <h3>Pagos recientes</h3>
     ${r.pagos.length === 0 ? vacio('Aún no hay pagos') : r.pagos.map((p) => html`
-      <div class="renglon"><div>${p.fecha}<br><small>${p.metodo}</small></div><div class="num"><strong>${money(p.monto)}</strong></div></div>`)}`);
+      <div class="renglon"><div>${conDia(p.fecha)}<br><small>${p.metodo}</small></div><div class="num"><strong>${money(p.monto)}</strong></div></div>`)}`);
 }
 
 function abrirCobro({ correo, nombre, deuda }) {
@@ -743,7 +744,7 @@ async function vReportes(c) {
     <section class="bloque" style="margin-bottom:32px">
       <h2>Ventas por día</h2>
       <div class="barras barras--mes" role="img" aria-label="Ventas por día del mes">
-        ${r.porDia.map((m, i) => html`<div title="Día ${i + 1}: ${money(m)}"><i style="height:${Math.round((m / max) * 100)}px"></i><span>${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ''}</span></div>`)}
+        ${r.porDia.map((m, i) => html`<div title="${diaMes(r.mes, i + 1)}: ${money(m)}"><i style="height:${Math.round((m / max) * 100)}px"></i><span>${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ''}</span></div>`)}
       </div>
     </section>
     <div class="dos-col">
@@ -776,7 +777,7 @@ async function vReportes(c) {
           <section>
             <h2>Cada compra</h2>
             ${r.compras.detalle.map((g) => html`
-              <div class="renglon"><div>${g.fecha} · ${g.proveedor}<br><small>${g.lineas.map((l) => l.piezas + ' × ' + l.producto).join(', ')}</small></div><div class="num"><strong>${money(g.total)}</strong></div></div>`)}
+              <div class="renglon"><div>${conDia(g.fecha)} · ${g.proveedor}<br><small>${g.lineas.map((l) => l.piezas + ' × ' + l.producto).join(', ')}</small></div><div class="num"><strong>${money(g.total)}</strong></div></div>`)}
           </section>
         </div>`}
     </section>
@@ -954,7 +955,7 @@ async function vCorte(c) {
     ${r.cortes.length === 0 ? vacio('Aún no hay conteos', 'Cuando hagas el primero, aquí verás lo que faltó y a quién se le cobró.') : r.cortes.map((k) => html`
       <div class="fila-admin">
         <div>
-          <div class="fila-admin__nombre">${k.fecha} ${k.pendientePiezas > 0 ? html`<span class="sello sello--rojo">Por repartir ${k.pendientePiezas}</span>` : html`<span class="sello sello--ok">Repartido</span>`}</div>
+          <div class="fila-admin__nombre">${conDia(k.fecha)} ${k.pendientePiezas > 0 ? html`<span class="sello sello--rojo">Por repartir ${k.pendientePiezas}</span>` : html`<span class="sello sello--ok">Repartido</span>`}</div>
           <div class="fila-admin__meta num">Revisó ${k.revisados} · faltaron ${k.faltantePiezas} (${money(k.faltanteCosto)} al costo) · sobraron ${k.sobrantePiezas}</div>
         </div>
         <div class="fila-admin__acc"><button class="btn btn--suave btn--chico" data-a="ver-corte" data-id="${k.id}">Ver</button></div>
@@ -1041,7 +1042,7 @@ function abrirCorte(prods) {
 
 // Detalle de un corte: lo que faltó y a quién se le cobra.
 async function verCorte(k) {
-  const h = abrirHoja({ titulo: k.fecha || 'Corte', ancho: 'ancha', cuerpo: cargando() });
+  const h = abrirHoja({ titulo: conDia(k.fecha) || 'Corte', ancho: 'ancha', cuerpo: cargando() });
   let usuarios = null;
   let filasActuales = [];
   const pintar = async () => {

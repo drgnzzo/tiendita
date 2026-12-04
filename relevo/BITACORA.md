@@ -51,3 +51,9 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - Nota: no se borro nada; las entradas anteriores siguen arriba.
 - 4-dic 13:55 PC2: prueba tocando/clic en movil (390), tablet (820) y web (1366): categorias, agregar, buscar, carrito, chat y ir a Mi cuenta/Catalogo funcionan, sin errores. Unico detalle: en pantalla grande el boton del chat tapaba el + y Ver carrito; ahora tambien va a la izquierda (styles v69). Sin publicar.
 - 4-dic 16:10 PC2: pato del login (mascota/logo/l_01 a l_30): quitado el halo claro de la boca y de los bordes del pico en los 30 cuadros (solo ese halo; lengua, lentes y el resto igual). Originales siguen en el historial de Git. sw v111. En carpeta, sin publicar.
+
+## 4-dic 16:20 (PC2)
+- Pato del login: quitadas las líneas blancas de la boca y arriba del pico (30 cuadros). Listo en carpeta.
+- Panel y perfil: las fechas ahora traen el día (Lunes, Martes...). Ventas de la semana muestra Lun/Mar... arriba de cada fecha. Archivo nuevo admin/js/fechas.js.
+- Fondo Boulevard nuevo (fondo-boulevard-2.svg): más edificios, gente, coches, luna, estrellas, pájaros. Árboles y nubes con movimiento suave (se apaga si el aparato pide menos movimiento). El fondo viejo se conserva.
+- sw.js v112. Falta publicar con TIENDITA.bat.

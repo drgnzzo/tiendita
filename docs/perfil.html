@@ -10,8 +10,8 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./logo-192.png?v=2">
   <link rel="apple-touch-icon" href="./logo-180.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=69" data-tema-css="perla">
-  <link rel="stylesheet" href="./styles-diamante.css?v=67" data-tema-css="diamante" media="not all">
+  <link rel="stylesheet" href="./styles.css?v=68" data-tema-css="perla">
+  <link rel="stylesheet" href="./styles-diamante.css?v=66" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
 </head>
@@ -130,6 +130,7 @@
   <script src="./siesta.js?v=2" defer></script>
   <script src="./app.js?v=13"></script>
   <script>
+function diaDe(f){var m=/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(f||''));if(!m)return String(f||'');var d=new Date(+m[3],+m[2]-1,+m[1]);return ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]+' '+f;}
     const session = tiendita.requireSession();
     if (!session) throw new Error('redirigiendo');
 
@@ -198,7 +199,7 @@
         const det = (r.compras || []).length ? `
           <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Ver cada compra (${r.compras.length})</summary>
             <div style="margin-top:8px;display:grid;gap:6px">${r.compras.map(c => `
-              <div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${tiendita.esc(c.fechaMx)} · ${tiendita.esc(c.producto)}${c.cantidad > 1 ? ' × ' + c.cantidad : ''}</span><strong>${tiendita.pesosCorto(c.monto)}</strong></div>`).join('')}
+              <div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${tiendita.esc(diaDe(c.fechaMx))} · ${tiendita.esc(c.producto)}${c.cantidad > 1 ? ' × ' + c.cantidad : ''}</span><strong>${tiendita.pesosCorto(c.monto)}</strong></div>`).join('')}
             </div></details>` : '';
         return `
           <div class="card" style="margin:0 0 18px">
@@ -260,7 +261,7 @@
         <div class="history__item">
           <div style="flex:1;min-width:0">
             <div class="history__producto">${c.lineas.join(', ')}</div>
-            <div class="history__fecha">${c.fecha} · ${c.estatus}</div>
+            <div class="history__fecha">${diaDe(c.fecha)} · ${c.estatus}</div>
           </div>
           <div class="history__monto">${tiendita.pesos(c.total)}</div>
         </div>`).join('');

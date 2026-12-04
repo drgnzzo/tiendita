@@ -1,6 +1,7 @@
 // Herramientas del panel que se abren desde "Secciones": gastos, etiquetas, QR, combos, premios, agotados.
 import { api, newReqId } from './api.js';
 import { html, raw, mount, $, $$, toast, ocupado, confirmar, money, campo, errorCaja, vacio } from './ui.js';
+import { conDia } from './fechas.js?v=1';
 import { qrSvg, ean13Svg, eanNormalizar, eanInterno } from './codigos.js';
 
 export const TITULOS_EXTRA = {
@@ -59,7 +60,7 @@ export async function vGastos(c, mes) {
       <h2>Gastos de ${nombreMes(r.mes)}</h2>
       ${r.gastos.length === 0 ? vacio('Todavía no hay gastos este mes.') : r.gastos.map((g) => html`
         <div class="fila-admin">
-          <div><div class="fila-admin__nombre">${g.concepto}</div><div class="fila-admin__meta">${g.fecha}</div></div>
+          <div><div class="fila-admin__nombre">${g.concepto}</div><div class="fila-admin__meta">${conDia(g.fecha)}</div></div>
           <div class="fila-admin__acc"><strong>${money(g.monto)}</strong>${g.monto > 0 ? html`<button class="btn btn--suave btn--chico" data-anular="${g.id}">Anular</button>` : ''}</div>
         </div>`)}
       <p class="suave">La ganancia real es lo vendido menos lo que costaron los productos (con el costo actual de cada uno) y menos los gastos.</p>

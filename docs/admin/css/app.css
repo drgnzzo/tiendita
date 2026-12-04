@@ -598,3 +598,7 @@ html, body { overflow-x: hidden; overflow-wrap: break-word; }
 .subnav { flex-wrap: wrap !important; overflow: visible !important; margin: 0 0 14px !important; padding: 0 !important; }
 .subnav a, .subnav .subnav__aparte { flex: 0 0 auto !important; }
 .corte-act__lista { max-height: none !important; overflow: visible !important; }
+
+/* Barras de la semana: dia de la semana arriba de la fecha */
+.barras span em { display: block; font-style: normal; font-weight: 800; color: var(--texto); line-height: 1.2; }
+.barras span { text-align: center; line-height: 1.25; }

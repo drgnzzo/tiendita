@@ -3,11 +3,12 @@
  * Tolerante a fallos: si un asset falla, no rompe el install.
  */
 
-const CACHE_VERSION = 'tiendita-v111';
+const CACHE_VERSION = 'tiendita-v112';
 const ASSETS = [
   './',
   './index.html',
   './fondo-boulevard.svg?v=1',
+  './fondo-boulevard-2.svg?v=1',
   './catalogo.html',
   './perfil.html',
   './admin.html',
