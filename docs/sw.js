@@ -3,7 +3,7 @@
  * Tolerante a fallos: si un asset falla, no rompe el install.
  */
 
-const CACHE_VERSION = 'tiendita-v108';
+const CACHE_VERSION = 'tiendita-v109';
 const ASSETS = [
   './',
   './index.html',

@@ -1938,3 +1938,15 @@ input::selection, textarea::selection { background: rgba(194,24,91,.25); }
   .bot-fab { right: auto !important; left: 12px !important; width: 56px !important; height: 56px !important; opacity: .95; }
   .bot-fab svg { width: 26px !important; height: 26px !important; }
 }
+
+/* ===== 4-dic: sin barras de desplazamiento y todo a la vista (democratizacion de la informacion) =====
+   Los filtros y listas se acomodan en varias filas en vez de deslizarse de lado; las barras no aparecen nunca; el texto largo baja de renglon. */
+html, body { overflow-x: hidden; overflow-wrap: break-word; }
+*, *::before, *::after { scrollbar-width: none !important; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+.catalogo-top > #filtros, .filtros-cat, .catalogo__filtros { flex-wrap: wrap !important; overflow: visible !important; max-width: none !important; justify-content: center !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+.catalogo-top > #filtros .chip, .filtros-cat .chip { flex: 0 0 auto; }
+.otra-vez__lista { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; overflow: visible !important; padding: 4px 0 10px; }
+.otra-vez__lista > * { width: auto !important; min-width: 0; }
+.led__pista { overflow: hidden !important; }
+.page > .app-main, .hoja__cuerpo { scrollbar-width: none !important; }

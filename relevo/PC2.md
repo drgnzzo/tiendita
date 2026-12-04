@@ -18,3 +18,27 @@
 - Claude no puede correr git ni terminal en PC2: el commit lo hace el paso "Guardar" de TIENDITA.bat.
 - Si un comando de Git deja un .lock, moverlo a otro nombre dentro de .git, no borrarlo.
 - Cuidado: los archivos del proyecto usan saltos de línea de Windows (CRLF); conservarlos al editar.
+
+## 26-nov
+- Panel admin (archivar, pestañas En venta/Archivados, reportes) aplicado a mano sobre el parche de PC1; se mantuvo "Piezas existentes". Arreglo de TIENDITA.bat (copia temporal). Falta correr TIENDITA.bat.
+
+## 27-nov (cierre en PC2)
+- Falta correr TIENDITA.bat en PC2 para publicar catalogo v27, admin css v24 y sw v45. Luego en PC1: correr TIENDITA.bat primero (baja todo) y leer relevo/BITACORA.md.
+- En la hoja: TIENDITA > Inventario > Saldo inicial (una vez), Verificar stock, y luego Productos > Contar inventario.
+
+
+## 1-dic (PC2) - ojo, lee esto
+- Login sin teclado automatico; la intro del beso tapa el login hasta terminar y lo muestra con fundido (intro-beso v8). Sin patos que se asoman (extras.js ambiente apagado) ni siesta (apagada). Tocar a SAM mientras habla abre el chat (sam v10). Ventana Editar producto del admin centrada (admin css v40/v38). Chat: sin costo, nada de Claude.
+- NUEVO reporte especial por cliente: hoja "Reportes_Cliente" (Correo, Titulo, SKUs, Activo), se crea sola con la fila de victor.walmart.04@gmail.com (COC-PET y CON-PET). El perfil muestra lo que se llevo desde la ultima vez que su cuenta llego a cero (un Pago que deja la deuda en 0 lo reinicia). Codigo en Codigo.gs (_reportesClienteDe, apiPerfil.reportes), docs/perfil.html (renderReportes), 139 pruebas pasan. Para otra persona: agregar fila en la hoja.
+- sw.js tiendita-v101.
+- Accidente: la bitacora (relevo/BITACORA.md) se pisó con una copia vieja del 27-nov en la carpeta de PC2. Se restaura con RESTAURAR-BITACORA.bat (git checkout HEAD) ANTES de correr TIENDITA.bat. Si la bitacora ya trae entradas del 28 al 30-nov, esta bien.
+- Ojo PC1: sus versiones nuevas (pato-inicio v13, extras v9, sam v9, titulo v3) no estaban en GitHub; correr TIENDITA.bat en PC1 antes de tocar index.html, extras.js y sam.js.
+- 1-dic 13:25 PC2: reporte de Victor en perfil.html ahora resta: deuda actual - piezas de las dos Coca Pet 355 a precio de venta = deuda real (solo informativo, no toca la cuenta). Nuevo en el admin: Editar producto muestra "Corte actual" (lo vendido que aun no se cobra, por persona) con la accion prod.corte (solo lectura; admin y operador). views-admin.js?v=25, admin css v41/v39, sw tiendita-v102, 141 pruebas pasan. En carpeta, SIN publicar: correr RESTAURAR-BITACORA.bat y luego TIENDITA.bat.
+- 1-dic 16:25: lo anterior YA esta publicado (TIENDITA.bat 14:24, GitHub 980c73a810, Apps Script @91). La bitacora ya se restauro.
+
+## 4-dic (PC2) - correcciones desde el iPhone
+- intro-beso.js v9: el pato del beso queda centrado sobre el logo (antes ~70 px a la derecha) y el borde derecho del cuadro se desvanece para que el corazon no se vea cortado.
+- index.html: la contrasena (campo oculto) ahora va deshabilitada y sin autocompletar hasta que se necesita; asi iOS ya no muestra el aviso de contrasenas al cargar. No hay focus() al cargar.
+- styles v67/66 y diamante v65: el pato de la tarjeta "Hola" queda por encima de las categorias (z-index y mas espacio en celular); el boton del chat pasa a la izquierda y mas chico en celular para no tapar el "+".
+- sw.js v108. extras.js (ambiente) y siesta.js siguen apagados; los patos que se asomaban eran el de la tarjeta (cortado) y el cache.
+- Pendiente: fotos mal puestas (Oreo, Canelitas, Yogurt Alpura, Papas Sabritas) las sube el usuario en Editar producto; ok foto, ok compartir, chat.
