@@ -485,7 +485,7 @@ async function abrirDesglose({ correo, nombre }) {
   const r = await api('cobros.detalle', { correo });
   if (!r.ok) { mount(h.cuerpo, errorCaja(r.error)); return; }
   mount(h.cuerpo, html`
-    <div class="destacada"><strong class="num">${money(r.deuda)}</strong><span>Debe hoy · límite ${money(r.limite)}</span></div>
+    <div class="destacada"><strong class="num" style="margin-right:8px">${money(r.deuda != null ? r.deuda : r.sumaPendiente)}</strong><span>Debe hoy${r.limite != null ? ' · límite ' + money(r.limite) : ''}</span></div>
     <h3>Compras sin pagar</h3>
     ${r.dias.length === 0 ? vacio('Sin compras pendientes') : r.dias.map((d) => html`
       <div class="desglose-dia">

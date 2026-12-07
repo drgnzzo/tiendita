@@ -57,3 +57,6 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - Panel y perfil: las fechas ahora traen el día (Lunes, Martes...). Ventas de la semana muestra Lun/Mar... arriba de cada fecha. Archivo nuevo admin/js/fechas.js.
 - Fondo Boulevard nuevo (fondo-boulevard-2.svg): más edificios, gente, coches, luna, estrellas, pájaros. Árboles y nubes con movimiento suave (se apaga si el aparato pide menos movimiento). El fondo viejo se conserva.
 - sw.js v112. Falta publicar con TIENDITA.bat.
+
+## 7-dic 15:40 (PC2)
+- Arreglo: la ventana "Cuenta de X" (Cobros) mostraba $0.00 y límite $0.00 aunque debía. Causa: apiCobrosDetalle leía u.deuda/u.limite pero obtenerUsuario devuelve deudaAcumulada/limiteCredito. Ahora usa esos campos (solo lectura, no toca la lógica de cobro ni de Victor). El panel además cae a la suma de compras sin pagar si falta la deuda, y separa el monto del texto. views-admin v27, sw v113. Falta publicar con TIENDITA.bat (sube Apps Script y GitHub).

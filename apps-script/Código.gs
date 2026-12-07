@@ -2428,7 +2428,7 @@ function apiCobrosDetalle(p) {
   }
   orden.sort().reverse();
   const lista = orden.map(k => dias[k]);
-  return { ok: true, correo: correo, nombre: u.nombre || correo.split('@')[0], deuda: u.deuda, limite: u.limite,
+  return { ok: true, correo: correo, nombre: u.nombre || correo.split('@')[0], deuda: u.deudaAcumulada, limite: u.limiteCredito,
            dias: lista, sumaPendiente: _round2(lista.reduce((a, d) => a + d.total, 0)), pagos: _pagosDe(correo, 10) };
 }
 
