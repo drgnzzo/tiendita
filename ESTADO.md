@@ -355,3 +355,6 @@ Apps Script real (menús, listas desplegables, Session), GitHub Pages.
 ## 1-dic (PC1, 22:00) - toque a SAM, teclado, ritmo
 - SAM v14: un toque a SAM ya no agrega al carrito lo que hay detras (se traga el clic siguiente, touchend sin clic). Menos quieto: pausas 2-3 veces mas cortas y mas paseos/carreras/escaladas.
 - Teclado del celular: meta viewport con interactive-widget=overlays-content en las 4 paginas (el teclado se encima, ya no empuja la pantalla; Chrome/Android; iPhone ya no empujaba). sw v107.
+
+## 6-dic (PC1) - la automatica tambien baja
+- _auto.bat ahora hace git fetch cada vuelta y, si GitHub trae cambios de otra PC (ATRAS>0), corre TIENDITA.bat subir (que baja y une). Antes solo subia cambios locales.

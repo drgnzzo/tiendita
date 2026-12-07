@@ -23,14 +23,17 @@ set "CAMBIOS=0"
 for /f %%N in ('git status --porcelain 2^>nul ^| find /c /v ""') do set "CAMBIOS=%%N"
 set "ADELANTE=0"
 for /f %%N in ('git rev-list --count origin/main..HEAD 2^>nul') do set "ADELANTE=%%N"
-if "!CAMBIOS!"=="0" if "!ADELANTE!"=="0" exit /b 0
+git fetch -q origin main >nul 2>&1
+set "ATRAS=0"
+for /f %%N in ('git rev-list --count HEAD..origin/main 2^>nul') do set "ATRAS=%%N"
+if "!CAMBIOS!"=="0" if "!ADELANTE!"=="0" if "!ATRAS!"=="0" exit /b 0
 REM 4) Alguien guardo un archivo hace menos de 60 segundos: espera a la siguiente vuelta
 powershell -NoProfile -Command "$r=Get-ChildItem -Recurse -File -Include *.js,*.html,*.css,*.gs,*.md,*.json docs,apps-script,tests,relevo,ESTADO.md -ErrorAction SilentlyContinue | Where-Object { ((Get-Date)-$_.LastWriteTime).TotalSeconds -lt 60 }; if($r){exit 1}else{exit 0}"
 if errorlevel 1 exit /b 0
 REM 5) Si ya fallo con exactamente este estado, no reintentar hasta que algo cambie
 set "HUELLA="
 for /f %%H in ('git rev-parse HEAD 2^>nul') do set "HUELLA=%%H"
-set "HUELLA=!HUELLA!-!CAMBIOS!-!ADELANTE!"
+set "HUELLA=!HUELLA!-!CAMBIOS!-!ADELANTE!-!ATRAS!"
 if exist "logs\auto_fallo.txt" (
   set /p PREVIA=<"logs\auto_fallo.txt"
   if "!PREVIA!"=="!HUELLA!" exit /b 0
