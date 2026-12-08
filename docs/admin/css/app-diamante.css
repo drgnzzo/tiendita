@@ -595,3 +595,8 @@ details.ayuda { background: rgba(255,255,255,.6); }
 /* Barras de la semana: dia de la semana arriba de la fecha */
 .barras span em { display: block; font-style: normal; font-weight: 800; color: var(--texto); line-height: 1.2; }
 .barras span { text-align: center; line-height: 1.25; }
+
+/* Categorías del producto: se tocan, no hay que escribirlas */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cat-chip { min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--borde); background: #fff; color: var(--texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cat-chip.on { background: var(--g-hero); border-color: transparent; color: #fff; }

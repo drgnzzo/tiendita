@@ -60,3 +60,6 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 
 ## 7-dic 15:40 (PC2)
 - Arreglo: la ventana "Cuenta de X" (Cobros) mostraba $0.00 y límite $0.00 aunque debía. Causa: apiCobrosDetalle leía u.deuda/u.limite pero obtenerUsuario devuelve deudaAcumulada/limiteCredito. Ahora usa esos campos (solo lectura, no toca la lógica de cobro ni de Victor). El panel además cae a la suma de compras sin pagar si falta la deuda, y separa el monto del texto. views-admin v27, sw v113. Falta publicar con TIENDITA.bat (sube Apps Script y GitHub).
+
+## 7-dic 16:10 (PC2)
+- Producto nuevo/editar: las categorías ya no están en un desplegable escondido; salen como botones debajo del campo (se toca una, o se escribe una nueva). views-admin v28, css admin +1, sw v114. Falta publicar con TIENDITA.bat.

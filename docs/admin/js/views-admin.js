@@ -561,7 +561,7 @@ function formProducto(p, cats, alGuardar) {
         <div class="fila-campos">
           ${campo({ id: 'pr-nombre', etiqueta: 'Nombre', valor: p.nombre, attrs: 'maxlength="80" autocomplete="off"' })}
           <div class="campo"><label for="pr-cat">Categoría</label>
-            <input id="pr-cat" list="lista-cat" value="${p.categoria}" maxlength="30" autocomplete="off" placeholder="Bebidas, Dulces, Snacks…"><datalist id="lista-cat">${cats.map((x) => html`<option value="${x}">`)}</datalist></div>
+            <input id="pr-cat" value="${p.categoria}" maxlength="30" autocomplete="off" placeholder="Toca una o escribe una nueva">${cats.length ? html`<div class="cat-chips" id="pr-cats" role="group" aria-label="Categorías que ya existen">${cats.map((x) => html`<button type="button" class="cat-chip${x === p.categoria ? ' on' : ''}" data-cat="${x}">${x}</button>`)}</div>` : ''}</div>
         </div>
         <div class="fila-campos fila-campos--3">
           ${campo({ id: 'pr-precio', etiqueta: 'Precio de venta', tipo: 'number', valor: p.precio, attrs: 'inputmode="decimal" min="0.5" step="0.5"' })}
@@ -590,6 +590,9 @@ function formProducto(p, cats, alGuardar) {
       </form>`
   });
   if (!nuevo && p.sku) pintarCorteProducto(h, p.sku);
+  const catIn = $('#pr-cat', h.el), catBox = $('#pr-cats', h.el);
+  const marcarCat = () => { if (catBox) $$('.cat-chip', catBox).forEach((c) => c.classList.toggle('on', c.dataset.cat.toLowerCase() === catIn.value.trim().toLowerCase())); };
+  if (catBox) { catBox.addEventListener('click', (e) => { const c = e.target.closest('.cat-chip'); if (!c) return; catIn.value = c.dataset.cat; marcarCat(); }); catIn.addEventListener('input', marcarCat); }
   const ar = $('[data-archivo]', h.el);
   if (ar) ar.addEventListener('click', async () => { if (await cambiarArchivo(p, p.activo)) h.cerrar(); });
   $('#pr-subir', h.el).addEventListener('click', () => $('#pr-archivo', h.el).click());
