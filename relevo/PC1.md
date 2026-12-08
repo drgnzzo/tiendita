@@ -13,3 +13,8 @@
 
 ## Como continuar
 Leer ESTADO.md, relevo/BITACORA.md y relevo/PC2.md. No hace falta correr TIENDITA.bat a mano si la automatica esta activa; si no, correrlo primero.
+
+## 7-dic noche (PC1) - Chat de SAM sin IA de pago (catalogo.html)
+- Atajos tocables bajo el chat: Cuanto debo, Cuanto me alcanza, Que hay de <2 categorias>, Lo mas barato. Reglas locales (sin servidor): 'que hay de botanas/snacks/bebidas...' y 'lo mas barato' se contestan con los productos en venta; lo demas sigue yendo a procesarBot.
+- Abrir y cerrar suave (desvanecido 0.2 s), Esc cierra. Estilos en un <style> dentro de catalogo.html (no se toco styles.css).
+- NO se subio sw (PC2 tiene sw v114 sin publicar; evitar choque). PC2: al unir, subir CACHE_VERSION si hace falta. No se toco ESTADO.md por la misma razon.

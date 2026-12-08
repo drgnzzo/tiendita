@@ -14,6 +14,16 @@
   <link rel="stylesheet" href="./styles-diamante.css?v=67" data-tema-css="diamante" media="not all">
   <script src="./app-movil.js?v=1"></script>
   <script src="./tema.js?v=3"></script>
+  <style>
+    .bot-panel.is-visible { animation: bot-entra .22s ease-out; }
+    .bot-panel.is-cerrando { animation: bot-sale .18s ease-in forwards; }
+    @keyframes bot-entra { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes bot-sale { to { opacity: 0; transform: translateY(16px) scale(.97); } }
+    .bot-atajos { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; justify-content: center; }
+    .bot-atajo { border: 1.5px solid var(--negro, #222); background: transparent; color: inherit; border-radius: 999px; padding: 7px 12px; font: 600 13px/1.2 inherit; cursor: pointer; min-height: 36px; }
+    .bot-atajo:active { transform: scale(.96); }
+    @media (prefers-reduced-motion: reduce) { .bot-panel.is-visible, .bot-panel.is-cerrando { animation: none; } }
+  </style>
 </head>
 <body>
 
@@ -158,6 +168,7 @@
     <div id="botLog" class="bot-panel__log">
       <div class="bot-msg bot-msg--bot">Hola, pregúntame "¿cuánto debo?" o "¿hay coca?". Escribe "ayuda" para ver más.</div>
     </div>
+    <div id="botAtajos" class="bot-atajos"></div>
     <form id="botForm" class="bot-panel__form" onsubmit="return false">
       <input id="botInput" type="text" placeholder="Escribe..." autocomplete="off">
       <button type="submit" aria-label="Enviar">→</button>
@@ -806,14 +817,62 @@
       clearTimeout(botPoseT);
       if (volverEn) botPoseT = setTimeout(() => botPose('asomado'), volverEn);
     }
+    let botCierreT = 0;
     function botAbrir(si) {
-      elBotPanel.classList.toggle('is-visible', si);
+      clearTimeout(botCierreT);
       document.body.classList.toggle('bot-abierto', si);
-      if (si) { botPose('saluda', 2200); elBotInput.focus(); }
+      if (si) {
+        elBotPanel.classList.remove('is-cerrando');
+        elBotPanel.classList.add('is-visible');
+        botAtajosPintar();
+        botPose('saluda', 2200); elBotInput.focus();
+      } else if (elBotPanel.classList.contains('is-visible')) {   // se cierra con un desvanecido corto
+        elBotPanel.classList.add('is-cerrando');
+        botCierreT = setTimeout(() => elBotPanel.classList.remove('is-visible', 'is-cerrando'), 180);
+      }
     }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && elBotPanel.classList.contains('is-visible')) botAbrir(false); });
     elBotFab.addEventListener('click', () => botAbrir(!elBotPanel.classList.contains('is-visible')));
     elBotClose.addEventListener('click', () => botAbrir(false));
     elBotInput.addEventListener('input', () => botPose(elBotInput.value.trim() ? 'lupa' : 'asomado'));
+
+    // ---- Reglas del chat en codigo (sin IA, sin costo): categorias y lo mas barato se contestan aqui ----
+    const botNz = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const BOT_SIN = { botana: 'snack', botanas: 'snack', papas: 'snack', refresco: 'bebida', refrescos: 'bebida', agua: 'bebida', galleta: 'dulce', galletas: 'dulce', golosina: 'dulce', golosinas: 'dulce' };
+    const botDinero = n => '$' + Number(n || 0).toFixed(2).replace(/\.00$/, '');
+    function botLista(lista) {
+      const ver = lista.slice(0, 6).map(p => p.nombre + ' ' + botDinero(p.precio)).join(', ');
+      return ver + (lista.length > 6 ? ' y ' + (lista.length - 6) + ' mas' : '');
+    }
+    function botLocal(q) {
+      const n = botNz(q);
+      if (/(mas|más) (barat|economic)|barat[oa]s?\b|economic[oa]s?\b/.test(n) || /\bmas barat/.test(n)) {
+        const l = productos.slice().sort((a, b) => a.precio - b.precio).slice(0, 3);
+        return l.length ? 'Lo mas barato: ' + botLista(l) + '.' : null;
+      }
+      const pal = n.split(/[^a-z0-9]+/).filter(Boolean);
+      const cats = Array.from(new Set(productos.map(p => p.categoria || 'Otros')));
+      for (const c of cats) {
+        const cn = botNz(c), raiz = cn.replace(/(es|s)$/, '');
+        const hit = pal.some(w => w === cn || w === raiz || w.replace(/(es|s)$/, '') === raiz || (BOT_SIN[w] && cn.includes(BOT_SIN[w])));
+        if (hit && pal.length <= 7) {
+          const l = productos.filter(p => (p.categoria || 'Otros') === c);
+          if (l.length) return 'En ' + c + ' hay: ' + botLista(l) + '.';
+        }
+      }
+      return null;
+    }
+    function botAtajosPintar() {
+      const el = document.getElementById('botAtajos');
+      if (!el || el.dataset.listo === String(productos.length)) return;
+      const cats = Array.from(new Set(productos.map(p => p.categoria || 'Otros'))).slice(0, 2);
+      const q = ['¿Cuánto debo?', '¿Cuánto me alcanza?'].concat(cats.map(c => '¿Qué hay de ' + c.toLowerCase() + '?'), ['Lo más barato']);
+      el.innerHTML = q.map(t => '<button type="button" class="bot-atajo">' + tiendita.esc(t) + '</button>').join('');
+      el.dataset.listo = String(productos.length);
+    }
+    document.getElementById('botAtajos').addEventListener('click', (e) => {
+      const b = e.target.closest('.bot-atajo'); if (b) window.tiendita_preguntar(b.textContent);
+    });
 
     function agregarBotMsg(texto, tipo) {
       const div = document.createElement('div');
@@ -829,6 +888,8 @@
       if (!q) return;
       agregarBotMsg(q, 'user');
       elBotInput.value = '';
+      const loc = botLocal(q);
+      if (loc) { agregarBotMsg(loc, 'bot'); botPose('pulgar', 3500); return; }
       botPose('duda');
       const res = await api.bot(session.correo, q);
       agregarBotMsg(res.respuesta || (res.error || '...'), 'bot');
