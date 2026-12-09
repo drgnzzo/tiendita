@@ -63,3 +63,10 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 
 ## 7-dic 16:10 (PC2)
 - Producto nuevo/editar: las categorías ya no están en un desplegable escondido; salen como botones debajo del campo (se toca una, o se escribe una nueva). views-admin v28, css admin +1, sw v114. Falta publicar con TIENDITA.bat.
+
+
+## 8-dic noche (PC2) - Combos + fondo ciudad v3
+- Combos: nueva seccion Combos en el admin (toca productos, pone cantidades, nombre y precio automaticos). Cantidad del combo = la del producto con menos stock; si uno se agota, el combo sale Agotado. Fotos: collage de las fotos individuales de cada producto. Cliente ve collage, Agotado o Quedan N. Codigo.gs: _combosPublicos devuelve quedan/disponible/items con imagen (hay que desplegar Apps Script).
+- Fondo: fondo-boulevard-3.svg (animado) y -quieto.svg (reduce-motion). Login lo usa; catalogo, perfil y admin con html::before muy tenue. Marco discreto en .tile__arte.
+- sw.js v115; styles ?v=70, extras ?v=10, admin css 45/43, main 19, views-admin 29, views-extra 4.
+- Pendiente: probar con datos reales en iPhone; node tests/run.js; relevo PC1.

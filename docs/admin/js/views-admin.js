@@ -1,6 +1,6 @@
 import { api, newReqId } from './api.js';
 import { S, puede } from './state.js';
-import { on as onUnico, TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados } from './views-extra.js?v=3';
+import { on as onUnico, TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados } from './views-extra.js?v=4';
 import { html, raw, mount, on, $, $$, reiniciarRaiz, toast, ocupado, abrirHoja, confirmar, money, moneyShort, campo, errorCaja, vacio, copiarTexto, esc, glifo } from './ui.js';
 import { conDia, diaCorto, diaMes } from './fechas.js?v=1';
 

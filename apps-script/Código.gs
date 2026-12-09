@@ -3397,14 +3397,16 @@ function _combosPublicos() {
   const prods = {};
   listarProductos().forEach(p => { prods[p.sku] = p; });
   return _combos().filter(c => c.activo).map(c => {
-    let normal = 0, ok = c.items.length > 0;
+    let normal = 0, quedan = c.items.length ? 999 : 0;
     const items = c.items.map(ci => {
       const p = prods[ci.sku];
-      if (!p || p.stock < ci.cantidad) ok = false;
+      // Regla del combo: alcanzan tantos combos como el producto que menos alcance; si falta uno, se agota todo.
+      quedan = Math.min(quedan, p ? Math.floor((p.stock || 0) / ci.cantidad) : 0);
       if (p) normal += p.precio * ci.cantidad;
-      return { sku: ci.sku, nombre: p ? p.nombre : ci.sku, cantidad: ci.cantidad };
+      return { sku: ci.sku, nombre: p ? p.nombre : ci.sku, cantidad: ci.cantidad, imagen: p ? (p.imagenUrl || '') : '' };
     });
-    return { id: c.id, nombre: c.nombre, precio: c.precio, normal: _round2(normal), disponible: ok, items: items };
+    quedan = Math.max(0, quedan);
+    return { id: c.id, nombre: c.nombre, precio: c.precio, normal: _round2(normal), disponible: quedan >= 1, quedan: quedan, items: items };
   });
 }
 

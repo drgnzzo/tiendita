@@ -596,7 +596,64 @@ details.ayuda { background: rgba(255,255,255,.6); }
 .barras span em { display: block; font-style: normal; font-weight: 800; color: var(--texto); line-height: 1.2; }
 .barras span { text-align: center; line-height: 1.25; }
 
-/* Categorías del producto: se tocan, no hay que escribirlas */
-.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.cat-chip { min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--borde); background: #fff; color: var(--texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.cat-chip.on { background: var(--g-hero); border-color: transparent; color: #fff; }
+/* ===== Foto de combo: las fotos de cada producto juntas en abanico ===== */
+.coll { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, #fff 0%, #FFF0F5 100%); }
+.coll__it { position: absolute; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; background: #fff; border: 2px solid #fff; border-radius: 14px; box-shadow: 0 5px 14px rgba(120, 20, 60, .22); overflow: hidden; }
+.coll__it img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.coll__it b { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #C2185B; background: #FFD3E0; }
+.coll__it i { position: absolute; right: 4px; bottom: 4px; font-style: normal; font-size: 12px; font-weight: 800; line-height: 1.4; background: #C2185B; color: #fff; border-radius: 999px; padding: 0 7px; }
+.coll--1 .coll__it { width: 60%; left: 20%; top: 10%; }
+.coll--2 .coll__it { width: 52%; top: 14%; }
+.coll--2 .coll__it:nth-child(1) { left: 5%; transform: rotate(-7deg); }
+.coll--2 .coll__it:nth-child(2) { right: 5%; transform: rotate(7deg); }
+.coll--3 .coll__it { width: 44%; top: 22%; }
+.coll--3 .coll__it:nth-child(1) { left: 3%; transform: rotate(-8deg); }
+.coll--3 .coll__it:nth-child(2) { left: 28%; top: 8%; width: 48%; z-index: 2; }
+.coll--3 .coll__it:nth-child(3) { right: 3%; transform: rotate(8deg); }
+.coll--4 .coll__it, .coll--5 .coll__it, .coll--6 .coll__it { width: 31%; }
+.coll--4 .coll__it { width: 36%; }
+.coll--4 .coll__it:nth-child(1) { left: 12%; top: 5%; transform: rotate(-4deg); }
+.coll--4 .coll__it:nth-child(2) { left: 52%; top: 5%; transform: rotate(4deg); }
+.coll--4 .coll__it:nth-child(3) { left: 12%; top: 50%; transform: rotate(3deg); }
+.coll--4 .coll__it:nth-child(4) { left: 52%; top: 50%; transform: rotate(-3deg); }
+.coll--5 .coll__it:nth-child(1), .coll--6 .coll__it:nth-child(1) { left: 3%; top: 6%; transform: rotate(-4deg); }
+.coll--5 .coll__it:nth-child(2), .coll--6 .coll__it:nth-child(2) { left: 35%; top: 6%; transform: rotate(2deg); }
+.coll--5 .coll__it:nth-child(3), .coll--6 .coll__it:nth-child(3) { left: 67%; top: 6%; transform: rotate(4deg); }
+.coll--5 .coll__it:nth-child(4) { left: 18%; top: 52%; transform: rotate(3deg); }
+.coll--5 .coll__it:nth-child(5) { left: 51%; top: 52%; transform: rotate(-3deg); }
+.coll--6 .coll__it:nth-child(4) { left: 3%; top: 52%; transform: rotate(3deg); }
+.coll--6 .coll__it:nth-child(5) { left: 35%; top: 52%; transform: rotate(-2deg); }
+.coll--6 .coll__it:nth-child(6) { left: 67%; top: 52%; transform: rotate(-4deg); }
+
+/* ===== Combos del panel: se arman tocando productos ===== */
+.cb-estado { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin-bottom: 14px; border-radius: 14px; border: 2px solid var(--borde); flex-wrap: wrap; }
+.cb-estado--on { border-color: #4FB477; }
+.cb-estado--off { border-color: #E58AA3; }
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin: 12px 0; }
+.cb-tile { position: relative; display: flex; flex-direction: column; border: 2px solid var(--borde); border-radius: 16px; overflow: hidden; background: var(--g-card); }
+.cb-tile[hidden] { display: none; }
+.cb-tile.on { border-color: #E4007C; box-shadow: 0 0 0 3px rgba(228, 0, 124, .25); }
+.cb-tile__main { display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+.cb-tile__foto { display: block; width: 100%; aspect-ratio: 1; background: #fff; }
+.cb-tile__foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cb-tile__foto b { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 28px; color: #C2185B; background: #FFD3E0; }
+.cb-tile__nom { padding: 0 8px; font-size: 13px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cb-tile__meta { padding: 0 8px; font-size: 12px; opacity: .8; }
+.cb-tile__ctl { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 6px 6px; }
+.cb-tile__ctl button { width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--borde); background: transparent; color: inherit; font-size: 20px; font-weight: 800; cursor: pointer; }
+.cb-tile.on .cb-tile__ctl button[data-mas] { background: #E4007C; border-color: #E4007C; color: #fff; }
+.cb-tile__ctl b { font-size: 18px; min-width: 1.5ch; text-align: center; }
+.cb-resumen { display: flex; gap: 14px; align-items: center; padding: 12px; margin-bottom: 12px; border: 2px dashed var(--borde); border-radius: 16px; flex-wrap: wrap; }
+.cb-resumen__foto { width: 150px; flex: none; }
+.cb-resumen__txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 180px; font-size: 14px; }
+.cb-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.cb-card { display: flex; gap: 12px; padding: 10px; border: 2px solid var(--borde); border-radius: 16px; background: var(--g-card); align-items: flex-start; }
+.cb-card--agotado { opacity: .75; }
+.cb-card__foto { width: 110px; flex: none; }
+.cb-card__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+@media (max-width: 420px) { .cb-resumen__foto { width: 120px; } .cb-card__foto { width: 92px; } }
+
+/* fondo ciudad v3 (lineas finas animadas) */
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.075;filter:invert(1);background:url(../../fondo-boulevard-3.svg?v=1) center bottom/cover no-repeat}
+@media (prefers-reduced-motion:reduce){html::before{background-image:url(../../fondo-boulevard-3-quieto.svg?v=1)}}
+@media (max-width:700px){html::before{opacity:.06}}

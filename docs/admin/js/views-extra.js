@@ -2,6 +2,7 @@
 import { api, newReqId } from './api.js';
 import { html, raw, mount, $, $$, toast, ocupado, confirmar, money, campo, errorCaja, vacio } from './ui.js';
 import { conDia } from './fechas.js?v=1';
+import { collage, chica } from './collage.js?v=1';
 import { qrSvg, ean13Svg, eanNormalizar, eanInterno } from './codigos.js';
 
 export const TITULOS_EXTRA = {
@@ -16,7 +17,7 @@ export const SUBS_EXTRA = [
   { id: 'gastos', nombre: 'Gastos', permiso: 'gastos.lista', oculta: true },
   { id: 'etiquetas', nombre: 'Etiquetas', permiso: 'prod.guardar', oculta: true },
   { id: 'qr', nombre: 'QR', permiso: 'secciones.lista', oculta: true },
-  { id: 'combos', nombre: 'Combos', permiso: 'combos.lista', oculta: true },
+  { id: 'combos', nombre: 'Combos', permiso: 'combos.lista' },
   { id: 'premios', nombre: 'Premios', permiso: 'premios.lista', oculta: true },
   { id: 'agotados', nombre: 'Agotados', permiso: 'agotados.revisar', oculta: true }
 ];
@@ -184,29 +185,67 @@ export async function vEtiquetas(c) {
 }
 
 // ====================== COMBOS ======================
+// Se arma tocando productos con foto. Reglas: alcanzan tantos combos como el producto que menos alcance;
+// si se acaba uno de los productos, todo el combo se agota. La foto del combo junta las fotos de cada producto.
 export async function vCombos(c) {
   mount(c, cargando());
-  const [rc, rp] = await Promise.all([api('combos.lista'), api('inv.lista')]);
+  const [rc, rp, rs] = await Promise.all([api('combos.lista'), api('inv.lista'), api('secciones.lista')]);
   if (!rc.ok || !rp.ok) { mount(c, errorCaja((rc.ok ? rp : rc).error)); return; }
   const prods = rp.productos.filter((p) => p.activo !== false).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const por = {}; prods.forEach((p) => { por[p.sku] = p; });
+  const sec = rs && rs.ok ? rs.secciones.find((x) => x.clave === 'combos') : null;
   const normal = (items) => items.reduce((a, i) => a + ((por[i.sku] || {}).precio || 0) * i.cantidad, 0);
-  const opciones = (sel) => prods.map((p) => html`<option value="${p.sku}" ${p.sku === sel ? raw('selected') : ''}>${p.nombre} (${money(p.precio)})</option>`);
-  const fila = (i, it) => html`
-    <div class="fila-admin" data-fila="${i}" style="gap:8px">
-      <select class="input" data-sku style="flex:1;min-width:0"><option value="">Elige un producto</option>${opciones(it && it.sku)}</select>
-      <input class="input" data-cant type="number" min="1" max="10" value="${it ? it.cantidad : 1}" inputmode="numeric" style="width:84px" aria-label="Piezas">
+  const alcanzan = (items) => (items.length ? Math.min(...items.map((i) => { const p = por[i.sku]; return p ? Math.floor((p.stock || 0) / i.cantidad) : 0; })) : 0);
+  const quienLimita = (items) => { let m = null, q = Infinity; items.forEach((i) => { const p = por[i.sku]; const n = p ? Math.floor((p.stock || 0) / i.cantidad) : 0; if (n < q) { q = n; m = p ? p.nombre : i.sku; } }); return m; };
+  const mini = (items) => raw(collage(items.map((i) => ({ nombre: (por[i.sku] || {}).nombre || i.sku, cantidad: i.cantidad, img: (por[i.sku] || {}).imagenUrl }))));
+  const corto = (n) => String(n).split(/\s+/).slice(0, 2).join(' ');
+
+  const tile = (p) => html`
+    <div class="cb-tile" data-sku="${p.sku}" data-buscar="${(p.nombre + ' ' + (p.categoria || '')).toLowerCase()}">
+      <button type="button" class="cb-tile__main" data-mas aria-label="Agregar ${p.nombre}">
+        <span class="cb-tile__foto">${p.imagenUrl ? raw('<img src="' + chica(p.imagenUrl).replace(/"/g, '') + '" alt="" loading="lazy" decoding="async">') : raw('<b>' + p.nombre.charAt(0).toUpperCase().replace(/[<>&]/g, '') + '</b>')}</span>
+        <span class="cb-tile__nom">${p.nombre}</span>
+        <span class="cb-tile__meta num">${money(p.precio)} · quedan ${p.stock}</span>
+      </button>
+      <div class="cb-tile__ctl"><button type="button" data-menos aria-label="Quitar uno">−</button><b class="num" data-n>0</b><button type="button" data-mas aria-label="Agregar uno">+</button></div>
     </div>`;
+
+  let e = null, sel = {}, nombreAuto = true;
+  const items = () => Object.keys(sel).filter((k) => sel[k] > 0 && por[k]).map((k) => ({ sku: k, cantidad: sel[k] }));
+  const actualizar = () => {
+    $$('.cb-tile', c).forEach((t) => { const n = sel[t.dataset.sku] || 0; t.classList.toggle('on', n > 0); $('[data-n]', t).textContent = n; });
+    const it = items(); const tot = normal(it);
+    const r = $('#cb-resumen', c);
+    if (!it.length) r.innerHTML = '<p class="suave" style="margin:0">Todavía no elegiste productos. Toca los de arriba.</p>';
+    else {
+      const q = alcanzan(it);
+      r.innerHTML = '<div class="cb-resumen__foto">' + collage(it.map((i) => ({ nombre: por[i.sku].nombre, cantidad: i.cantidad, img: por[i.sku].imagenUrl }))) + '</div>' +
+        '<div class="cb-resumen__txt"><b>' + it.map((i) => i.cantidad + ' × ' + por[i.sku].nombre.replace(/[<>&"]/g, '')).join(' + ') + '</b>' +
+        '<span>Por separado: ' + money(tot) + '</span><span>' + (q < 1 ? 'Ahorita no alcanza: falta ' + String(quienLimita(it)).replace(/[<>&"]/g, '') : 'Alcanzan ' + q + ' combo' + (q === 1 ? '' : 's')) + ' (manda el producto que menos alcance)</span>' +
+        '<span>Si se acaba uno de estos productos, todo el combo se agota.</span></div>';
+    }
+    if (nombreAuto) $('#cb-nombre', c).value = it.map((i) => corto(por[i.sku].nombre)).join(' + ').slice(0, 60);
+    const sug = Math.floor(tot * 0.9);
+    $('#cb-info', c).innerHTML = tot ? 'Por separado cuestan ' + money(tot) + '. El combo debe costar igual o menos. ' + (sug >= 1 && it.length >= 2 ? '<button type="button" class="btn btn--suave btn--chico" id="cb-sug">Poner ' + money(sug) + ' (10% menos)</button>' : '') : '';
+  };
   const pintar = (edit) => {
-    const e = edit || { id: '', nombre: '', precio: '', items: [null, null], activo: true };
+    e = edit || { id: '', nombre: '', precio: '', items: [], activo: true };
+    sel = {}; e.items.forEach((i) => { sel[i.sku] = i.cantidad; });
+    nombreAuto = !e.id;
     mount(c, html`
-      ${volver}
+      ${sec ? html`<section class="cb-estado ${sec.encendida ? 'cb-estado--on' : 'cb-estado--off'}">
+        <div><b>${sec.encendida ? 'Los combos están prendidos en la tienda' : 'Los combos están apagados: los clientes todavía no los ven'}</b></div>
+        <button class="btn btn--suave btn--chico" type="button" data-sec="${sec.encendida ? '0' : '1'}">${sec.encendida ? 'Apagar' : 'Prender'}</button>
+      </section>` : ''}
       <section>
         <h2>${e.id ? 'Editar combo' : 'Nuevo combo'}</h2>
-        <form id="form-combo">
-          ${campo({ id: 'cb-nombre', etiqueta: 'Nombre del combo', valor: e.nombre, attrs: 'maxlength="60" placeholder="Sopa y refresco" required' })}
-          <div id="cb-items">${e.items.map((it, i) => fila(i, it))}</div>
-          <p><button class="btn btn--suave btn--chico" type="button" id="cb-mas">Agregar otro producto</button></p>
+        <p class="suave">1. Toca los productos que lleva (cada toque suma una pieza). 2. Ponle precio. 3. Guarda.</p>
+        <input id="cb-buscar" class="input" type="search" placeholder="Buscar producto…" autocomplete="off" enterkeyhint="search">
+        <div class="cb-grid" id="cb-grid">${prods.map(tile)}</div>
+        <p class="suave" id="cb-nada" hidden>No hay productos con ese nombre.</p>
+        <form id="form-combo" class="cb-form">
+          <div class="cb-resumen" id="cb-resumen"></div>
+          ${campo({ id: 'cb-nombre', etiqueta: 'Nombre del combo', valor: e.nombre, attrs: 'maxlength="60" placeholder="Se arma solo, lo puedes cambiar" required' })}
           ${campo({ id: 'cb-precio', etiqueta: 'Precio del combo', tipo: 'number', valor: e.precio, attrs: 'inputmode="decimal" min="1" step="0.5" required' })}
           <p class="suave" id="cb-info"></p>
           <div id="cb-error"></div>
@@ -215,34 +254,64 @@ export async function vCombos(c) {
       </section>
       <section>
         <h2>Combos creados</h2>
-        ${rc.combos.length === 0 ? vacio('Todavía no hay combos.') : rc.combos.map((cb) => html`
-          <div class="fila-admin">
-            <div><div class="fila-admin__nombre">${cb.nombre} · ${money(cb.precio)}</div>
-              <div class="fila-admin__meta">${cb.items.map((i) => i.cantidad + ' × ' + ((por[i.sku] || {}).nombre || i.sku)).join(', ')} · por separado ${money(normal(cb.items))} · ${cb.activo ? 'a la venta' : 'oculto'}</div></div>
-            <div class="fila-admin__acc"><button class="btn btn--suave btn--chico" data-editar="${cb.id}">Editar</button><button class="btn btn--suave btn--chico" data-activo="${cb.id}">${cb.activo ? 'Ocultar' : 'Mostrar'}</button></div>
-          </div>`)}
+        ${rc.combos.length === 0 ? vacio('Todavía no hay combos.') : html`<div class="cb-lista">${rc.combos.map((cb) => { const q = alcanzan(cb.items); return html`
+          <article class="cb-card ${q < 1 ? 'cb-card--agotado' : ''}">
+            <div class="cb-card__foto">${mini(cb.items)}</div>
+            <div class="cb-card__txt">
+              <div class="fila-admin__nombre">${cb.nombre} · ${money(cb.precio)}</div>
+              <div class="fila-admin__meta">${cb.items.map((i) => i.cantidad + ' × ' + ((por[i.sku] || {}).nombre || i.sku)).join(' + ')}</div>
+              <div class="fila-admin__meta">Por separado ${money(normal(cb.items))} · ${q < 1 ? 'Agotado: se acabó ' + quienLimita(cb.items) : 'Alcanzan ' + q} · ${cb.activo ? 'a la venta' : 'oculto'}</div>
+              <div class="fila-admin__acc"><button class="btn btn--suave btn--chico" data-editar="${cb.id}">Editar</button><button class="btn btn--suave btn--chico" data-activo="${cb.id}">${cb.activo ? 'Ocultar' : 'Mostrar'}</button></div>
+            </div>
+          </article>`; })}</div>`}
       </section>`);
-    const leer = () => $$('[data-fila]', c).map((f) => ({ sku: $('[data-sku]', f).value, cantidad: Number($('[data-cant]', f).value) || 1 })).filter((x) => x.sku);
-    const info = () => { const t = normal(leer()); $('#cb-info', c).textContent = t ? 'Por separado cuestan ' + money(t) + '. El combo debe costar igual o menos.' : ''; };
-    $('#cb-items', c).addEventListener('input', info); info();
-    $('#cb-mas', c).addEventListener('click', () => { const n = $$('[data-fila]', c).length; if (n >= 6) return; $('#cb-items', c).insertAdjacentHTML('beforeend', fila(n, null).s); });
+
+    actualizar();
+    $('#cb-nombre', c).addEventListener('input', () => { nombreAuto = false; });
+    $('#cb-buscar', c).addEventListener('input', (ev) => {
+      const q = ev.target.value.trim().toLowerCase(); let vis = 0;
+      $$('.cb-tile', c).forEach((t) => { const ok = !q || t.dataset.buscar.includes(q); t.hidden = !ok; if (ok) vis++; });
+      $('#cb-nada', c).hidden = vis > 0;
+    });
     const cancelar = $('#cb-cancelar', c); if (cancelar) cancelar.addEventListener('click', () => pintar());
     $('#form-combo', c).addEventListener('submit', async (ev) => {
       ev.preventDefault();
+      const it = items();
+      if (it.length < 2) { $('#cb-error', c).textContent = 'Elige al menos 2 productos distintos.'; return; }
       const btn = ev.submitter || $('button[type=submit]', c);
-      const res = await ocupado(btn, 'Guardando…', () => api('combos.guardar', { id: e.id, nombre: $('#cb-nombre', c).value, precio: $('#cb-precio', c).value, items: leer(), activo: e.activo }));
+      const res = await ocupado(btn, 'Guardando…', () => api('combos.guardar', { id: e.id, nombre: $('#cb-nombre', c).value, precio: $('#cb-precio', c).value, items: it, activo: e.activo }));
       if (!res.ok) { $('#cb-error', c).textContent = res.error; return; }
       toast('Combo guardado.'); vCombos(c);
     });
   };
   pintar();
-  on(c, 'click', '[data-editar]', (b) => { const cb = rc.combos.find((x) => x.id === b.dataset.editar); if (cb) { pintar(cb); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
-  on(c, 'click', '[data-activo]', async (b) => {
-    const cb = rc.combos.find((x) => x.id === b.dataset.activo);
-    const res = await ocupado(b, 'Guardando…', () => api('combos.guardar', { id: cb.id, nombre: cb.nombre, precio: cb.precio, items: cb.items, activo: !cb.activo }));
-    if (!res.ok) { toast(res.error, 'error'); return; }
-    vCombos(c);
-  });
+  // Los clics se registran una sola vez por pantalla; siempre llaman a la versión más reciente (así no se duplican).
+  c.__cb = {
+    mas: (b) => { const k = b.closest('.cb-tile').dataset.sku; if (!sel[k] && items().length >= 6) { toast('Un combo lleva hasta 6 productos distintos.', 'error'); return; } sel[k] = Math.min(10, (sel[k] || 0) + 1); actualizar(); },
+    menos: (b) => { const k = b.closest('.cb-tile').dataset.sku; sel[k] = Math.max(0, (sel[k] || 0) - 1); actualizar(); },
+    sug: () => { $('#cb-precio', c).value = Math.floor(normal(items()) * 0.9); },
+    sec: async (b) => {
+      const res = await ocupado(b, 'Guardando…', () => api('secciones.cambiar', { clave: 'combos', encendida: b.dataset.sec === '1' }));
+      if (!res.ok) { toast(res.error, 'error'); return; }
+      vCombos(c);
+    },
+    editar: (b) => { const cb = rc.combos.find((x) => x.id === b.dataset.editar); if (cb) { pintar(cb); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
+    activo: async (b) => {
+      const cb = rc.combos.find((x) => x.id === b.dataset.activo);
+      const res = await ocupado(b, 'Guardando…', () => api('combos.guardar', { id: cb.id, nombre: cb.nombre, precio: cb.precio, items: cb.items, activo: !cb.activo }));
+      if (!res.ok) { toast(res.error, 'error'); return; }
+      vCombos(c);
+    }
+  };
+  if (!c.__cbOn) {
+    c.__cbOn = true;
+    on(c, 'click', '.cb-tile [data-mas]', (b) => c.__cb.mas(b));
+    on(c, 'click', '.cb-tile [data-menos]', (b) => c.__cb.menos(b));
+    on(c, 'click', '#cb-sug', () => c.__cb.sug());
+    on(c, 'click', '[data-sec]', (b) => c.__cb.sec(b));
+    on(c, 'click', '[data-editar]', (b) => c.__cb.editar(b));
+    on(c, 'click', '[data-activo]', (b) => c.__cb.activo(b));
+  }
 }
 
 // ====================== PREMIOS ======================

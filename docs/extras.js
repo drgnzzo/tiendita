@@ -105,21 +105,36 @@
     });
   }
 
+  // Foto de combo: junta las fotos de cada producto (sin crear imagenes nuevas)
+  function chica(u) { return String(u || '').replace(/w_(900|700),h_(900|700)/, 'w_320,h_320'); }
+  function collage(items) {
+    var l = (items || []).slice(0, 6);
+    if (!l.length) return '';
+    return '<div class="coll coll--' + l.length + '" aria-hidden="true">' + l.map(function (it) {
+      return '<span class="coll__it">' + (it.imagen ? '<img src="' + esc(chica(it.imagen)) + '" alt="" loading="lazy" decoding="async">'
+        : '<b>' + esc(String(it.nombre || '?').charAt(0).toUpperCase()) + '</b>') + (it.cantidad > 1 ? '<i>×' + it.cantidad + '</i>' : '') + '</span>';
+    }).join('') + '</div>';
+  }
+
   // ---------- Combos en el catalogo ----------
   function combos(secc, lista, alComprar) {
     var cont = document.getElementById('combosSec');
     if (cont) cont.remove();
     if (!secc || !secc.combos || !lista || !lista.length) return;
-    var visibles = lista.filter(function (c) { return c.disponible; });
+    var visibles = lista.filter(function (c) { return c && c.items && c.items.length; });
     if (!visibles.length) return;
     cont = el('<section id="combosSec" class="combos-sec"><h2 class="combos-sec__titulo">Combos</h2><div class="combos-sec__lista"></div></section>');
     cont.querySelector('.combos-sec__lista').innerHTML = visibles.map(function (c) {
       var ahorro = Math.max(0, (c.normal || 0) - c.precio);
-      return '<article class="combo-card"><div class="combo-card__nombre">' + esc(c.nombre) + '</div>' +
+      var agotado = !c.disponible;
+      return '<article class="combo-card' + (agotado ? ' combo-card--agotado' : '') + '">' + collage(c.items) +
+        '<div class="combo-card__nombre">' + esc(c.nombre) + '</div>' +
         '<div class="combo-card__items">' + c.items.map(function (i) { return i.cantidad + ' × ' + esc(i.nombre); }).join(' + ') + '</div>' +
         '<div class="combo-card__pie"><span class="combo-card__precio">' + tiendita.pesosCorto(c.precio) + '</span>' +
-        (ahorro > 0 ? '<span class="combo-card__ahorro">ahorras ' + tiendita.pesosCorto(ahorro) + '</span>' : '') +
-        '<button type="button" class="btn btn--primary btn--tiny" data-combo="' + esc(c.id) + '">Llevar combo</button></div></article>';
+        (ahorro > 0 && !agotado ? '<span class="combo-card__ahorro">ahorras ' + tiendita.pesosCorto(ahorro) + '</span>' : '') +
+        (agotado ? '<span class="combo-card__agotado">Agotado</span>'
+          : (c.quedan > 0 && c.quedan <= 3 ? '<span class="combo-card__quedan">Quedan ' + c.quedan + '</span>' : '') +
+            '<button type="button" class="btn btn--primary btn--tiny" data-combo="' + esc(c.id) + '">Llevar combo</button>') + '</div></article>';
     }).join('');
     var ref = document.getElementById('catalogo');
     ref.parentNode.insertBefore(cont, ref);
