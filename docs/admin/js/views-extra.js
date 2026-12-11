@@ -12,7 +12,7 @@ export const TITULOS_EXTRA = {
   combos: ['Combos', 'paquetes con precio especial'],
   premios: ['Premios', 'quién ya completó su tarjeta'],
   agotados: ['Agotados', 'archivar lo que ya no se vende'],
-  surtido: ['Surtido', 'tu lista de pedido lista para WhatsApp']
+  auditoria: ['Auditoría', 'lo que dice la app contra lo que hay']
 };
 export const SUBS_EXTRA = [
   { id: 'gastos', nombre: 'Gastos', permiso: 'gastos.lista', oculta: true },
@@ -21,7 +21,7 @@ export const SUBS_EXTRA = [
   { id: 'combos', nombre: 'Combos', permiso: 'combos.lista' },
   { id: 'premios', nombre: 'Premios', permiso: 'premios.lista', oculta: true },
   { id: 'agotados', nombre: 'Agotados', permiso: 'agotados.revisar', oculta: true },
-  { id: 'surtido', nombre: 'Surtido', permiso: 'inv.lista' }
+  { id: 'auditoria', nombre: 'Auditoría', permiso: 'inv.lista' }
 ];
 
 // Como "on", pero si la vista se dibuja otra vez reemplaza el escuchador en lugar de sumar otro.
@@ -366,10 +366,10 @@ export async function vAgotados(c, dias) {
 }
 
 
-// ====================== SURTIDO ======================
-// 1) Se ven todos los productos con lo que hay ahora y se anota cuánto pedir.  2) Confirmar o editar.
-// 3) Sale un mensaje listo para copiar o mandar por WhatsApp.
-export async function vSurtido(c) {
+// ====================== AUDITORIA ======================
+// Se ve lo que dice la app, se escribe lo que hay de verdad y sale cuanto falta o sobra (y cuanto vale).
+// No cambia el inventario: para ajustarlo se usa "Contar inventario".
+export async function vAuditoria(c) {
   mount(c, cargando());
   const r = await api('inv.lista');
   if (!r.ok) { mount(c, errorCaja(r.error)); return; }
@@ -377,89 +377,93 @@ export async function vSurtido(c) {
   const rango = (x) => { const i = ORDEN.indexOf(x); return i >= 0 ? i : ORDEN.length; };
   const prods = r.productos.filter((p) => p.activo !== false)
     .sort((a, b) => (rango(a.categoria) - rango(b.categoria)) || (a.categoria || '').localeCompare(b.categoria || '', 'es') || a.nombre.localeCompare(b.nombre, 'es'));
-  const pedir = {};            // sku -> cantidad a pedir
-  let paso = 'editar', nota = '', soloPedidos = false;
-  const hoy = () => new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
-  const lista = () => prods.filter((p) => (pedir[p.sku] || 0) > 0);
+  const KEY = 'tiendita.auditoria.borrador';
+  let real = {}; try { real = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { real = {}; }
+  const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(real)); } catch (e) { /* sin guardado */ } };
+  let paso = 'contar';
+  const dif = (p) => (real[p.sku] == null ? null : real[p.sku] - (p.stock || 0));
+  const contados = () => prods.filter((p) => real[p.sku] != null);
+  const faltan = () => prods.filter((p) => dif(p) < 0);
+  const sobran = () => prods.filter((p) => dif(p) > 0);
+  const suma = (arr, f) => arr.reduce((t, p) => t + f(p), 0);
+  const costoDe = (p) => Number(p.costo) || 0;
+  const tot = () => {
+    const f = faltan(), s = sobran();
+    return { pf: suma(f, (p) => -dif(p)), ps: suma(s, (p) => dif(p)), cf: suma(f, (p) => -dif(p) * costoDe(p)), vf: suma(f, (p) => -dif(p) * (Number(p.precio) || 0)) };
+  };
   const grupos = (arr) => { const g = []; arr.forEach((p) => { const k = p.categoria || 'Otros'; let x = g.find((y) => y.k === k); if (!x) { x = { k, items: [] }; g.push(x); } x.items.push(p); }); return g; };
-  const mensaje = () => {
-    const l = ['Pedido Tiendita de Adolfo - ' + hoy(), ''];
-    grupos(lista()).forEach((g) => { l.push(g.k.toUpperCase()); g.items.forEach((p) => l.push('- ' + p.nombre + ': ' + pedir[p.sku])); l.push(''); });
-    if (nota.trim()) l.push(nota.trim(), '');
-    l.push('Total: ' + lista().reduce((a, p) => a + pedir[p.sku], 0) + ' piezas en ' + lista().length + ' productos');
+  const etiqueta = (d) => (d == null ? '' : d === 0 ? 'igual' : (d > 0 ? '+' : '') + d);
+  const clase = (d) => 'sello' + (d == null ? '' : d === 0 ? ' sello--ok' : ' sello--rojo');
+  const resumenTxt = () => {
+    const t = tot(); const l = ['Auditoria Tiendita de Adolfo - ' + new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long' }), '',
+      'Contados ' + contados().length + ' de ' + prods.length + ' productos', ''];
+    if (faltan().length) { l.push('FALTAN'); faltan().forEach((p) => l.push('- ' + p.nombre + ': habia ' + (p.stock || 0) + ', hay ' + real[p.sku] + ' (faltan ' + (-dif(p)) + ')')); l.push(''); }
+    if (sobran().length) { l.push('SOBRAN'); sobran().forEach((p) => l.push('- ' + p.nombre + ': habia ' + (p.stock || 0) + ', hay ' + real[p.sku] + ' (sobran ' + dif(p) + ')')); l.push(''); }
+    l.push('Faltan ' + t.pf + ' piezas = ' + money(t.cf) + ' al costo (' + money(t.vf) + ' a precio de venta)');
+    if (t.ps) l.push('Sobran ' + t.ps + ' piezas');
     return l.join('\n');
   };
   const dibujar = () => {
-    if (paso === 'editar') {
-      const ver = soloPedidos ? prods.filter((p) => (pedir[p.sku] || 0) > 0) : prods;
+    if (paso === 'contar') {
+      const t = tot();
       mount(c, html`
-        ${volver}
-        <p class="suave">Aquí está todo lo que hay ahora. Escribe cuánto vas a pedir de cada cosa y toca Revisar pedido.</p>
+        <p class="suave">Aquí ves lo que dice la app. Escribe lo que hay de verdad y abajo ves cuánto falta o sobra. Esto no cambia el inventario. Lo que escribes se guarda en este teléfono mientras cuentas.</p>
         <div class="acciones">
-          <button class="btn btn--suave" id="su-sugerir">Sugerir los que quedan pocos</button>
-          <button class="btn btn--suave" id="su-limpiar">Borrar todo</button>
-          <button class="btn btn--suave" id="su-solo">${soloPedidos ? 'Ver todos' : 'Ver solo los que pido'}</button>
+          <button class="btn btn--suave" id="au-igual">Lo vacío está bien</button>
+          <button class="btn btn--suave" id="au-limpiar">Empezar de nuevo</button>
         </div>
-        ${grupos(ver).map((g) => html`
+        ${grupos(prods).map((g) => html`
           <h2 style="margin:16px 0 4px">${g.k}</h2>
           ${g.items.map((p) => html`
             <div class="fila-admin">
-              <div><div class="fila-admin__nombre">${p.nombre}</div>
-                <div class="fila-admin__meta">Hay ${p.stock || 0}${p.stock === 0 ? ' · agotado' : (p.stock <= p.stockMinimo ? ' · quedan pocos' : '')}</div></div>
-              <div class="fila-admin__acc"><input type="number" inputmode="numeric" min="0" max="999" data-sku="${p.sku}" value="${pedir[p.sku] || ''}" placeholder="0" aria-label="Pedir ${p.nombre}" style="width:76px;text-align:center;font-size:18px;padding:8px"></div>
+              <div><div class="fila-admin__nombre">${p.nombre}</div><div class="fila-admin__meta num">En la app: ${p.stock || 0}</div></div>
+              <div class="fila-admin__acc" style="display:flex;gap:8px;align-items:center">
+                <span class="${clase(dif(p))}" data-dif="${p.sku}">${etiqueta(dif(p))}</span>
+                <input type="number" inputmode="numeric" min="0" step="1" data-sku="${p.sku}" value="${real[p.sku] == null ? '' : real[p.sku]}" placeholder="—" aria-label="Cuántos hay de ${p.nombre}" style="width:76px;text-align:center;font-size:18px;padding:8px">
+              </div>
             </div>`)}`)}
         <div class="acciones" style="position:sticky;bottom:8px;margin-top:16px">
-          <button class="btn btn--rojo" id="su-revisar" style="flex:1">Revisar pedido (<span id="su-n">${lista().length}</span>)</button>
-        </div>`);
-    } else if (paso === 'confirmar') {
-      const l = lista();
-      mount(c, html`
-        ${volver}
-        <h2>Confirma tu pedido</h2>
-        ${l.length ? '' : html`<p class="suave">No has puesto nada. Toca Editar y anota cantidades.</p>`}
-        ${grupos(l).map((g) => html`<h3 style="margin:12px 0 4px">${g.k}</h3>${g.items.map((p) => html`<div class="fila-admin"><div class="fila-admin__nombre">${p.nombre}</div><div class="fila-admin__acc"><b>${pedir[p.sku]}</b> <span class="suave">(hay ${p.stock || 0})</span></div></div>`)}`)}
-        <label class="suave" for="su-nota" style="display:block;margin-top:12px">Nota para el proveedor (opcional)</label>
-        <input id="su-nota" type="text" value="${nota}" placeholder="Ej. paso el sábado" style="width:100%;padding:10px;font-size:16px">
-        <div class="acciones" style="margin-top:12px">
-          <button class="btn btn--suave" id="su-editar">Editar</button>
-          <button class="btn btn--rojo" id="su-confirmar" ${l.length ? '' : raw('disabled')}>Confirmar</button>
+          <button class="btn btn--rojo" id="au-ver" style="flex:1"><span id="au-res">Ver resultado · contados ${contados().length} de ${prods.length} · faltan ${t.pf}</span></button>
         </div>`);
     } else {
+      const t = tot(); const f = faltan(), s = sobran();
       mount(c, html`
-        ${volver}
-        <h2>Mensaje listo</h2>
-        <p class="suave">Cópialo y pégalo donde quieras, o ábrelo directo en WhatsApp.</p>
-        <textarea id="su-msg" rows="14" readonly style="width:100%;font-size:16px;padding:10px"></textarea>
+        <h2>Resultado</h2>
+        <p class="suave">Contaste ${contados().length} de ${prods.length} productos.</p>
+        <div class="fila-admin"><div><div class="fila-admin__nombre">Faltan ${t.pf} piezas</div>
+          <div class="fila-admin__meta num">${money(t.cf)} al costo · ${money(t.vf)} a precio de venta</div></div></div>
+        ${t.ps ? html`<div class="fila-admin"><div class="fila-admin__nombre">Sobran ${t.ps} piezas</div></div>` : ''}
+        ${f.length ? html`<h3 style="margin:12px 0 4px">Lo que falta</h3>${f.map((p) => html`<div class="fila-admin"><div><div class="fila-admin__nombre">${p.nombre}</div><div class="fila-admin__meta num">Había ${p.stock || 0}, hay ${real[p.sku]} · ${money(-dif(p) * costoDe(p))} al costo</div></div><div class="fila-admin__acc"><b>${dif(p)}</b></div></div>`)}` : html`<p class="suave">No falta nada de lo contado.</p>`}
+        ${s.length ? html`<h3 style="margin:12px 0 4px">Lo que sobra</h3>${s.map((p) => html`<div class="fila-admin"><div><div class="fila-admin__nombre">${p.nombre}</div><div class="fila-admin__meta num">Había ${p.stock || 0}, hay ${real[p.sku]}</div></div><div class="fila-admin__acc"><b>+${dif(p)}</b></div></div>`)}` : ''}
+        <textarea id="au-msg" rows="10" readonly style="width:100%;font-size:15px;padding:10px;margin-top:12px"></textarea>
         <div class="acciones" style="margin-top:12px">
-          <button class="btn btn--rojo" id="su-copiar">Copiar</button>
-          <a class="btn btn--suave" id="su-wa" target="_blank" rel="noopener">Abrir WhatsApp</a>
-          <button class="btn btn--suave" id="su-editar">Editar</button>
-        </div>`);
-      const t = mensaje();
-      $('#su-msg', c).value = t;
-      $('#su-wa', c).href = 'https://wa.me/?text=' + encodeURIComponent(t);
+          <button class="btn btn--suave" id="au-editar">Seguir contando</button>
+          <button class="btn btn--rojo" id="au-copiar">Copiar</button>
+          <a class="btn btn--suave" id="au-wa" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        <p class="suave" style="margin-top:12px">Para dejar el inventario igual a lo que contaste y repartir lo que faltó, usa <a href="#/admin/corte">Contar inventario</a>.</p>`);
+      const x = resumenTxt(); $('#au-msg', c).value = x; $('#au-wa', c).href = 'https://wa.me/?text=' + encodeURIComponent(x);
     }
   };
   dibujar();
   on(c, 'input', '[data-sku]', (i) => {
-    const n = Math.max(0, Math.min(999, parseInt(i.value, 10) || 0));
-    if (n) pedir[i.dataset.sku] = n; else delete pedir[i.dataset.sku];
-    const x = $('#su-n', c); if (x) x.textContent = lista().length;
+    const p = prods.find((q) => q.sku === i.dataset.sku); if (!p) return;
+    if (i.value === '') delete real[p.sku]; else real[p.sku] = Math.max(0, Math.floor(Number(i.value)) || 0);
+    guardar();
+    const tag = c.querySelector('[data-dif="' + p.sku + '"]'); if (tag) { tag.textContent = etiqueta(dif(p)); tag.className = clase(dif(p)); }
+    const b = $('#au-res', c); if (b) b.textContent = 'Ver resultado · contados ' + contados().length + ' de ' + prods.length + ' · faltan ' + tot().pf;
   });
-  on(c, 'click', '#su-sugerir', () => {
-    prods.forEach((p) => { if ((p.stock || 0) <= (p.stockMinimo || 0)) { const n = Math.max(1, (p.stockMinimo || 0) * 2 - (p.stock || 0)); pedir[p.sku] = n; } });
-    dibujar(); toast('Listo. Cambia lo que quieras.');
+  on(c, 'click', '#au-igual', () => { prods.forEach((p) => { if (real[p.sku] == null) real[p.sku] = p.stock || 0; }); guardar(); dibujar(); });
+  on(c, 'click', '#au-limpiar', async () => {
+    if (!(await confirmar({ titulo: 'Empezar de nuevo', mensaje: 'Se borra lo que llevas contado.', si: 'Borrar' }))) return;
+    real = {}; guardar(); dibujar();
   });
-  on(c, 'click', '#su-limpiar', () => { Object.keys(pedir).forEach((k) => delete pedir[k]); dibujar(); });
-  on(c, 'click', '#su-solo', () => { soloPedidos = !soloPedidos; dibujar(); });
-  on(c, 'click', '#su-revisar', () => { paso = 'confirmar'; dibujar(); window.scrollTo(0, 0); });
-  on(c, 'input', '#su-nota', (i) => { nota = i.value; });
-  on(c, 'click', '#su-editar', () => { paso = 'editar'; dibujar(); });
-  on(c, 'click', '#su-confirmar', () => { paso = 'mensaje'; dibujar(); window.scrollTo(0, 0); });
-  on(c, 'click', '#su-copiar', async () => {
-    const t = mensaje();
+  on(c, 'click', '#au-ver', () => { paso = 'resultado'; dibujar(); window.scrollTo(0, 0); });
+  on(c, 'click', '#au-editar', () => { paso = 'contar'; dibujar(); });
+  on(c, 'click', '#au-copiar', async () => {
+    const t = resumenTxt();
     try { await navigator.clipboard.writeText(t); }
-    catch (e) { const ta = $('#su-msg', c); ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0, 99999); document.execCommand('copy'); ta.setAttribute('readonly', ''); }
-    toast('Copiado. Pégalo en WhatsApp.');
+    catch (e) { const ta = $('#au-msg', c); ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0, 99999); document.execCommand('copy'); ta.setAttribute('readonly', ''); }
+    toast('Copiado.');
   });
 }

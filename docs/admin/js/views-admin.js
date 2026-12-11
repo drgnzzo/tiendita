@@ -1,6 +1,6 @@
 import { api, newReqId } from './api.js';
 import { S, puede } from './state.js';
-import { on as onUnico, TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados, vSurtido } from './views-extra.js?v=5';
+import { on as onUnico, TITULOS_EXTRA, SUBS_EXTRA, vGastos, vQr, vEtiquetas, vCombos, vPremios, vAgotados, vAuditoria } from './views-extra.js?v=6';
 import { html, raw, mount, on, $, $$, reiniciarRaiz, toast, ocupado, abrirHoja, confirmar, money, moneyShort, campo, errorCaja, vacio, copiarTexto, esc, glifo } from './ui.js';
 import { conDia, diaCorto, diaMes } from './fechas.js?v=1';
 
@@ -56,7 +56,7 @@ export async function renderAdmin(root, sub) {
     <div class="titulo"><h1>${(TITULOS[sub] || TITULOS.resumen)[0]}</h1><span>${(TITULOS[sub] || TITULOS.resumen)[1]}</span></div>
     <div id="admin-cuerpo"></div>`);
   const cuerpo = $('#admin-cuerpo', root);
-  const vistas = { resumen: vResumen, inventario: vInventario, productos: vInventario, cobros: vCobros, reportes: vReportes, corte: vCorte, usuarios: vUsuarios, secciones: vSecciones, gastos: vGastos, etiquetas: vEtiquetas, qr: vQr, combos: vCombos, premios: vPremios, agotados: vAgotados, surtido: vSurtido };
+  const vistas = { resumen: vResumen, inventario: vInventario, productos: vInventario, cobros: vCobros, reportes: vReportes, corte: vCorte, usuarios: vUsuarios, secciones: vSecciones, gastos: vGastos, etiquetas: vEtiquetas, qr: vQr, combos: vCombos, premios: vPremios, agotados: vAgotados, auditoria: vAuditoria };
   recargar = () => { cacheProds = null; precargar(); return renderAdmin($('#vista'), sub); };
   precargar();
   activarPlegado(root, cuerpo);

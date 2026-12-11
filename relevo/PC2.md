@@ -71,3 +71,7 @@
 
 ## 11-dic (PC2) - Surtido
 - Nueva seccion Surtido en el admin: lista todos los productos con lo que hay, se anota cuanto pedir (boton Sugerir para los que quedan pocos), Revisar/Editar/Confirmar y sale mensaje para Copiar o abrir WhatsApp. Solo front (views-extra.js), sin cambios en Apps Script. sw v116, views-extra ?v=5, views-admin ?v=30, main ?v=20.
+
+
+## 11-dic (PC2) - Auditoria (reemplaza Surtido)
+- Se entendio mal: no era pedido. Ahora la seccion Auditoria muestra lo que dice la app, input para lo real, diferencia por producto, total de piezas que faltan/sobran con costo y precio, y mensaje copiable/WhatsApp. NO cambia inventario (para ajustarlo esta Contar inventario). Borrador guardado en localStorage. sw v117, views-extra ?v=6, views-admin ?v=31, main ?v=21.
