@@ -67,3 +67,7 @@
 - Fondo: fondo-boulevard-3.svg (animado) y -quieto.svg (reduce-motion). Login lo usa; catalogo, perfil y admin con html::before muy tenue. Marco discreto en .tile__arte.
 - sw.js v115; styles ?v=70, extras ?v=10, admin css 45/43, main 19, views-admin 29, views-extra 4.
 - Pendiente: probar con datos reales en iPhone; node tests/run.js; relevo PC1.
+
+
+## 11-dic (PC2) - Surtido
+- Nueva seccion Surtido en el admin: lista todos los productos con lo que hay, se anota cuanto pedir (boton Sugerir para los que quedan pocos), Revisar/Editar/Confirmar y sale mensaje para Copiar o abrir WhatsApp. Solo front (views-extra.js), sin cambios en Apps Script. sw v116, views-extra ?v=5, views-admin ?v=30, main ?v=20.

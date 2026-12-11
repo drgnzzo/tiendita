@@ -11,7 +11,8 @@ export const TITULOS_EXTRA = {
   qr: ['QR de la tienda', 'para pegarlo y que entren directo'],
   combos: ['Combos', 'paquetes con precio especial'],
   premios: ['Premios', 'quién ya completó su tarjeta'],
-  agotados: ['Agotados', 'archivar lo que ya no se vende']
+  agotados: ['Agotados', 'archivar lo que ya no se vende'],
+  surtido: ['Surtido', 'tu lista de pedido lista para WhatsApp']
 };
 export const SUBS_EXTRA = [
   { id: 'gastos', nombre: 'Gastos', permiso: 'gastos.lista', oculta: true },
@@ -19,7 +20,8 @@ export const SUBS_EXTRA = [
   { id: 'qr', nombre: 'QR', permiso: 'secciones.lista', oculta: true },
   { id: 'combos', nombre: 'Combos', permiso: 'combos.lista' },
   { id: 'premios', nombre: 'Premios', permiso: 'premios.lista', oculta: true },
-  { id: 'agotados', nombre: 'Agotados', permiso: 'agotados.revisar', oculta: true }
+  { id: 'agotados', nombre: 'Agotados', permiso: 'agotados.revisar', oculta: true },
+  { id: 'surtido', nombre: 'Surtido', permiso: 'inv.lista' }
 ];
 
 // Como "on", pero si la vista se dibuja otra vez reemplaza el escuchador en lugar de sumar otro.
@@ -360,5 +362,104 @@ export async function vAgotados(c, dias) {
     const res = await ocupado(b, 'Archivando…', () => api('agotados.revisar', { dias: r.dias, ejecutar: true }));
     if (!res.ok) { toast(res.error, 'error'); return; }
     toast('Archivados: ' + res.archivados.length + '.'); vAgotados(c, r.dias);
+  });
+}
+
+
+// ====================== SURTIDO ======================
+// 1) Se ven todos los productos con lo que hay ahora y se anota cuánto pedir.  2) Confirmar o editar.
+// 3) Sale un mensaje listo para copiar o mandar por WhatsApp.
+export async function vSurtido(c) {
+  mount(c, cargando());
+  const r = await api('inv.lista');
+  if (!r.ok) { mount(c, errorCaja(r.error)); return; }
+  const ORDEN = ['Sopas', 'Snacks', 'Dulces', 'Helados', 'Bebidas'];
+  const rango = (x) => { const i = ORDEN.indexOf(x); return i >= 0 ? i : ORDEN.length; };
+  const prods = r.productos.filter((p) => p.activo !== false)
+    .sort((a, b) => (rango(a.categoria) - rango(b.categoria)) || (a.categoria || '').localeCompare(b.categoria || '', 'es') || a.nombre.localeCompare(b.nombre, 'es'));
+  const pedir = {};            // sku -> cantidad a pedir
+  let paso = 'editar', nota = '', soloPedidos = false;
+  const hoy = () => new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+  const lista = () => prods.filter((p) => (pedir[p.sku] || 0) > 0);
+  const grupos = (arr) => { const g = []; arr.forEach((p) => { const k = p.categoria || 'Otros'; let x = g.find((y) => y.k === k); if (!x) { x = { k, items: [] }; g.push(x); } x.items.push(p); }); return g; };
+  const mensaje = () => {
+    const l = ['Pedido Tiendita de Adolfo - ' + hoy(), ''];
+    grupos(lista()).forEach((g) => { l.push(g.k.toUpperCase()); g.items.forEach((p) => l.push('- ' + p.nombre + ': ' + pedir[p.sku])); l.push(''); });
+    if (nota.trim()) l.push(nota.trim(), '');
+    l.push('Total: ' + lista().reduce((a, p) => a + pedir[p.sku], 0) + ' piezas en ' + lista().length + ' productos');
+    return l.join('\n');
+  };
+  const dibujar = () => {
+    if (paso === 'editar') {
+      const ver = soloPedidos ? prods.filter((p) => (pedir[p.sku] || 0) > 0) : prods;
+      mount(c, html`
+        ${volver}
+        <p class="suave">Aquí está todo lo que hay ahora. Escribe cuánto vas a pedir de cada cosa y toca Revisar pedido.</p>
+        <div class="acciones">
+          <button class="btn btn--suave" id="su-sugerir">Sugerir los que quedan pocos</button>
+          <button class="btn btn--suave" id="su-limpiar">Borrar todo</button>
+          <button class="btn btn--suave" id="su-solo">${soloPedidos ? 'Ver todos' : 'Ver solo los que pido'}</button>
+        </div>
+        ${grupos(ver).map((g) => html`
+          <h2 style="margin:16px 0 4px">${g.k}</h2>
+          ${g.items.map((p) => html`
+            <div class="fila-admin">
+              <div><div class="fila-admin__nombre">${p.nombre}</div>
+                <div class="fila-admin__meta">Hay ${p.stock || 0}${p.stock === 0 ? ' · agotado' : (p.stock <= p.stockMinimo ? ' · quedan pocos' : '')}</div></div>
+              <div class="fila-admin__acc"><input type="number" inputmode="numeric" min="0" max="999" data-sku="${p.sku}" value="${pedir[p.sku] || ''}" placeholder="0" aria-label="Pedir ${p.nombre}" style="width:76px;text-align:center;font-size:18px;padding:8px"></div>
+            </div>`)}`)}
+        <div class="acciones" style="position:sticky;bottom:8px;margin-top:16px">
+          <button class="btn btn--rojo" id="su-revisar" style="flex:1">Revisar pedido (<span id="su-n">${lista().length}</span>)</button>
+        </div>`);
+    } else if (paso === 'confirmar') {
+      const l = lista();
+      mount(c, html`
+        ${volver}
+        <h2>Confirma tu pedido</h2>
+        ${l.length ? '' : html`<p class="suave">No has puesto nada. Toca Editar y anota cantidades.</p>`}
+        ${grupos(l).map((g) => html`<h3 style="margin:12px 0 4px">${g.k}</h3>${g.items.map((p) => html`<div class="fila-admin"><div class="fila-admin__nombre">${p.nombre}</div><div class="fila-admin__acc"><b>${pedir[p.sku]}</b> <span class="suave">(hay ${p.stock || 0})</span></div></div>`)}`)}
+        <label class="suave" for="su-nota" style="display:block;margin-top:12px">Nota para el proveedor (opcional)</label>
+        <input id="su-nota" type="text" value="${nota}" placeholder="Ej. paso el sábado" style="width:100%;padding:10px;font-size:16px">
+        <div class="acciones" style="margin-top:12px">
+          <button class="btn btn--suave" id="su-editar">Editar</button>
+          <button class="btn btn--rojo" id="su-confirmar" ${l.length ? '' : raw('disabled')}>Confirmar</button>
+        </div>`);
+    } else {
+      mount(c, html`
+        ${volver}
+        <h2>Mensaje listo</h2>
+        <p class="suave">Cópialo y pégalo donde quieras, o ábrelo directo en WhatsApp.</p>
+        <textarea id="su-msg" rows="14" readonly style="width:100%;font-size:16px;padding:10px"></textarea>
+        <div class="acciones" style="margin-top:12px">
+          <button class="btn btn--rojo" id="su-copiar">Copiar</button>
+          <a class="btn btn--suave" id="su-wa" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <button class="btn btn--suave" id="su-editar">Editar</button>
+        </div>`);
+      const t = mensaje();
+      $('#su-msg', c).value = t;
+      $('#su-wa', c).href = 'https://wa.me/?text=' + encodeURIComponent(t);
+    }
+  };
+  dibujar();
+  on(c, 'input', '[data-sku]', (i) => {
+    const n = Math.max(0, Math.min(999, parseInt(i.value, 10) || 0));
+    if (n) pedir[i.dataset.sku] = n; else delete pedir[i.dataset.sku];
+    const x = $('#su-n', c); if (x) x.textContent = lista().length;
+  });
+  on(c, 'click', '#su-sugerir', () => {
+    prods.forEach((p) => { if ((p.stock || 0) <= (p.stockMinimo || 0)) { const n = Math.max(1, (p.stockMinimo || 0) * 2 - (p.stock || 0)); pedir[p.sku] = n; } });
+    dibujar(); toast('Listo. Cambia lo que quieras.');
+  });
+  on(c, 'click', '#su-limpiar', () => { Object.keys(pedir).forEach((k) => delete pedir[k]); dibujar(); });
+  on(c, 'click', '#su-solo', () => { soloPedidos = !soloPedidos; dibujar(); });
+  on(c, 'click', '#su-revisar', () => { paso = 'confirmar'; dibujar(); window.scrollTo(0, 0); });
+  on(c, 'input', '#su-nota', (i) => { nota = i.value; });
+  on(c, 'click', '#su-editar', () => { paso = 'editar'; dibujar(); });
+  on(c, 'click', '#su-confirmar', () => { paso = 'mensaje'; dibujar(); window.scrollTo(0, 0); });
+  on(c, 'click', '#su-copiar', async () => {
+    const t = mensaje();
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const ta = $('#su-msg', c); ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0, 99999); document.execCommand('copy'); ta.setAttribute('readonly', ''); }
+    toast('Copiado. Pégalo en WhatsApp.');
   });
 }
