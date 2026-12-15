@@ -1,6 +1,6 @@
 /* Intro de la pantalla de inicio: el pato lanza un beso, el corazon crece como si viniera de lejos hasta llenar toda la
    pantalla de rosa, y el rosa se desvanece para mostrar el login. Una vez por sesion (con ?intro=1 se fuerza).
-   Cuadros del beso: mascota/beso/b_01..b_08. Tocar la pantalla lo salta. */
+   Cuadros del beso: mascota/beso/b_01..b_08 (con fundido entre ellos; el corazon nace del ultimo y la camara se acerca con el pato). Tocar la pantalla lo salta. */
 (function () {
   'use strict';
   function liberar() { document.documentElement.classList.remove('intro-pend'); }   // muestra el login (con fundido, ver index.html)
@@ -53,19 +53,30 @@
       alto = Math.max(120, Math.min(H * 0.26, 190)); ancho = alto * RATIO;
       izq = (W - ancho) / 2; arr = (H - alto) / 2 - H * 0.03;
     }
-    var duck = document.createElement('img');
-    duck.alt = ''; duck.draggable = false; duck.src = cuadro(1);
-    duck.style.cssText = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;height:' + alto + 'px;width:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(40,0,20,.35));-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 99%);mask-image:linear-gradient(to right,#000 90%,transparent 99%)';
-    capa.appendChild(duck);
-    duck.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+    // Todo el pato vive en un grupo: asi la "camara" se acerca al corazon junto con el pato (una sola escena)
+    var grupo = document.createElement('div');
+    grupo.style.cssText = 'position:absolute;inset:0;pointer-events:none;will-change:transform,opacity';
+    capa.appendChild(grupo);
+    var estilo = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;height:' + alto + 'px;width:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(40,0,20,.35));-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 99%);mask-image:linear-gradient(to right,#000 90%,transparent 99%)';
+    var actuales = [];
+    function mostrar(k, dur) {                       // cada cuadro entra con fundido sobre el anterior: se siente movimiento, no diapositivas
+      var im = document.createElement('img');
+      im.alt = ''; im.draggable = false; im.src = cuadro(k); im.style.cssText = estilo;
+      grupo.appendChild(im);
+      var an = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
+      an.onfinish = function () { while (actuales.length) { var v = actuales.shift(); if (v.parentNode) v.remove(); } actuales.push(im); };
+      return im;
+    }
+    var primero = mostrar(1, 320);
+    primero.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
 
     var t = 380;                                              // el primer cuadro se queda un momento
-    for (var k = 2; k <= N; k++) (function (k) { setTimeout(function () { if (!fin) duck.src = cuadro(k); }, t + (k - 2) * MS); })(k);
-    var tCor = t + (N - 2) * MS + 60;                         // cuando aparece el corazon grande del cuadro 8
-    setTimeout(function () { if (!fin) crecer(izq, arr, ancho, alto); }, tCor);
+    for (var k = 2; k <= N; k++) (function (k) { setTimeout(function () { if (!fin) mostrar(k, MS * .8); }, t + (k - 2) * MS); })(k);
+    var tCor = t + (N - 2) * MS - 70;                         // el corazon nace un poco antes de terminar el cuadro 8, para que no "aparezca" de golpe
+    setTimeout(function () { if (!fin) crecer(izq, arr, ancho, alto, grupo); }, tCor);
   }
 
-  function crecer(izq, arr, ancho, alto) {
+  function crecer(izq, arr, ancho, alto, grupo) {
     var W = capa.offsetWidth || window.innerWidth, H = capa.offsetHeight || window.innerHeight;   // en el espacio de la capa (con zoom no es innerWidth)
     var hw = ancho * CW * 1.12, cx = izq + ancho * CX, cy = arr + alto * CY;
     var S = Math.hypot(W, H) / hw * 1.15, DUR = 1350;
@@ -79,10 +90,14 @@
     capa.appendChild(h);
     var dx = W / 2 - cx, dy = H / 2 - cy;
     h.animate([
-      { transform: 'translate(0,0) scale(1)' },
+      { transform: 'translate(0,0) scale(.55)', opacity: 0 },
+      { transform: 'translate(0,0) scale(1.08)', opacity: 1, offset: .07 },
+      { transform: 'translate(0,0) scale(1)', opacity: 1, offset: .13 },
       { transform: 'translate(' + (dx * .35).toFixed(0) + 'px,' + (dy * .35).toFixed(0) + 'px) scale(' + (S * .12).toFixed(2) + ')', offset: .45 },
       { transform: 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(' + S.toFixed(2) + ')' }
     ], { duration: DUR, easing: 'cubic-bezier(.45,.02,.8,.5)', fill: 'forwards' });         // acelera: se acerca a la camara
+    grupo.style.transformOrigin = cx.toFixed(0) + 'px ' + cy.toFixed(0) + 'px';   // el pato se aleja hacia atras mientras la camara entra al corazon
+    grupo.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: DUR * .75, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
     inundar.animate([{ opacity: 0 }, { opacity: .96 }], { duration: DUR * .5, delay: DUR * .5, easing: 'ease-in', fill: 'forwards' });
     // corazoncitos claros que flotan sobre el rosa (como el ultimo cuadro de la referencia)
     setTimeout(function () {

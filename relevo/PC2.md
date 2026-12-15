@@ -75,3 +75,8 @@
 
 ## 11-dic (PC2) - Auditoria (reemplaza Surtido)
 - Se entendio mal: no era pedido. Ahora la seccion Auditoria muestra lo que dice la app, input para lo real, diferencia por producto, total de piezas que faltan/sobran con costo y precio, y mensaje copiable/WhatsApp. NO cambia inventario (para ajustarlo esta Contar inventario). Borrador guardado en localStorage. sw v117, views-extra ?v=6, views-admin ?v=31, main ?v=21.
+
+
+## 15-dic (PC2) - Login mas suave + beso fluido
+- Login usa fondo-boulevard-3-suave.svg (menos ventanas, opacidad .15 y se desvanece hacia arriba); el resto de paginas siguen con el fondo tenue.
+- intro-beso.js v10: cuadros con fundido, el corazon nace antes con un pop, el pato se acerca con la camara mientras el corazon llena la pantalla, y el login llega con un ligero zoom-out. sw v118, styles ?v=71.

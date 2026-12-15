@@ -74,3 +74,8 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 
 ## 11-dic (PC2) - Surtido
 - Nueva seccion Surtido en el admin: lista todos los productos con lo que hay, se anota cuanto pedir (boton Sugerir para los que quedan pocos), Revisar/Editar/Confirmar y sale mensaje para Copiar o abrir WhatsApp. Solo front (views-extra.js), sin cambios en Apps Script. sw v116, views-extra ?v=5, views-admin ?v=30, main ?v=20.
+
+
+## 15-dic (PC2) - Login mas suave + beso fluido
+- Login usa fondo-boulevard-3-suave.svg (menos ventanas, opacidad .15 y se desvanece hacia arriba); el resto de paginas siguen con el fondo tenue.
+- intro-beso.js v10: cuadros con fundido, el corazon nace antes con un pop, el pato se acerca con la camara mientras el corazon llena la pantalla, y el login llega con un ligero zoom-out. sw v118, styles ?v=71.
