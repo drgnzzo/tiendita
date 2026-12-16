@@ -83,3 +83,7 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 
 ## 16-dic (PC2) - Fondo v4 (calle de tiendas)
 - Rediseno: fachadas con toldos, vitrinas, puertas, faroles con guirnaldas, arboles y horizonte con torre de reloj. Sin monitos ni circulos. fondo-boulevard-4.svg (web) y -4-m.svg (movil, mas simple). Login y demas paginas lo usan. Animaciones suaves (hojas, luces, nubes, aves). styles ?v=72, admin css 46/44.
+
+
+## 16-dic tarde (PC2) - Login de cristal
+- La tarjeta del login ahora es translucida (vidrio con blur suave): se ve la calle detras; campos y boton translucidos con borde claro, texto blanco. CSS inline en index.html.
