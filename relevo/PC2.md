@@ -96,3 +96,7 @@
 
 ## 16-dic tarde 3 (PC2) - Boulevard en perspectiva (v5)
 - Fondo rehecho con un punto de fuga al centro: fachadas de tiendas a ambos lados (toldos, vitrinas, puertas, ventanas con arco), arboles y faroles con guirnaldas, cruce peatonal y torre de reloj al final de la calle. fondo-boulevard-5.svg (web) y -5-m.svg (movil). Generador en la sesion (gen3.py). styles ?v=75, admin css 47/45.
+
+
+## 16-dic tarde 4 (PC2) - Escenas distintas por pantalla
+- Login conserva el Boulevard con punto de fuga (fondo-boulevard-5). Catalogo: canal veneciano (escena-canal). Mi cuenta: parque con fuente (escena-parque). Admin: malecon con palmeras y mar (escena-paraiso). Cada una con version -m para movil, vistas de lado sin punto de fuga, animaciones suaves. Se aplican con un <style> propio en catalogo.html, perfil.html y admin/index.html.
