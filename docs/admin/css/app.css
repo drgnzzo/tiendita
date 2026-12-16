@@ -661,6 +661,6 @@ html, body { overflow-x: hidden; overflow-wrap: break-word; }
 @media (max-width: 420px) { .cb-resumen__foto { width: 120px; } .cb-card__foto { width: 92px; } }
 
 /* fondo ciudad v3 (lineas finas animadas) */
-html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.075;filter:invert(1);background:url(../../fondo-boulevard-3.svg?v=1) center bottom/cover no-repeat}
-@media (prefers-reduced-motion:reduce){html::before{background-image:url(../../fondo-boulevard-3-quieto.svg?v=1)}}
-@media (max-width:700px){html::before{opacity:.06}}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.09;filter:invert(1);background:url(../../fondo-boulevard-4.svg?v=1) center bottom/cover no-repeat}
+@media (prefers-reduced-motion:reduce){html::before{background-image:url(../../fondo-boulevard-4.svg?v=1)}}
+@media (max-width:700px){html::before{opacity:.07;background-image:url(../../fondo-boulevard-4-m.svg?v=1)}}

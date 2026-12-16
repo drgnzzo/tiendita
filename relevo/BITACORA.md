@@ -79,3 +79,7 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 ## 15-dic (PC2) - Login mas suave + beso fluido
 - Login usa fondo-boulevard-3-suave.svg (menos ventanas, opacidad .15 y se desvanece hacia arriba); el resto de paginas siguen con el fondo tenue.
 - intro-beso.js v10: cuadros con fundido, el corazon nace antes con un pop, el pato se acerca con la camara mientras el corazon llena la pantalla, y el login llega con un ligero zoom-out. sw v118, styles ?v=71.
+
+
+## 16-dic (PC2) - Fondo v4 (calle de tiendas)
+- Rediseno: fachadas con toldos, vitrinas, puertas, faroles con guirnaldas, arboles y horizonte con torre de reloj. Sin monitos ni circulos. fondo-boulevard-4.svg (web) y -4-m.svg (movil, mas simple). Login y demas paginas lo usan. Animaciones suaves (hojas, luces, nubes, aves). styles ?v=72, admin css 46/44.
