@@ -13,12 +13,16 @@
   };
   var FPS = 12, REPOSO = 1;
   function cuadro(n) { return './mascota/logo/l_' + (n < 10 ? '0' : '') + n + '.webp'; }
-  for (var k = 1; k <= 30; k++) { var pre = new Image(); pre.src = cuadro(k); }
+  // Cuadros intermedios (h_NN = a medio camino entre NN y NN+1): mas cuadros = movimiento mas natural
+  var MIDS = {};
+  [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 22, 23].forEach(function (n) { MIDS[n] = 1; });
+  function medio(n) { return './mascota/logo/h_' + (n < 10 ? '0' : '') + n + '.webp'; }
 
   var CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.6 0 5.8 3.700 4.200 7.300C19.500 16.400 12 21 12 21z"/></svg>';
   var ARO = '<svg class="pato__aro" viewBox="0 0 200 200" aria-hidden="true">' +
-    '<circle cx="100" cy="100" r="97" fill="#C9A24B"/><circle cx="100" cy="100" r="93" fill="#B5202B"/>' +
-    '<circle cx="100" cy="100" r="65" fill="#C9A24B"/><circle cx="100" cy="100" r="63" fill="#fff"/>' +
+    '<circle cx="100" cy="100" r="95" fill="none" stroke="#C9A24B" stroke-width="4"/><circle cx="100" cy="100" r="79" fill="none" stroke="#B5202B" stroke-width="28"/>' +
+    '<circle cx="100" cy="100" r="64" fill="none" stroke="#C9A24B" stroke-width="2"/>' +   // el centro queda transparente: lo que hay detras se ve, sin huecos blancos
+
     '<defs><path id="patoArco" d="M 22.500,100 A 77.500,77.500 0 0 1 177.500,100"/></defs>' +
     '<text font-family="Inter,Arial,sans-serif" font-weight="800" font-size="17" letter-spacing="2.500" fill="#fff" text-anchor="middle"><textPath href="#patoArco" startOffset="50%">TIENDITA</textPath></text>' +
     '<g fill="#C9A24B"><path transform="translate(15,94) scale(.5)" d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.6 0 5.800 3.700 4.200 7.300C19.500 16.400 12 21 12 21z"/>' +
@@ -26,14 +30,30 @@
 
   var marco = document.createElement('div');
   marco.className = 'pato';
-  marco.innerHTML = ARO + '<img class="pato__duck" alt="" decoding="async">';
+  marco.innerHTML = ARO;
   logo.parentNode.insertBefore(marco, logo);
   logo.style.display = 'none';
-  var duck = marco.querySelector('.pato__duck');
+  // Un <img> por cada cuadro, todos apilados y ya cargados: se cambia de cuadro solo con visibility. Asi nunca hay un instante en blanco.
+  var pila = {}, duck = null, espejoAct = false;
+  function crear(src) {
+    var im = document.createElement('img');
+    im.className = 'pato__duck'; im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = src;
+    im.style.visibility = 'hidden';
+    marco.appendChild(im); pila[src] = im; return im;
+  }
+  for (var k = 1; k <= 30; k++) { crear(cuadro(k)); if (MIDS[k]) crear(medio(k)); }
+  function mostrar(src, espejo) {
+    var nuevo = pila[src]; if (!nuevo) return;
+    nuevo.style.transform = espejo ? 'translate(-50%, 0) scaleX(-1)' : '';
+    nuevo.style.visibility = 'visible';
+    if (duck && duck !== nuevo) { duck.style.visibility = 'hidden'; duck.style.transform = ''; }
+    duck = nuevo;
+  }
   var tam = window.innerWidth <= 400 ? 130 : 150;
   marco.style.cssText = 'position:relative;width:' + tam + 'px;height:' + tam + 'px;margin:34px auto 16px;';
   marco.firstChild.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;';
-  duck.style.cssText = 'position:absolute;left:50%;bottom:-6px;max-height:' + Math.round(tam * .79) + 'px;max-width:' + Math.round(tam) + 'px;width:auto;height:auto;pointer-events:none;transform-origin:50% 90%;';
+  var estiloDuck = 'max-height:' + Math.round(tam * .79) + 'px;max-width:' + Math.round(tam) + 'px;';
+  Object.keys(pila).forEach(function (k) { pila[k].style.cssText = 'position:absolute;left:50%;bottom:-6px;' + estiloDuck + 'width:auto;height:auto;pointer-events:none;transform-origin:50% 90%;visibility:hidden;'; });
 
   function azar(a, b) { return a + Math.random() * (b - a); }
 
@@ -111,13 +131,17 @@
     ultimo = nombre; ocupado = true; clearTimeout(tDesc);
     (function tramo() {
       var t = pasos[k], op = t[2] || {}, i = t[0];
-      duck.style.transform = op.espejo ? 'translate(-50%, 0) scaleX(-1)' : '';
+      var esp = !!op.espejo;
       if (op.cor) setTimeout(corazones, 350);
       (function paso() {
-        duck.src = cuadro(i);
-        if (i < t[1]) { i++; setTimeout(paso, 1000 / fps); }
+        mostrar(cuadro(i), esp);
+        if (i < t[1]) {
+          var d = 1000 / fps, sig = i; i++;
+          if (MIDS[sig]) { setTimeout(function () { mostrar(medio(sig), esp); }, d / 2); }   // cuadro intermedio a media espera
+          setTimeout(paso, d);
+        }
         else if (++k < pasos.length) setTimeout(tramo, (op.pausa || 0) + 1000 / fps);
-        else setTimeout(function () { duck.style.transform = ''; duck.src = cuadro(REPOSO); ocupado = false; descansar(); }, (op.pausa || 0) + 1000 / fps);
+        else setTimeout(function () { mostrar(cuadro(REPOSO), false); ocupado = false; descansar(); }, (op.pausa || 0) + 1000 / fps);
       })();
     })();
   }
@@ -141,7 +165,7 @@
     reaccionar(e.pointerType !== 'mouse');
   });
 
-  duck.src = cuadro(REPOSO);
+  mostrar(cuadro(REPOSO), false);
   // con el intro del beso, los corazones salen justo cuando el rosa se desvanece
   if (window.__introBeso) window.addEventListener('tiendita-intro-fin', function () { setTimeout(corazones, 150); }, { once: true });
   else setTimeout(corazones, 700);

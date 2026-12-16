@@ -100,3 +100,5 @@
 
 ## 16-dic tarde 4 (PC2) - Escenas distintas por pantalla
 - Login conserva el Boulevard con punto de fuga (fondo-boulevard-5). Catalogo: canal veneciano (escena-canal). Mi cuenta: parque con fuente (escena-parque). Admin: malecon con palmeras y mar (escena-paraiso). Cada una con version -m para movil, vistas de lado sin punto de fuga, animaciones suaves. Se aplican con un <style> propio en catalogo.html, perfil.html y admin/index.html.
+
+16-dic tarde 5 (PC2) - Pato inicial sin huecos blancos: centro del aro transparente, un img por cuadro (visibility, sin parpadeo), 20 cuadros intermedios h_NN en mascota/logo y 4 en mascota/beso (generados por flujo optico), se limpio un parche blanco entre las patas en l_01..30. pato-inicio.js v10, intro-beso.js v11, sw v122.

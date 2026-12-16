@@ -14,16 +14,19 @@
   var CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ibg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdbe8"/><stop offset="1" stop-color="#ff8fb5"/></linearGradient></defs><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.6 0 5.800 3.700 4.200 7.300C19.500 16.400 12 21 12 21z" fill="url(#ibg)" stroke="#fff" stroke-width=".6" stroke-linejoin="round"/></svg>';
   var CX = 0.789, CY = 0.579, CW = 0.313, RATIO = 1.0727;   // donde esta el corazon en el cuadro 8 (fracciones del dibujo)
   var N = 8, MS = 105;
+  var MIDB = { 1: 1, 5: 1, 6: 1, 7: 1 };              // cuadros intermedios h_0N (a medio camino entre N y N+1)
   function cuadro(i) { return './mascota/beso/b_0' + i + '.webp'; }
+  function medio(i) { return './mascota/beso/h_0' + i + '.webp'; }
   function azar(a, b) { return a + Math.random() * (b - a); }
 
   var capa = document.createElement('div');
   capa.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:hidden;touch-action:none;background:linear-gradient(160deg,#7a0a45,#3c0820)';
   document.body.appendChild(capa);
 
-  var cargadas = 0, listo = false, fin = false;
+  var cargadas = 0, listo = false, fin = false, TOTAL = N + Object.keys(MIDB).length;
   var imgs = [];
-  for (var i = 1; i <= N; i++) { var im = new Image(); im.onload = function () { cargadas++; if (cargadas === N && !listo) empezar(); }; im.src = cuadro(i); imgs.push(im); }
+  function alcargar() { cargadas++; if (cargadas === TOTAL && !listo) empezar(); }
+  for (var i = 1; i <= N; i++) { var im = new Image(); im.onload = alcargar; im.onerror = alcargar; im.src = cuadro(i); imgs.push(im); if (MIDB[i]) { var hm = new Image(); hm.onload = alcargar; hm.onerror = alcargar; hm.src = medio(i); imgs.push(hm); } }
   setTimeout(function () { if (!listo) terminar(true); }, 3000);   // si los dibujos no llegan, no estorba
 
   function terminar(rapido) {
@@ -59,20 +62,26 @@
     capa.appendChild(grupo);
     var estilo = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;height:' + alto + 'px;width:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(40,0,20,.35));-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 99%);mask-image:linear-gradient(to right,#000 90%,transparent 99%)';
     var actuales = [];
-    function mostrar(k, dur) {                       // cada cuadro entra con fundido sobre el anterior: se siente movimiento, no diapositivas
+    function mostrar(src, dur) {                     // cada cuadro entra con fundido sobre el anterior (el anterior sigue opaco debajo: sin huecos)
       var im = document.createElement('img');
-      im.alt = ''; im.draggable = false; im.src = cuadro(k); im.style.cssText = estilo;
+      im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = src; im.style.cssText = estilo;
       grupo.appendChild(im);
       var an = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
       an.onfinish = function () { while (actuales.length) { var v = actuales.shift(); if (v.parentNode) v.remove(); } actuales.push(im); };
       return im;
     }
-    var primero = mostrar(1, 320);
+    var primero = mostrar(cuadro(1), 320);
     primero.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
 
     var t = 380;                                              // el primer cuadro se queda un momento
-    for (var k = 2; k <= N; k++) (function (k) { setTimeout(function () { if (!fin) mostrar(k, MS * .8); }, t + (k - 2) * MS); })(k);
-    var tCor = t + (N - 2) * MS - 70;                         // el corazon nace un poco antes de terminar el cuadro 8, para que no "aparezca" de golpe
+    for (var k = 2; k <= N; k++) (function (k, c) {
+      if (MIDB[k - 1]) {                                      // con cuadro intermedio: primero el medio, luego el siguiente
+        setTimeout(function () { if (!fin) mostrar(medio(k - 1), MS * .5); }, c);
+        setTimeout(function () { if (!fin) mostrar(cuadro(k), MS * .6); }, c + MS * .5);
+      } else setTimeout(function () { if (!fin) mostrar(cuadro(k), MS * .8); }, c);
+      t += MIDB[k - 1] ? MS * 1.5 : MS;
+    })(k, t);
+    var tCor = t - MS - 70;                                   // el corazon nace un poco antes de terminar el cuadro 8, para que no "aparezca" de golpe
     setTimeout(function () { if (!fin) crecer(izq, arr, ancho, alto, grupo); }, tCor);
   }
 
