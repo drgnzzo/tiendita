@@ -88,3 +88,11 @@
 
 ## 16-dic tarde (PC2) - Login de cristal
 - La tarjeta del login ahora es translucida (vidrio con blur suave): se ve la calle detras; campos y boton translucidos con borde claro, texto blanco. CSS inline en index.html.
+
+
+## 16-dic tarde 2 (PC2) - Login sin contenedor
+- Se quito el contenedor grande del login; quedan solo el campo de correo y el boton, translucidos con borde claro. Se oculto el texto 'Tu correo' (queda para lectores de pantalla).
+
+
+## 16-dic tarde 3 (PC2) - Boulevard en perspectiva (v5)
+- Fondo rehecho con un punto de fuga al centro: fachadas de tiendas a ambos lados (toldos, vitrinas, puertas, ventanas con arco), arboles y faroles con guirnaldas, cruce peatonal y torre de reloj al final de la calle. fondo-boulevard-5.svg (web) y -5-m.svg (movil). Generador en la sesion (gen3.py). styles ?v=75, admin css 47/45.
