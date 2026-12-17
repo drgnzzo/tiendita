@@ -24,7 +24,7 @@
   document.body.appendChild(capa);
 
   var cargadas = 0, listo = false, fin = false, TOTAL = N + Object.keys(MIDB).length;
-  var imgs = [];
+  var imgs = [], objetivo = null, capaPato = null;
   function alcargar() { cargadas++; if (cargadas === TOTAL && !listo) empezar(); }
   for (var i = 1; i <= N; i++) { var im = new Image(); im.onload = alcargar; im.onerror = alcargar; im.src = cuadro(i); imgs.push(im); if (MIDB[i]) { var hm = new Image(); hm.onload = alcargar; hm.onerror = alcargar; hm.src = medio(i); imgs.push(hm); } }
   setTimeout(function () { if (!listo) terminar(true); }, 3000);   // si los dibujos no llegan, no estorba
@@ -33,6 +33,7 @@
     if (fin) return; fin = true;
     liberar();                                     // el login aparece a la vez que el rosa se va (cruce suave)
     try { window.dispatchEvent(new Event('tiendita-intro-fin')); } catch (_) {}
+    if (rapido && capaPato) { capaPato.remove(); capaPato = null; }
     var a = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 250 : 800, easing: 'ease-in-out', fill: 'forwards' });
     a.onfinish = function () { capa.remove(); };
   }
@@ -45,27 +46,35 @@
     var W = capa.offsetWidth || window.innerWidth, H = capa.offsetHeight || window.innerHeight;   // en el espacio de la capa (con zoom no es innerWidth)
     // El pato del beso aparece sobre el icono del logo (el circulo de TIENDITA), no en el centro de la pantalla
     var z = capa.offsetWidth ? capa.getBoundingClientRect().width / capa.offsetWidth : 1;   // el zoom de pantallas grandes
+    var alto, ancho = 0, izq, arr;
     var ico = document.querySelector('.pato') || document.querySelector('.login__logo');
     var r = ico ? ico.getBoundingClientRect() : null;
-    var alto, ancho = 0, izq, arr;
+    // Destino final: la cabeza del pato del login (para que el pato "aterrice" justo sobre el del logo)
     if (r && r.width > 20) {
-      var icx = (r.left + r.width / 2) / z, icy = (r.top + r.height / 2) / z;
-      alto = Math.max(110, Math.min(r.height / z * 1.05, 190)); ancho = alto * RATIO;
-      izq = icx - ancho * 0.48; arr = icy - alto * 0.50;
-    } else {
-      alto = Math.max(120, Math.min(H * 0.26, 190)); ancho = alto * RATIO;
-      izq = (W - ancho) / 2; arr = (H - alto) / 2 - H * 0.03;
+      var tam = r.width / z, wL = .79 * tam * 190 / 300, hL = .79 * tam;
+      objetivo = { x: (r.left + r.width / 2) / z - wL / 2 + .46 * wL, y: r.bottom / z + 6 - hL + .425 * hL, w: .415 * wL / .61 * (wL / (.79 * tam * 190 / 300)) };
+      objetivo.w = .83 * wL / .61;                              // ancho del dibujo del beso cuando ya es pequeno (cabeza = cabeza del logo)
     }
+    // El pato aparece grande y completo (el dibujo se sale un poco por abajo de la pantalla), con el corazon naciendo de su mano
+    ancho = Math.min(W * 1.04, H * 0.66 * RATIO, 700); alto = ancho / RATIO;
+    izq = (W - ancho) * 0.32; arr = H - alto * 0.9;
     // Todo el pato vive en un grupo: asi la "camara" se acerca al corazon junto con el pato (una sola escena)
     var grupo = document.createElement('div');
     grupo.style.cssText = 'position:absolute;inset:0;pointer-events:none;will-change:transform,opacity';
     capa.appendChild(grupo);
     var estilo = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;height:' + alto + 'px;width:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(40,0,20,.35));-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 99%);mask-image:linear-gradient(to right,#000 90%,transparent 99%)';
     var actuales = [];
+    var vida = document.createElement('div');                 // respira y balancea la cabeza muy poquito mientras espera
+    vida.style.cssText = 'position:absolute;inset:0;pointer-events:none;transform-origin:' + (izq + ancho * .5) + 'px ' + (arr + alto) + 'px';
+    grupo.appendChild(vida);
+    if (vida.animate) vida.animate([
+      { transform: 'rotate(-.6deg) scale(1,1)' },
+      { transform: 'rotate(.5deg) scale(1.004,1.012)' }
+    ], { duration: 1500, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
     function mostrar(src, dur) {                     // cada cuadro entra con fundido sobre el anterior (el anterior sigue opaco debajo: sin huecos)
       var im = document.createElement('img');
       im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = src; im.style.cssText = estilo;
-      grupo.appendChild(im);
+      vida.appendChild(im);
       var an = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
       an.onfinish = function () { while (actuales.length) { var v = actuales.shift(); if (v.parentNode) v.remove(); } actuales.push(im); };
       return im;
@@ -105,8 +114,8 @@
       { transform: 'translate(' + (dx * .35).toFixed(0) + 'px,' + (dy * .35).toFixed(0) + 'px) scale(' + (S * .12).toFixed(2) + ')', offset: .45 },
       { transform: 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(' + S.toFixed(2) + ')' }
     ], { duration: DUR, easing: 'cubic-bezier(.45,.02,.8,.5)', fill: 'forwards' });         // acelera: se acerca a la camara
-    grupo.style.transformOrigin = cx.toFixed(0) + 'px ' + cy.toFixed(0) + 'px';   // el pato se aleja hacia atras mientras la camara entra al corazon
-    grupo.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: DUR * .75, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+    // el pato se queda donde esta (el corazon pasa por delante); luego reaparece sobre el rosa y camina hacia el logo
+    setTimeout(function () { if (!fin) caminar(izq, arr, ancho, alto, grupo); }, DUR * .8);
     inundar.animate([{ opacity: 0 }, { opacity: .96 }], { duration: DUR * .5, delay: DUR * .5, easing: 'ease-in', fill: 'forwards' });
     // corazoncitos claros que flotan sobre el rosa (como el ultimo cuadro de la referencia)
     setTimeout(function () {
@@ -119,6 +128,38 @@
         c.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .55, transform: 'scale(1)', offset: .4 }, { opacity: .45, transform: 'translateY(-14px) scale(1.05)' }], { duration: 900, delay: azar(0, 260), fill: 'forwards', easing: 'ease-out' });
       }
     }, DUR * .78);
-    setTimeout(function () { terminar(false); }, DUR + 120);
+    setTimeout(function () { terminar(false); }, DUR + 140);
   }
+
+  // Fase 2: el pato (sonriendo, sin corazon) reaparece sobre el rosa y se aleja hacia el centro, mas y mas pequeno,
+  // como hacia un punto de fuga, hasta quedar justo encima del pato del login (que ya esta ahi debajo) y desvanecerse en el.
+  function caminar(izq, arr, ancho, alto, grupo) {
+    if (fin || !objetivo) return;
+    capaPato = document.createElement('div');
+    capaPato.style.cssText = 'position:fixed;inset:0;z-index:9001;overflow:hidden;pointer-events:none';
+    document.body.appendChild(capaPato);
+    var im = document.createElement('img');
+    im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = cuadro(1);
+    var hx = ancho * .516, hy = alto * .585;                  // la "banda de la cabeza" del dibujo: de aqui se mide todo
+    im.style.cssText = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;width:' + ancho + 'px;height:' + alto + 'px;opacity:0;transform-origin:' + hx + 'px ' + hy + 'px;filter:drop-shadow(0 4px 10px rgba(40,0,20,.3));-webkit-mask-image:linear-gradient(to right,#000 90%,transparent 99%);mask-image:linear-gradient(to right,#000 90%,transparent 99%)';
+    capaPato.appendChild(im);
+    var s = objetivo.w / ancho;                               // escala final
+    var dx = objetivo.x - (izq + hx), dy = objetivo.y - (arr + hy);
+    var WALK = 1150, pasos = 7, kf = [], base;
+    function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+    for (var i = 0; i <= pasos; i++) {
+      var p = i / pasos, e = ease(p), sc = 1 + (s - 1) * e;
+      var bob = (i % 2 ? -1 : 1) * (1 - p) * 7, giro = i === pasos ? 0 : (i % 2 ? 1 : -1) * 3.5 * (1 - p * .6);
+      kf.push({ transform: 'translate(' + (dx * e).toFixed(1) + 'px,' + (dy * e + bob).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ') rotate(' + giro.toFixed(1) + 'deg)', offset: p, easing: 'linear' });
+    }
+    im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'forwards', easing: 'ease-out' });
+    setTimeout(function () { grupo.style.display = 'none'; }, 280);   // el pato del beso (con su corazon pintado) se retira: queda solo el que camina
+    var mov = im.animate(kf, { duration: WALK, delay: 140, fill: 'both', easing: 'linear' });
+    // al llegar, el pato pequeno se funde con el del login
+    setTimeout(function () {
+      var f = im.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards', easing: 'ease-in' });
+      f.onfinish = function () { if (capaPato) { capaPato.remove(); capaPato = null; } };
+    }, 140 + WALK - 120);
+  }
+
 })();

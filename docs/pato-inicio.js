@@ -31,6 +31,17 @@
   var marco = document.createElement('div');
   marco.className = 'pato';
   marco.innerHTML = ARO;
+  // Capa de "vida": una respiracion y un balanceo de cabeza casi invisibles, solo con transform (casi no cuesta fps)
+  var vida = document.createElement('div');
+  vida.style.cssText = 'position:absolute;inset:0;pointer-events:none;transform-origin:50% 96%;will-change:transform';
+  marco.appendChild(vida);
+  if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && vida.animate) {
+    vida.animate([
+      { transform: 'rotate(-.7deg) scale(1,1)' },
+      { transform: 'rotate(.2deg) scale(1.004,1.013)', offset: .5 },
+      { transform: 'rotate(.7deg) scale(1,1)' }
+    ], { duration: 5200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+  }
   logo.parentNode.insertBefore(marco, logo);
   logo.style.display = 'none';
   // Un <img> por cada cuadro, todos apilados y ya cargados: se cambia de cuadro solo con visibility. Asi nunca hay un instante en blanco.
@@ -39,7 +50,7 @@
     var im = document.createElement('img');
     im.className = 'pato__duck'; im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = src;
     im.style.visibility = 'hidden';
-    marco.appendChild(im); pila[src] = im; return im;
+    vida.appendChild(im); pila[src] = im; return im;
   }
   for (var k = 1; k <= 30; k++) { crear(cuadro(k)); if (MIDS[k]) crear(medio(k)); }
   function mostrar(src, espejo) {
