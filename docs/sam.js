@@ -352,8 +352,9 @@
   var drag = { x0: 0, y0: 0, t0: 0, mov: false };
   img.addEventListener('pointerdown', function (e) {
     e.preventDefault(); img.setPointerCapture(e.pointerId);
+    var accTap = burb.classList.contains('is-on') ? st.burbAcc : null;   // se lee ANTES de quitar el globo (antes se perdia y solo cambiaba de mensaje)
     st.drag = true; st.arrastrando = true; st.gen++; burb.classList.remove('is-on');
-    drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), mov: false, acc: (burb.classList.contains('is-on') ? st.burbAcc : null) }; img.classList.add('sam--drag');
+    drag = { x0: e.clientX, y0: e.clientY, t0: performance.now(), mov: false, acc: accTap }; img.classList.add('sam--drag');
     st.x = e.clientX; st.y = e.clientY + st.h * .95;
   });
   img.addEventListener('pointermove', function (e) {
