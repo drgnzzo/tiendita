@@ -111,3 +111,8 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - Dibujo nuevo mascota/logo/esp_01.webp: pato de espaldas, hecho tapando la cara del pato del login (no hay arte de espaldas real).
 - index.html intro-beso.js?v=16, sw.js CACHE_VERSION tiendita-v127.
 - Probado con Playwright 390x800 y 1440x900, sin errores. Falta: node tests/run.js, ver en iPhone real y en la PC de Adolfo.
+
+## 16-dic noche 4 (PC2) - Giros con varios cuadros
+- intro-beso.js v17: giro de frente a espaldas con 9 cuadros (la cabeza gira antes que el cuerpo), caminata de espaldas con 4 cuadros de patitas (cambian cada 120 ms) y segundo giro con los mismos 9 cuadros al reves y en espejo (sigue girando al mismo lado).
+- Cuadros nuevos en mascota/logo: g_00..g_08 (giro) y w_0..w_3 (caminar de espaldas). Generados por codigo desde l_01 y esp_01 (no hay arte real de perfil ni espalda).
+- sw.js tiendita-v128. Probado con Playwright 390x800 sin errores.

@@ -16,7 +16,6 @@
   var N = 8, MS = 82, RUN = 820;                       // RUN: lo que tarda en llegar corriendo desde la izquierda
   var MIDB = { 1: 1, 5: 1, 6: 1, 7: 1 };              // cuadros intermedios h_0N (a medio camino entre N y N+1)
   function cuadro(i) { return './mascota/beso/c_0' + i + '.webp?v=3'; }
-  function espalda() { return './mascota/logo/esp_01.webp?v=1'; }
   function frente() { return './mascota/logo/l_01.webp'; }
   function medio(i) { return './mascota/beso/d_0' + i + '.webp?v=3'; }
   function azar(a, b) { return a + Math.random() * (b - a); }
@@ -29,7 +28,7 @@
   var imgs = [], objetivo = null, capaPato = null;
   function alcargar() { cargadas++; if (cargadas === TOTAL && !listo) empezar(); }
   for (var i = 1; i <= N; i++) { var im = new Image(); im.onload = alcargar; im.onerror = alcargar; im.src = cuadro(i); imgs.push(im); if (MIDB[i]) { var hm = new Image(); hm.onload = alcargar; hm.onerror = alcargar; hm.src = medio(i); imgs.push(hm); } }
-  var ime = new Image(); ime.src = espalda(); var imf = new Image(); imf.src = frente();
+  var pre = []; ['g_00','g_01','g_02','g_03','g_04','g_05','g_06','g_07','g_08','w_0','w_1','w_2','w_3','l_01'].forEach(function (nm) { var q = new Image(); q.src = './mascota/logo/' + nm + '.webp' + (nm === 'l_01' ? '' : (nm[0] === 'g' ? '?v=1' : '?v=1')); pre.push(q); });
   setTimeout(function () { if (!listo) terminar(true); }, 3000);   // si los dibujos no llegan, no estorba
 
   function terminar(rapido) {
@@ -139,52 +138,60 @@
     }, DUR * .78);
   }
 
-  // Fase 2: despues del beso el pato se voltea 180 grados (de espaldas), camina hacia el fondo (mas y mas pequeno, hacia el punto de fuga)
-  // hasta el lugar del pato del login, se voltea otra vez y queda de frente: ya es el login.
+  // Fase 2: despues del beso el pato gira 180 grados con varios cuadros (primero la cabeza, luego el cuerpo) y queda de espaldas,
+  // camina hacia el fondo (mas y mas pequeno, moviendo las patitas) hasta el lugar del pato del login, gira otra vez en el mismo sentido y queda de frente.
+  function gq(n) { return './mascota/logo/g_0' + n + '.webp?v=1'; }
+  function wq(n) { return './mascota/logo/w_' + n + '.webp?v=1'; }
   function caminar(izq, arr, ancho, alto, grupo) {
     if (fin || !objetivo) return;
     var o = objetivo, sL = o.sL, k = o.k, dy = o.pieK - o.pie;
     capaPato = document.createElement('div');
     capaPato.style.cssText = 'position:fixed;inset:0;z-index:9001;overflow:hidden;pointer-events:none';
     document.body.appendChild(capaPato);
-    function pato(src) {
+    var sp = document.createElement('div');                      // el pato: todos sus cuadros apilados, se ve uno a la vez
+    sp.style.cssText = 'position:absolute;left:' + (o.cx - 95 * sL) + 'px;top:' + (o.pie - 300 * sL) + 'px;width:' + (190 * sL) + 'px;height:' + (300 * sL) + 'px;transform-origin:' + (95 * sL) + 'px ' + (300 * sL) + 'px;filter:drop-shadow(0 3px 6px rgba(40,0,20,.3));will-change:transform,opacity';
+    capaPato.appendChild(sp);
+    var todos = [], act = null;
+    function crear(src, espejo) {
       var im = document.createElement('img');
       im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = src;
-      im.style.cssText = 'position:absolute;left:' + (o.cx - 95 * sL) + 'px;top:' + (o.pie - 300 * sL) + 'px;width:' + (190 * sL) + 'px;height:' + (300 * sL) + 'px;opacity:0;transform-origin:' + (95 * sL) + 'px ' + (300 * sL) + 'px;filter:drop-shadow(0 3px 6px rgba(40,0,20,.3))';
-      capaPato.appendChild(im);
-      return im;
+      im.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;visibility:hidden' + (espejo ? ';transform:scaleX(-1)' : '');
+      sp.appendChild(im); todos.push(im); return im;
     }
-    var esp = pato(espalda());
+    function ver(im) { if (act === im) return; if (im) im.style.visibility = 'visible'; if (act) act.style.visibility = 'hidden'; act = im; }
+    var G = [], GE = [], Wk = [], n;
+    for (n = 0; n <= 8; n++) G.push(crear(gq(n), false));
+    for (n = 8; n >= 0; n--) GE.push(crear(gq(n), true));       // segundo giro: los mismos cuadros al reves y en espejo (sigue girando hacia el mismo lado)
+    for (n = 0; n < 4; n++) Wk.push(crear(wq(n), false));
+    var frFinal = crear(frente(), false);
     function T(y, kx, ky, g) { return 'translate(0,' + y.toFixed(1) + 'px) scale(' + kx.toFixed(4) + ',' + ky.toFixed(4) + ')' + (g ? ' rotate(' + g.toFixed(1) + 'deg)' : ''); }
-    // 1) giro de 180 grados: el pato del beso se angosta hasta desaparecer de canto y aparece de espaldas
-    var TG = 230;
-    grupo.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(.02)' }], { duration: TG, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(function () { grupo.style.display = 'none'; }, TG);
-    esp.animate([{ transform: T(dy, .02 * k, k), opacity: 1 }, { transform: T(dy, k, k), opacity: 1 }], { duration: TG, delay: TG - 10, easing: 'ease-out', fill: 'both' });
-    // 2) camina de espaldas hacia el fondo
-    var WALK = 1750, pasos = 12, kf = [];
+    sp.style.transform = T(dy, k, k);
+    // 1) primer giro: 9 cuadros (de frente -> de espaldas)
+    var PF = 62, t = 0;
+    ver(G[0]);
+    setTimeout(function () { grupo.style.display = 'none'; }, 50);
+    for (n = 1; n <= 8; n++) (function (n) { setTimeout(function () { if (capaPato) ver(G[n]); }, n * PF); })(n);
+    t = 8 * PF + PF;
+    // 2) camina de espaldas hacia el fondo, alternando las patitas
+    var WALK = 1750, pasos = 14, kf = [], PW = 120;
     function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
     for (var i = 0; i <= pasos; i++) {
       var p = i / pasos, e = ease(p), kk = k + (1 - k) * e;
-      var bob = (i % 2 ? -1 : 1) * (1 - p * .7) * 3.5, giro = i === pasos ? 0 : (i % 2 ? 1 : -1) * 2.2 * (1 - p * .5);
-      kf.push({ transform: T(dy * (1 - e) + bob, kk, kk, giro), opacity: 1, offset: p, easing: 'linear' });
+      var bob = (i % 2 ? -1 : 1) * (1 - p * .7) * 3, giro = i === pasos ? 0 : (i % 2 ? 1 : -1) * 1.8 * (1 - p * .5);
+      kf.push({ transform: T(dy * (1 - e) + bob, kk, kk, giro), offset: p, easing: 'linear' });
     }
-    var t0 = 2 * TG - 10;
-    esp.animate(kf, { duration: WALK, delay: t0, easing: 'linear', fill: 'both' });
-    // 3) llega: se voltea otra vez y queda de frente (el login ya aparece debajo mientras el rosa se desvanece)
+    setTimeout(function () { if (capaPato) sp.animate(kf, { duration: WALK, easing: 'linear', fill: 'forwards' }); }, t);
+    for (var w = 0; w * PW < WALK; w++) (function (w) { setTimeout(function () { if (capaPato) ver(Wk[w % 4]); }, t + w * PW); })(w);
+    t += WALK;
+    // 3) segundo giro (de espaldas -> de frente) y el login aparece debajo mientras el rosa se desvanece
+    setTimeout(function () { terminar(false); }, t);
+    for (n = 1; n <= 8; n++) (function (n) { setTimeout(function () { if (capaPato) ver(GE[n]); }, t + n * PF); })(n);
+    setTimeout(function () { if (capaPato) ver(frFinal); }, t + 9 * PF);
     setTimeout(function () {
-      if (fin && !capaPato) return;
-      terminar(false);
       if (!capaPato) return;
-      var fr = pato(frente());
-      esp.animate([{ transform: T(0, 1, 1, 0), opacity: 1 }, { transform: T(0, .02, 1, 0), opacity: 1 }], { duration: 190, easing: 'ease-in', fill: 'forwards' });
-      fr.animate([{ transform: T(0, .02, 1, 0), opacity: 1 }, { transform: T(0, 1, 1, 0), opacity: 1 }], { duration: 190, delay: 180, easing: 'ease-out', fill: 'both' });
-      setTimeout(function () {
-        if (!capaPato) return;
-        var f = capaPato.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
-        f.onfinish = function () { if (capaPato) { capaPato.remove(); capaPato = null; } };
-      }, 520);
-    }, t0 + WALK);
+      var f = capaPato.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-in-out', fill: 'forwards' });
+      f.onfinish = function () { if (capaPato) { capaPato.remove(); capaPato = null; } };
+    }, t + 9 * PF + 160);
   }
 
 })();
