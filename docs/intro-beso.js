@@ -28,7 +28,7 @@
   var imgs = [], objetivo = null, capaPato = null;
   function alcargar() { cargadas++; if (cargadas === TOTAL && !listo) empezar(); }
   for (var i = 1; i <= N; i++) { var im = new Image(); im.onload = alcargar; im.onerror = alcargar; im.src = cuadro(i); imgs.push(im); if (MIDB[i]) { var hm = new Image(); hm.onload = alcargar; hm.onerror = alcargar; hm.src = medio(i); imgs.push(hm); } }
-  var pre = []; (function () { var L = []; for (var q = 0; q <= 10; q++) L.push('g_' + (q < 10 ? '0' : '') + q + '.webp?v=2'); for (q = 0; q <= 9; q++) L.push('h_g0' + q + '.webp?v=2'); for (q = 0; q < 4; q++) L.push('w_' + q + '.webp?v=2'); L.push('l_01.webp'); L.forEach(function (nm) { var im2 = new Image(); im2.src = './mascota/logo/' + nm; pre.push(im2); }); })();
+  var pre = []; (function () { var L = []; for (var q = 0; q <= 10; q++) L.push('g_' + (q < 10 ? '0' : '') + q + '.webp?v=3'); for (q = 0; q <= 9; q++) L.push('h_g0' + q + '.webp?v=3'); for (q = 0; q < 4; q++) L.push('w_' + q + '.webp?v=3'); L.push('l_01.webp'); L.forEach(function (nm) { var im2 = new Image(); im2.src = './mascota/logo/' + nm; pre.push(im2); }); })();
   setTimeout(function () { if (!listo) terminar(true); }, 3000);   // si los dibujos no llegan, no estorba
 
   function terminar(rapido) {
@@ -140,9 +140,9 @@
 
   // Fase 2: despues del beso el pato gira 180 grados con varios cuadros (primero la cabeza, luego el cuerpo) y queda de espaldas,
   // camina hacia el fondo (mas y mas pequeno, moviendo las patitas) hasta el lugar del pato del login, gira otra vez en el mismo sentido y queda de frente.
-  function gq(n) { return './mascota/logo/g_' + (n < 10 ? '0' : '') + n + '.webp?v=2'; }
-  function hq(n) { return './mascota/logo/h_g0' + n + '.webp?v=2'; }
-  function wq(n) { return './mascota/logo/w_' + n + '.webp?v=2'; }
+  function gq(n) { return './mascota/logo/g_' + (n < 10 ? '0' : '') + n + '.webp?v=3'; }
+  function hq(n) { return './mascota/logo/h_g0' + n + '.webp?v=3'; }
+  function wq(n) { return './mascota/logo/w_' + n + '.webp?v=3'; }
   function caminar(izq, arr, ancho, alto, grupo) {
     if (fin || !objetivo) return;
     var o = objetivo, sL = o.sL, k = o.k, dy = o.pieK - o.pie;
