@@ -13,10 +13,10 @@
 
   var CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ibg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdbe8"/><stop offset="1" stop-color="#ff8fb5"/></linearGradient></defs><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.6 0 5.800 3.700 4.200 7.300C19.500 16.400 12 21 12 21z" fill="url(#ibg)" stroke="#fff" stroke-width=".6" stroke-linejoin="round"/></svg>';
   var CX = 0.789, CY = 0.579, CW = 0.313, RATIO = 1.0727;   // donde esta el corazon en el cuadro 8 (fracciones del dibujo)
-  var N = 8, MS = 105;
+  var N = 8, MS = 82;
   var MIDB = { 1: 1, 5: 1, 6: 1, 7: 1 };              // cuadros intermedios h_0N (a medio camino entre N y N+1)
-  function cuadro(i) { return './mascota/beso/b_0' + i + '.webp'; }
-  function medio(i) { return './mascota/beso/h_0' + i + '.webp'; }
+  function cuadro(i) { return './mascota/beso/b_0' + i + '.webp?v=2'; }
+  function medio(i) { return './mascota/beso/h_0' + i + '.webp?v=2'; }
   function azar(a, b) { return a + Math.random() * (b - a); }
 
   var capa = document.createElement('div');
@@ -70,18 +70,18 @@
       an.onfinish = function () { while (actuales.length) { var v = actuales.shift(); if (v.parentNode) v.remove(); } actuales.push(im); };
       return im;
     }
-    var primero = mostrar(cuadro(1), 320);
-    primero.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+    var primero = mostrar(cuadro(1), 200);
+    primero.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
 
-    var t = 380;                                              // el primer cuadro se queda un momento
+    var t = 140;                                              // el primer cuadro se queda un momento
     for (var k = 2; k <= N; k++) (function (k, c) {
       if (MIDB[k - 1]) {                                      // con cuadro intermedio: primero el medio, luego el siguiente
         setTimeout(function () { if (!fin) mostrar(medio(k - 1), MS * .5); }, c);
-        setTimeout(function () { if (!fin) mostrar(cuadro(k), MS * .6); }, c + MS * .5);
+        setTimeout(function () { if (!fin) mostrar(cuadro(k), MS * .6); }, c + MS * .45);
       } else setTimeout(function () { if (!fin) mostrar(cuadro(k), MS * .8); }, c);
-      t += MIDB[k - 1] ? MS * 1.5 : MS;
+      t += MIDB[k - 1] ? MS * 1.2 : MS;
     })(k, t);
-    var tCor = t - MS - 70;                                   // el corazon nace un poco antes de terminar el cuadro 8, para que no "aparezca" de golpe
+    var tCor = t - MS - 50;                                   // el corazon nace un poco antes de terminar el cuadro 8, para que no "aparezca" de golpe
     setTimeout(function () { if (!fin) crecer(izq, arr, ancho, alto, grupo); }, tCor);
   }
 
