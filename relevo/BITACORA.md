@@ -116,3 +116,8 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - intro-beso.js v17: giro de frente a espaldas con 9 cuadros (la cabeza gira antes que el cuerpo), caminata de espaldas con 4 cuadros de patitas (cambian cada 120 ms) y segundo giro con los mismos 9 cuadros al reves y en espejo (sigue girando al mismo lado).
 - Cuadros nuevos en mascota/logo: g_00..g_08 (giro) y w_0..w_3 (caminar de espaldas). Generados por codigo desde l_01 y esp_01 (no hay arte real de perfil ni espalda).
 - sw.js tiendita-v128. Probado con Playwright 390x800 sin errores.
+
+## 17-dic madrugada (PC2) - Giros con volumen
+- Los cuadros de giro se rehicieron por capas (cabeza, lentes, pico, cresta, cuello, cuerpo, patas): la cara y los lentes se deslizan por la cabeza, el pico sale de lado en perfil, la cresta se voltea al otro lado al quedar de espaldas, la cabeza gira antes que el cuerpo y el cuerpo se angosta. De espaldas las patas se ven mas cortas, sin dedos al frente.
+- Archivos nuevos en mascota/logo: g_00..g_10 (primer giro 0-180 grados), h_g00..h_g09 (segundo giro 198-360 grados, sigue al mismo lado), w_0..w_3 (caminar de espaldas). Ya no hay cuadros en espejo.
+- intro-beso.js v18, sw.js tiendita-v129. Probado en 390x800 sin errores. Falta ver en iPhone real y node tests/run.js.

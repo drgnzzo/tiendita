@@ -28,7 +28,7 @@
   var imgs = [], objetivo = null, capaPato = null;
   function alcargar() { cargadas++; if (cargadas === TOTAL && !listo) empezar(); }
   for (var i = 1; i <= N; i++) { var im = new Image(); im.onload = alcargar; im.onerror = alcargar; im.src = cuadro(i); imgs.push(im); if (MIDB[i]) { var hm = new Image(); hm.onload = alcargar; hm.onerror = alcargar; hm.src = medio(i); imgs.push(hm); } }
-  var pre = []; ['g_00','g_01','g_02','g_03','g_04','g_05','g_06','g_07','g_08','w_0','w_1','w_2','w_3','l_01'].forEach(function (nm) { var q = new Image(); q.src = './mascota/logo/' + nm + '.webp' + (nm === 'l_01' ? '' : (nm[0] === 'g' ? '?v=1' : '?v=1')); pre.push(q); });
+  var pre = []; (function () { var L = []; for (var q = 0; q <= 10; q++) L.push('g_' + (q < 10 ? '0' : '') + q + '.webp?v=2'); for (q = 0; q <= 9; q++) L.push('h_g0' + q + '.webp?v=2'); for (q = 0; q < 4; q++) L.push('w_' + q + '.webp?v=2'); L.push('l_01.webp'); L.forEach(function (nm) { var im2 = new Image(); im2.src = './mascota/logo/' + nm; pre.push(im2); }); })();
   setTimeout(function () { if (!listo) terminar(true); }, 3000);   // si los dibujos no llegan, no estorba
 
   function terminar(rapido) {
@@ -140,8 +140,9 @@
 
   // Fase 2: despues del beso el pato gira 180 grados con varios cuadros (primero la cabeza, luego el cuerpo) y queda de espaldas,
   // camina hacia el fondo (mas y mas pequeno, moviendo las patitas) hasta el lugar del pato del login, gira otra vez en el mismo sentido y queda de frente.
-  function gq(n) { return './mascota/logo/g_0' + n + '.webp?v=1'; }
-  function wq(n) { return './mascota/logo/w_' + n + '.webp?v=1'; }
+  function gq(n) { return './mascota/logo/g_' + (n < 10 ? '0' : '') + n + '.webp?v=2'; }
+  function hq(n) { return './mascota/logo/h_g0' + n + '.webp?v=2'; }
+  function wq(n) { return './mascota/logo/w_' + n + '.webp?v=2'; }
   function caminar(izq, arr, ancho, alto, grupo) {
     if (fin || !objetivo) return;
     var o = objetivo, sL = o.sL, k = o.k, dy = o.pieK - o.pie;
@@ -160,18 +161,18 @@
     }
     function ver(im) { if (act === im) return; if (im) im.style.visibility = 'visible'; if (act) act.style.visibility = 'hidden'; act = im; }
     var G = [], GE = [], Wk = [], n;
-    for (n = 0; n <= 8; n++) G.push(crear(gq(n), false));
-    for (n = 8; n >= 0; n--) GE.push(crear(gq(n), true));       // segundo giro: los mismos cuadros al reves y en espejo (sigue girando hacia el mismo lado)
+    for (n = 0; n <= 10; n++) G.push(crear(gq(n), false));     // primer giro: 0 a 180 grados (de frente -> de espaldas)
+    for (n = 0; n <= 9; n++) GE.push(crear(hq(n), false));     // segundo giro: 198 a 360 grados (sigue girando hacia el mismo lado hasta quedar de frente)
     for (n = 0; n < 4; n++) Wk.push(crear(wq(n), false));
     var frFinal = crear(frente(), false);
     function T(y, kx, ky, g) { return 'translate(0,' + y.toFixed(1) + 'px) scale(' + kx.toFixed(4) + ',' + ky.toFixed(4) + ')' + (g ? ' rotate(' + g.toFixed(1) + 'deg)' : ''); }
     sp.style.transform = T(dy, k, k);
     // 1) primer giro: 9 cuadros (de frente -> de espaldas)
-    var PF = 62, t = 0;
+    var PF = 56, t = 0;
     ver(G[0]);
     setTimeout(function () { grupo.style.display = 'none'; }, 50);
-    for (n = 1; n <= 8; n++) (function (n) { setTimeout(function () { if (capaPato) ver(G[n]); }, n * PF); })(n);
-    t = 8 * PF + PF;
+    for (n = 1; n <= 10; n++) (function (n) { setTimeout(function () { if (capaPato) ver(G[n]); }, n * PF); })(n);
+    t = 10 * PF + PF;
     // 2) camina de espaldas hacia el fondo, alternando las patitas
     var WALK = 1750, pasos = 14, kf = [], PW = 120;
     function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
@@ -185,13 +186,13 @@
     t += WALK;
     // 3) segundo giro (de espaldas -> de frente) y el login aparece debajo mientras el rosa se desvanece
     setTimeout(function () { terminar(false); }, t);
-    for (n = 1; n <= 8; n++) (function (n) { setTimeout(function () { if (capaPato) ver(GE[n]); }, t + n * PF); })(n);
-    setTimeout(function () { if (capaPato) ver(frFinal); }, t + 9 * PF);
+    for (n = 0; n <= 9; n++) (function (n) { setTimeout(function () { if (capaPato) ver(GE[n]); }, t + (n + 1) * PF); })(n);
+    setTimeout(function () { if (capaPato) ver(frFinal); }, t + 11 * PF);
     setTimeout(function () {
       if (!capaPato) return;
       var f = capaPato.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-in-out', fill: 'forwards' });
       f.onfinish = function () { if (capaPato) { capaPato.remove(); capaPato = null; } };
-    }, t + 9 * PF + 160);
+    }, t + 11 * PF + 160);
   }
 
 })();
