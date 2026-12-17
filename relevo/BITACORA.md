@@ -105,3 +105,9 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 16-dic noche (PC2) - Intro nuevo: pato del beso grande y completo desde el inicio (se sale un poco por abajo), beso mas rapido (MS 82), el corazon inunda de rosa y el pato sonriente reaparece, se aleja caminando/achicandose y aterriza sobre el pato del logo. Vida sutil (respiracion + balanceo de cabeza, solo transform) en el pato del login y en el del intro. intro-beso.js v14, pato-inicio.js v11, sw v125.
 
 16-dic noche 2 (PC2) - (1) sam.js v15: al tocar al pato con globo ahora si hace la accion del globo (abrir chat / ir a mi cuenta); el globo se borraba antes de leer la accion. (2) Fondos de escena (canal/parque/paraiso) rehechos en lienzo 2400x900 y acercados para llenar toda la pantalla web; lineas mas finas y opacidad .15/.14. (3) Intro del beso: pato completo (cuerpo del login + cabeza/mano del beso compuestos en mascota/beso/c_01..08 y d_01,05,06,07), mismo tamano del login mas 22 por ciento, camina hacia atras a tamano original, se voltea y aparece el login. intro-beso.js v15, sw v126.
+
+## 16-dic noche 3 (PC2) - Intro nueva: corre, beso, de espaldas, login
+- intro-beso.js v16: el pato llega corriendo desde la izquierda (820 ms), lanza el beso a 1.5x y un poco mas abajo, se voltea 180 grados (de espaldas), camina hacia el fondo (mas pequeno) hasta el lugar del login, se voltea otra vez y queda de frente. El corazon crece lento (2700 ms). Al final todo el rosa y el beso se desvanecen suave (1100 ms).
+- Dibujo nuevo mascota/logo/esp_01.webp: pato de espaldas, hecho tapando la cara del pato del login (no hay arte de espaldas real).
+- index.html intro-beso.js?v=16, sw.js CACHE_VERSION tiendita-v127.
+- Probado con Playwright 390x800 y 1440x900, sin errores. Falta: node tests/run.js, ver en iPhone real y en la PC de Adolfo.

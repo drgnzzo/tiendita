@@ -1,5 +1,5 @@
-/* Intro de la pantalla de inicio: el pato lanza un beso, el corazon crece como si viniera de lejos hasta llenar toda la
-   pantalla de rosa, y el rosa se desvanece para mostrar el login. Una vez por sesion (con ?intro=1 se fuerza).
+/* Intro de la pantalla de inicio: el pato llega corriendo desde la izquierda, lanza el beso (el corazon crece lento y llena la pantalla de rosa),
+   se voltea de espaldas, camina hacia el fondo (mas y mas pequeno), se voltea otra vez y queda como el pato del login; el rosa se desvanece suave. Una vez por sesion (con ?intro=1 se fuerza).
    Cuadros del beso: mascota/beso/b_01..b_08 (con fundido entre ellos; el corazon nace del ultimo y la camara se acerca con el pato). Tocar la pantalla lo salta. */
 (function () {
   'use strict';
@@ -13,9 +13,11 @@
 
   var CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ibg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdbe8"/><stop offset="1" stop-color="#ff8fb5"/></linearGradient></defs><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2 0 3.4 1.1 5.4 3.2 2-2.1 3.4-3.2 5.4-3.2 3.6 0 5.800 3.700 4.200 7.300C19.500 16.400 12 21 12 21z" fill="url(#ibg)" stroke="#fff" stroke-width=".6" stroke-linejoin="round"/></svg>';
   var CX = 0.711, CY = 0.4645, CW = 0.2524, RATIO = 320 / 324;   // donde esta el corazon en el cuadro 8 (fracciones del dibujo)
-  var N = 8, MS = 82;
+  var N = 8, MS = 82, RUN = 820;                       // RUN: lo que tarda en llegar corriendo desde la izquierda
   var MIDB = { 1: 1, 5: 1, 6: 1, 7: 1 };              // cuadros intermedios h_0N (a medio camino entre N y N+1)
   function cuadro(i) { return './mascota/beso/c_0' + i + '.webp?v=3'; }
+  function espalda() { return './mascota/logo/esp_01.webp?v=1'; }
+  function frente() { return './mascota/logo/l_01.webp'; }
   function medio(i) { return './mascota/beso/d_0' + i + '.webp?v=3'; }
   function azar(a, b) { return a + Math.random() * (b - a); }
 
@@ -27,6 +29,7 @@
   var imgs = [], objetivo = null, capaPato = null;
   function alcargar() { cargadas++; if (cargadas === TOTAL && !listo) empezar(); }
   for (var i = 1; i <= N; i++) { var im = new Image(); im.onload = alcargar; im.onerror = alcargar; im.src = cuadro(i); imgs.push(im); if (MIDB[i]) { var hm = new Image(); hm.onload = alcargar; hm.onerror = alcargar; hm.src = medio(i); imgs.push(hm); } }
+  var ime = new Image(); ime.src = espalda(); var imf = new Image(); imf.src = frente();
   setTimeout(function () { if (!listo) terminar(true); }, 3000);   // si los dibujos no llegan, no estorba
 
   function terminar(rapido) {
@@ -34,7 +37,7 @@
     liberar();                                     // el login aparece a la vez que el rosa se va (cruce suave)
     try { window.dispatchEvent(new Event('tiendita-intro-fin')); } catch (_) {}
     if (rapido && capaPato) { capaPato.remove(); capaPato = null; }
-    var a = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 250 : 800, easing: 'ease-in-out', fill: 'forwards' });
+    var a = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rapido ? 250 : 1100, easing: 'ease-in-out', fill: 'forwards' });
     a.onfinish = function () { capa.remove(); };
   }
   // Nunca estorba: la capa deja pasar los clics y cualquier toque o tecla la quita al instante
@@ -51,16 +54,17 @@
     var r = ico ? ico.getBoundingClientRect() : null;
     // El pato es el MISMO del login (mismo lugar, pies en el mismo suelo) pero 22% mas grande, completo, con patas y colita.
     // El dibujo compuesto mide 320x324 y el cuerpo del login (190x300) va dentro, en (70,24).
-    var CANVW = 320, CANVH = 324, FX = 70 + 95, ESC = 1.22;
+    var CANVW = 320, CANVH = 324, FX = 70 + 95, ESC = 1.5;      // el pato llega y lanza el beso mas cerca de la camara (1.5x) y despues se aleja hasta el tamano del login
     var tam = (r && r.width > 20) ? r.width / z : (window.innerWidth <= 400 ? 130 : 150);
     var hL = .79 * tam, sc = ESC * hL / 300;
     ancho = CANVW * sc; alto = CANVH * sc;
     var cxL = (r && r.width > 20) ? (r.left + r.width / 2) / z : W / 2, pie = (r && r.width > 20) ? r.bottom / z + 6 : H * .5;
-    izq = cxL - FX * sc; arr = pie - alto;
-    objetivo = { pie: pie, cx: cxL, sc: sc };
+    var pieK = Math.min(pie + H * .07, H - 12);                  // lugar del beso: un poco mas abajo (mas cerca)
+    izq = cxL - FX * sc; arr = pieK - alto;
+    objetivo = { pie: pie, pieK: pieK, cx: cxL, sL: hL / 300, k: sc / (hL / 300), izq: izq, ancho: ancho, alto: alto };
     // Todo el pato vive en un grupo: asi la "camara" se acerca al corazon junto con el pato (una sola escena)
     var grupo = document.createElement('div');
-    grupo.style.cssText = 'position:absolute;inset:0;pointer-events:none;will-change:transform,opacity';
+    grupo.style.cssText = 'position:absolute;inset:0;pointer-events:none;will-change:transform,opacity;transform-origin:' + cxL + 'px 0';
     capa.appendChild(grupo);
     var estilo = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;height:' + alto + 'px;width:auto;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(40,0,20,.35))';
     var actuales = [];
@@ -79,10 +83,15 @@
       an.onfinish = function () { while (actuales.length) { var v = actuales.shift(); if (v.parentNode) v.remove(); } actuales.push(im); };
       return im;
     }
-    var primero = mostrar(cuadro(1), 200);
-    primero.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
-
-    var t = 140;                                              // el primer cuadro se queda un momento
+    var primero = mostrar(cuadro(1), 40);
+    // llega corriendo desde la izquierda: saltitos al correr, frena suave en el centro
+    var x0 = -(izq + ancho + 30), nk = 8, run = [];
+    for (var q = 0; q <= nk; q++) {
+      var pq = q / nk, ex = 1 - Math.pow(1 - pq, 2.2);
+      run.push({ transform: 'translate(' + (x0 * (1 - ex)).toFixed(1) + 'px,' + (q === nk ? 0 : (q % 2 ? -9 : 0) * (1 - pq * .7)).toFixed(1) + 'px)', offset: pq });
+    }
+    grupo.animate(run, { duration: RUN, easing: 'linear', fill: 'backwards' });
+    var t = RUN + 140;                                              // el primer cuadro se queda un momento
     for (var k = 2; k <= N; k++) (function (k, c) {
       if (MIDB[k - 1]) {                                      // con cuadro intermedio: primero el medio, luego el siguiente
         setTimeout(function () { if (!fin) mostrar(medio(k - 1), MS * .5); }, c);
@@ -97,7 +106,7 @@
   function crecer(izq, arr, ancho, alto, grupo) {
     var W = capa.offsetWidth || window.innerWidth, H = capa.offsetHeight || window.innerHeight;   // en el espacio de la capa (con zoom no es innerWidth)
     var hw = ancho * CW * 1.12, cx = izq + ancho * CX, cy = arr + alto * CY;
-    var S = Math.hypot(W, H) / hw * 1.15, DUR = 1350;
+    var S = Math.hypot(W, H) / hw * 1.15, DUR = 2700;   // lento: dura lo mismo que el giro y la caminata
     var inundar = document.createElement('div');             // el rosa que llena las esquinas que el corazon no alcanza
     inundar.style.cssText = 'position:absolute;inset:0;opacity:0;background:radial-gradient(circle at ' + (cx / W * 100).toFixed(0) + '% ' + (cy / H * 100).toFixed(0) + '%,#ffffff 0%,#fff0f6 25%,#ffd3e3 65%,#ffb8d1 100%)';
     capa.appendChild(inundar);
@@ -115,7 +124,7 @@
       { transform: 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(' + S.toFixed(2) + ')' }
     ], { duration: DUR, easing: 'cubic-bezier(.45,.02,.8,.5)', fill: 'forwards' });         // acelera: se acerca a la camara
     // el pato se queda donde esta (el corazon pasa por delante); luego reaparece sobre el rosa y camina hacia el logo
-    setTimeout(function () { if (!fin) caminar(izq, arr, ancho, alto, grupo); }, DUR * .8);
+    setTimeout(function () { if (!fin) caminar(izq, arr, ancho, alto, grupo); }, 380);
     inundar.animate([{ opacity: 0 }, { opacity: .96 }], { duration: DUR * .5, delay: DUR * .5, easing: 'ease-in', fill: 'forwards' });
     // corazoncitos claros que flotan sobre el rosa (como el ultimo cuadro de la referencia)
     setTimeout(function () {
@@ -128,41 +137,54 @@
         c.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .55, transform: 'scale(1)', offset: .4 }, { opacity: .45, transform: 'translateY(-14px) scale(1.05)' }], { duration: 900, delay: azar(0, 260), fill: 'forwards', easing: 'ease-out' });
       }
     }, DUR * .78);
-    setTimeout(function () { terminar(false); }, DUR + 140);
   }
 
-  // Fase 2: el pato (sonriendo, sin corazon) reaparece sobre el rosa y se aleja hacia el centro, mas y mas pequeno,
-  // como hacia un punto de fuga, hasta quedar justo encima del pato del login (que ya esta ahi debajo) y desvanecerse en el.
+  // Fase 2: despues del beso el pato se voltea 180 grados (de espaldas), camina hacia el fondo (mas y mas pequeno, hacia el punto de fuga)
+  // hasta el lugar del pato del login, se voltea otra vez y queda de frente: ya es el login.
   function caminar(izq, arr, ancho, alto, grupo) {
     if (fin || !objetivo) return;
+    var o = objetivo, sL = o.sL, k = o.k, dy = o.pieK - o.pie;
     capaPato = document.createElement('div');
     capaPato.style.cssText = 'position:fixed;inset:0;z-index:9001;overflow:hidden;pointer-events:none';
     document.body.appendChild(capaPato);
-    var im = document.createElement('img');
-    im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = cuadro(1);
-    var ox = objetivo.cx - izq, oy = ancho ? alto : 0;           // los pies: de ahi se encoge (se aleja hacia atras)
-    im.style.cssText = 'position:absolute;left:' + izq + 'px;top:' + arr + 'px;width:' + ancho + 'px;height:' + alto + 'px;opacity:0;transform-origin:' + ox + 'px ' + oy + 'px;filter:drop-shadow(0 3px 6px rgba(40,0,20,.3))';
-    capaPato.appendChild(im);
-    var s = 1 / 1.22, WALK = 1000, pasos = 6, kf = [];
+    function pato(src) {
+      var im = document.createElement('img');
+      im.alt = ''; im.draggable = false; im.decoding = 'sync'; im.src = src;
+      im.style.cssText = 'position:absolute;left:' + (o.cx - 95 * sL) + 'px;top:' + (o.pie - 300 * sL) + 'px;width:' + (190 * sL) + 'px;height:' + (300 * sL) + 'px;opacity:0;transform-origin:' + (95 * sL) + 'px ' + (300 * sL) + 'px;filter:drop-shadow(0 3px 6px rgba(40,0,20,.3))';
+      capaPato.appendChild(im);
+      return im;
+    }
+    var esp = pato(espalda());
+    function T(y, kx, ky, g) { return 'translate(0,' + y.toFixed(1) + 'px) scale(' + kx.toFixed(4) + ',' + ky.toFixed(4) + ')' + (g ? ' rotate(' + g.toFixed(1) + 'deg)' : ''); }
+    // 1) giro de 180 grados: el pato del beso se angosta hasta desaparecer de canto y aparece de espaldas
+    var TG = 230;
+    grupo.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(.02)' }], { duration: TG, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(function () { grupo.style.display = 'none'; }, TG);
+    esp.animate([{ transform: T(dy, .02 * k, k), opacity: 1 }, { transform: T(dy, k, k), opacity: 1 }], { duration: TG, delay: TG - 10, easing: 'ease-out', fill: 'both' });
+    // 2) camina de espaldas hacia el fondo
+    var WALK = 1750, pasos = 12, kf = [];
     function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
     for (var i = 0; i <= pasos; i++) {
-      var p = i / pasos, e = ease(p), sc = 1 + (s - 1) * e;
-      var bob = (i % 2 ? -1 : 1) * (1 - p) * 4, giro = i === pasos ? 0 : (i % 2 ? 1 : -1) * 2.5 * (1 - p * .6);
-      kf.push({ transform: 'translate(0,' + (bob - 8 * e * (1 - e)).toFixed(1) + 'px) scale(' + sc.toFixed(4) + ') rotate(' + giro.toFixed(1) + 'deg)', offset: p, easing: 'linear' });
+      var p = i / pasos, e = ease(p), kk = k + (1 - k) * e;
+      var bob = (i % 2 ? -1 : 1) * (1 - p * .7) * 3.5, giro = i === pasos ? 0 : (i % 2 ? 1 : -1) * 2.2 * (1 - p * .5);
+      kf.push({ transform: T(dy * (1 - e) + bob, kk, kk, giro), opacity: 1, offset: p, easing: 'linear' });
     }
-    im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, fill: 'forwards', easing: 'ease-out' });
-    setTimeout(function () { grupo.style.display = 'none'; }, 260);   // el pato del beso (con su corazon pintado) se retira: queda solo el que camina
-    im.animate(kf, { duration: WALK, delay: 120, fill: 'both', easing: 'linear' });
-    // al final se voltea (giro rapido) y queda de frente, igual que el del login, que ya esta justo debajo
+    var t0 = 2 * TG - 10;
+    esp.animate(kf, { duration: WALK, delay: t0, easing: 'linear', fill: 'both' });
+    // 3) llega: se voltea otra vez y queda de frente (el login ya aparece debajo mientras el rosa se desvanece)
     setTimeout(function () {
-      var f = im.animate([
-        { transform: 'scale(' + s + ')', opacity: 1 },
-        { transform: 'scale(' + (s * .06) + ',' + s + ')', opacity: 1, offset: .3 },
-        { transform: 'scale(' + (-s * .9) + ',' + s + ')', opacity: .9, offset: .62 },
-        { transform: 'scale(' + s + ')', opacity: 0 }
-      ], { duration: 420, fill: 'forwards', easing: 'ease-in-out' });
-      f.onfinish = function () { if (capaPato) { capaPato.remove(); capaPato = null; } };
-    }, 120 + WALK - 40);
+      if (fin && !capaPato) return;
+      terminar(false);
+      if (!capaPato) return;
+      var fr = pato(frente());
+      esp.animate([{ transform: T(0, 1, 1, 0), opacity: 1 }, { transform: T(0, .02, 1, 0), opacity: 1 }], { duration: 190, easing: 'ease-in', fill: 'forwards' });
+      fr.animate([{ transform: T(0, .02, 1, 0), opacity: 1 }, { transform: T(0, 1, 1, 0), opacity: 1 }], { duration: 190, delay: 180, easing: 'ease-out', fill: 'both' });
+      setTimeout(function () {
+        if (!capaPato) return;
+        var f = capaPato.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
+        f.onfinish = function () { if (capaPato) { capaPato.remove(); capaPato = null; } };
+      }, 520);
+    }, t0 + WALK);
   }
 
 })();
