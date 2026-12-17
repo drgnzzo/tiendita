@@ -126,3 +126,9 @@
 ## 17-dic madrugada 2 (PC2) - Patas de espaldas rehechas
 - Las patas de espaldas se dibujaron desde cero (pierna + pie palmeado visto de atras, pegadas al cuerpo) en vez de voltear las de frente. Los cuadros de transicion usan esas patas cuando el cuerpo ya esta de lado/espalda. Cuello de espaldas centrado.
 - Cuadros g_00..g_10, h_g00..h_g09, w_0..w_3 regenerados (?v=3). intro-beso.js v19, sw.js tiendita-v130.
+
+## 17-dic tarde (PC2) - Intro simplificada (pedido de Adolfo)
+- Se quito el giro, la caminata hacia el fondo y el pato compuesto ("cortado"). Los archivos de esas pruebas (beso/c_*, d_*, logo/g_*, h_g*, w_*, esp_01) siguen en la carpeta pero YA NO se usan (no se borran).
+- intro-beso.js v20: el pato llega corriendo desde la izquierda con las poses de Sam (corre/paso, cada 125 ms), se planta (posa), cambia al busto del beso (beso/b_01..b_08 con intermedios h_01/05/06/07, igual que antes), el corazon crece y llena de rosa, y todo se desvanece suave (1.1 s) para mostrar el login.
+- Tamano del busto = tamano del pato del login (cabeza ~22% mas grande). index.html ?v=20, sw.js tiendita-v131.
+- Pendiente: Adolfo pedira una plantilla de cuadros a ChatGPT para la animacion de giro/caminata; cuando llegue, se integra.
