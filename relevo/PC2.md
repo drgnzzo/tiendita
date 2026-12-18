@@ -142,3 +142,6 @@
 - Boton "Elegir productos de Victor" para marcar Fresca, Sprite Zero, etc.
 - Versiones: views-extra ?v=7, views-admin ?v=32, main ?v=22, sw tiendita-v132. Pruebas: 143 pasaron.
 - Falta: redeploy de Apps Script (TIENDITA.bat) para que el backend nuevo exista.
+
+## 17-dic noche (PC2) - Login: autorelleno amarillo
+- Los campos del login con autorelleno del navegador se veian amarillos con letras blancas. Ahora el autorelleno se pinta rosa oscuro con letra blanca (index.html, sw tiendita-v133).
