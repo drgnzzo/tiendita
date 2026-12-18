@@ -131,3 +131,13 @@ Regla: cada acción se anota en "Registro" (la más nueva arriba) con fecha, PC,
 - intro-beso.js v20: el pato llega corriendo desde la izquierda con las poses de Sam (corre/paso, cada 125 ms), se planta (posa), cambia al busto del beso (beso/b_01..b_08 con intermedios h_01/05/06/07, igual que antes), el corazon crece y llena de rosa, y todo se desvanece suave (1.1 s) para mostrar el login.
 - Tamano del busto = tamano del pato del login (cabeza ~22% mas grande). index.html ?v=20, sw.js tiendita-v131.
 - Pendiente: Adolfo pedira una plantilla de cuadros a ChatGPT para la animacion de giro/caminata; cuando llegue, se integra.
+
+## 17-dic noche (PC2) - Cobros para Victor (reparto Sam / Victor)
+- Nueva pestaña "Víctor" en el panel (solo admin): tabla con lo de Víctor, lo de Sam, total y lo que le toca a cada quien.
+- Hojas nuevas (se crean solas): Duenos_Producto (SKU | Dueno; semilla COC-PET y CON-PET = Víctor; todo lo demás es de Sam) y Repartos (historial al cerrar).
+- API nuevas: reparto.resumen, reparto.dueno, reparto.cerrar. Solo LEEN Ventas; NO tocan deudas, cobros ni la cuenta de Víctor.
+- Le toca a Víctor = ventas de sus productos a otras personas. Lo que él se lleva de los suyos no se cobra ni se le paga (se muestra aparte).
+- Periodo: desde el ultimo "Ya repartimos" (o todo desde el inicio).
+- Boton "Elegir productos de Victor" para marcar Fresca, Sprite Zero, etc.
+- Versiones: views-extra ?v=7, views-admin ?v=32, main ?v=22, sw tiendita-v132. Pruebas: 143 pasaron.
+- Falta: redeploy de Apps Script (TIENDITA.bat) para que el backend nuevo exista.

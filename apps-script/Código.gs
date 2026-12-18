@@ -564,7 +564,10 @@ const API_RUTAS = {
   'corte.cerrar':   (u, p) => apiCorteCerrar(u, p),
   'corte.lista':    (u, p) => apiCorteLista(),
   'corte.detalle':  (u, p) => apiCorteDetalle(p),
-  'corte.asignar':  (u, p) => apiCorteAsignar(u, p)
+  'corte.asignar':  (u, p) => apiCorteAsignar(u, p),
+  'reparto.resumen': (u, p) => apiRepartoResumen(p),
+  'reparto.dueno':   (u, p) => apiRepartoDueno(u, p),
+  'reparto.cerrar':  (u, p) => apiRepartoCerrar(u, p)
 };
 
 // Acciones que la tienda de siempre llama solo con el correo del cliente.
@@ -3580,4 +3583,121 @@ function apiAgotadosRevisar(u, p) {
 function _agotadosAuto() {
   if (!_seccionEncendida('agotados')) return;
   _archivarAgotados('sistema', AGOTADOS_DIAS);
+}
+
+
+// ============================================================
+// §R  REPARTO Sam / Victor (solo lectura sobre ventas y deudas)
+//  Todo es de Sam salvo los productos marcados en la hoja Duenos_Producto (de Victor).
+//  Esto NO toca deudas, cobros ni la cuenta de nadie: solo suma Ventas.
+//  Le toca a Victor = lo que se vendio de SUS productos a otras personas.
+//  Lo que Victor se lleva de sus propios productos no se cobra ni se le paga.
+// ============================================================
+const HOJA_DUENOS = 'Duenos_Producto';
+const HOJA_REPARTOS = 'Repartos';
+
+function _duenosVictor() {
+  const s = _asegurarHoja(HOJA_DUENOS, ['SKU', 'Dueno', 'Nota']);
+  if (s.getLastRow() < 2) {
+    s.getRange(2, 1, 2, 3).setValues([['COC-PET', 'victor', 'Coca PET 355'], ['CON-PET', 'victor', 'Coca PET 355']]);
+  }
+  const d = s.getDataRange().getValues();
+  const set = {};
+  for (let i = 1; i < d.length; i++) {
+    const sku = String(d[i][0] || '').toUpperCase().trim();
+    if (sku && String(d[i][1]).toLowerCase().trim() === 'victor') set[sku] = true;
+  }
+  return set;
+}
+
+function _ultimoRepartoHasta() {
+  const s = _asegurarHoja(HOJA_REPARTOS, ['Fecha', 'Desde', 'Hasta', 'Ventas_Sam', 'Ventas_Victor_a_otros', 'Victor_se_llevo', 'Le_toca_Victor', 'Le_toca_Sam', 'Quien']);
+  const d = s.getDataRange().getValues();
+  let ult = null;
+  for (let i = 1; i < d.length; i++) { if (d[i][2] instanceof Date && (!ult || d[i][2] > ult)) ult = d[i][2]; }
+  return ult;
+}
+
+function _calcReparto(desde, hasta) {
+  const duenos = _duenosVictor();
+  const victorMail = String(CONFIG.ADMIN_EMAIL).toLowerCase();
+  const ventas = _memoSS(CONFIG.HOJAS.VENTAS);
+  const sam = { total: 0, unidades: 0, prods: {} };
+  const vic = { total: 0, unidades: 0, prods: {}, propio: 0, propioU: 0, otros: 0, otrosU: 0, personas: {} };
+  for (let i = 1; i < ventas.length; i++) {
+    const ts = ventas[i][1];
+    if (!(ts instanceof Date)) continue;
+    if (desde && ts <= desde) continue;
+    if (ts > hasta) continue;
+    const sku = String(ventas[i][3] || '').toUpperCase().trim();
+    const monto = _round2(ventas[i][7]);
+    const un = Number(ventas[i][5]) || 0;
+    const nombre = String(ventas[i][4] || sku);
+    const cliente = String(ventas[i][2] || '').toLowerCase().trim();
+    const esV = !!duenos[sku];
+    const lado = esV ? vic : sam;
+    lado.total = _round2(lado.total + monto); lado.unidades += un;
+    if (!lado.prods[sku]) lado.prods[sku] = { sku: sku, nombre: nombre, unidades: 0, monto: 0 };
+    lado.prods[sku].unidades += un; lado.prods[sku].monto = _round2(lado.prods[sku].monto + monto);
+    if (esV) {
+      if (cliente === victorMail) { vic.propio = _round2(vic.propio + monto); vic.propioU += un; }
+      else {
+        vic.otros = _round2(vic.otros + monto); vic.otrosU += un;
+        if (!vic.personas[cliente]) vic.personas[cliente] = { correo: cliente, unidades: 0, monto: 0 };
+        vic.personas[cliente].unidades += un; vic.personas[cliente].monto = _round2(vic.personas[cliente].monto + monto);
+      }
+    }
+  }
+  const lista = o => Object.keys(o).map(k => o[k]).sort((a, b) => b.monto - a.monto);
+  const personas = lista(vic.personas).map(x => { const us = obtenerUsuario(x.correo); x.nombre = us ? us.nombre : x.correo.split('@')[0]; return x; });
+  return {
+    sam: { total: sam.total, unidades: sam.unidades, productos: lista(sam.prods) },
+    victor: { total: vic.total, unidades: vic.unidades, productos: lista(vic.prods), propio: vic.propio, propioUnidades: vic.propioU,
+              otros: vic.otros, otrosUnidades: vic.otrosU, personas: personas },
+    totalVendido: _round2(sam.total + vic.total),
+    leTocaVictor: vic.otros,
+    leTocaSam: sam.total
+  };
+}
+
+function apiRepartoResumen(p) {
+  const hasta = new Date();
+  let desde = _ultimoRepartoHasta();
+  const modo = p && p.modo === 'todo' ? 'todo' : 'ultimo';
+  if (modo === 'todo') desde = null;
+  const r = _calcReparto(desde, hasta);
+  r.ok = true; r.modo = modo;
+  r.desde = desde ? _fechaLargaMx(desde) : ''; r.hasta = _fechaLargaMx(hasta);
+  r.productosVictor = Object.keys(_duenosVictor());
+  return r;
+}
+
+function apiRepartoDueno(u, p) {
+  const sku = _texto(p.sku, 40).toUpperCase().trim();
+  if (!sku) return { ok: false, error: 'Falta el producto.' };
+  if (!obtenerProducto(sku)) return { ok: false, error: 'Ese producto no existe.' };
+  const deVictor = !!p.deVictor;
+  return _conCandado(() => {
+    const s = _asegurarHoja(HOJA_DUENOS, ['SKU', 'Dueno', 'Nota']);
+    _duenosVictor();
+    const d = s.getDataRange().getValues();
+    let fila = 0;
+    for (let i = 1; i < d.length; i++) { if (String(d[i][0]).toUpperCase().trim() === sku) { fila = i + 1; break; } }
+    if (fila) s.getRange(fila, 2).setValue(deVictor ? 'victor' : 'sam');
+    else s.getRange(s.getLastRow() + 1, 1, 1, 3).setValues([[sku, deVictor ? 'victor' : 'sam', '']]);
+    _log('REPARTO_DUENO', u.correo, sku + ' -> ' + (deVictor ? 'Victor' : 'Sam'));
+    return { ok: true, mensaje: deVictor ? 'Ahora es de Víctor.' : 'Ahora es de Sam.' };
+  });
+}
+
+function apiRepartoCerrar(u, p) {
+  return _conCandado(() => {
+    const hasta = new Date();
+    const desde = _ultimoRepartoHasta();
+    const r = _calcReparto(desde, hasta);
+    const s = _asegurarHoja(HOJA_REPARTOS, ['Fecha', 'Desde', 'Hasta', 'Ventas_Sam', 'Ventas_Victor_a_otros', 'Victor_se_llevo', 'Le_toca_Victor', 'Le_toca_Sam', 'Quien']);
+    s.getRange(s.getLastRow() + 1, 1, 1, 9).setValues([[hasta, desde || '', hasta, r.sam.total, r.victor.otros, r.victor.propio, r.leTocaVictor, r.leTocaSam, u.correo]]);
+    _log('REPARTO_CERRAR', u.correo, 'Reparto cerrado: Victor ' + _money(r.leTocaVictor) + ', Sam ' + _money(r.leTocaSam));
+    return { ok: true, mensaje: 'Reparto cerrado. Desde ahora se cuenta de cero.' };
+  });
 }

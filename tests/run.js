@@ -538,6 +538,24 @@ t('reporte por cliente: cuenta lo llevado y se reinicia cuando la cuenta llega a
   const r2 = call('comprar', { token: eric.token, reqId: 'rep2', items: [{ sku: 'COC-355', cantidad: 1 }] }); assert.ok(r2.ok, JSON.stringify(r2));
   assert.strictEqual(call('perfil', { token: eric.token }).reportes[0].totalUnidades, 1); });
 
+console.log('\nReparto Sam / Victor');
+t('reparto: lo de Victor vendido a otros le toca a él; lo suyo propio no; lo demas es de Sam', () => {
+  assert.ok(call('reparto.dueno', { token: victor.token, sku: 'MZP-GIG', deVictor: true }).ok);
+  const r0 = call('reparto.resumen', { token: victor.token, modo: 'todo' }); assert.ok(r0.ok, JSON.stringify(r0));
+  assert.ok(r0.productosVictor.includes('COC-PET'), 'semilla de Victor');
+  const deudaV0 = call('perfil', { token: victor.token }).usuario.deuda;
+  assert.ok(call('comprar', { token: eric.token, reqId: 'rp1', items: [{ sku: 'MZP-GIG', cantidad: 1 }] }).ok);
+  assert.ok(call('comprar', { token: eric.token, reqId: 'rp2', items: [{ sku: 'COC-355', cantidad: 1 }] }).ok);
+  const r1 = call('reparto.resumen', { token: victor.token, modo: 'todo' });
+  assert.ok(r1.leTocaVictor > r0.leTocaVictor, 'sube lo de Victor'); assert.ok(r1.leTocaSam > r0.leTocaSam, 'sube lo de Sam');
+  assert.strictEqual(r1.totalVendido, Math.round((r1.sam.total + r1.victor.total) * 100) / 100);
+  assert.strictEqual(call('perfil', { token: victor.token }).usuario.deuda, deudaV0, 'no toca la deuda de Victor');
+  const c = call('reparto.cerrar', { token: victor.token }); assert.ok(c.ok, JSON.stringify(c));
+  const r2 = call('reparto.resumen', { token: victor.token }); assert.strictEqual(r2.leTocaVictor, 0); assert.strictEqual(r2.leTocaSam, 0);
+  assert.ok(call('reparto.resumen', { token: victor.token }).productosVictor.includes('MZP-GIG'));
+  assert.ok(call('reparto.dueno', { token: victor.token, sku: 'MZP-GIG', deVictor: false }).ok); });
+t('un cliente no puede ver el reparto', () => { const r = call('reparto.resumen', { token: eric.token }); assert.ok(!r.ok); });
+
 console.log('\nCorte actual por producto (lo que aun no se cobra)');
 t('prod.corte suma lo pendiente por persona y se vacía al pagar', () => {
   const d0 = call('prod.corte', { token: victor.token, sku: 'MZP-GIG' }); assert.ok(d0.ok && Array.isArray(d0.personas));

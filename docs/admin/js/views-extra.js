@@ -12,7 +12,8 @@ export const TITULOS_EXTRA = {
   combos: ['Combos', 'paquetes con precio especial'],
   premios: ['Premios', 'quién ya completó su tarjeta'],
   agotados: ['Agotados', 'archivar lo que ya no se vende'],
-  auditoria: ['Auditoría', 'lo que dice la app contra lo que hay']
+  auditoria: ['Auditoría', 'lo que dice la app contra lo que hay'],
+  reparto: ['Cobros para Víctor', 'lo que le toca a cada quien por sus productos']
 };
 export const SUBS_EXTRA = [
   { id: 'gastos', nombre: 'Gastos', permiso: 'gastos.lista', oculta: true },
@@ -21,7 +22,8 @@ export const SUBS_EXTRA = [
   { id: 'combos', nombre: 'Combos', permiso: 'combos.lista' },
   { id: 'premios', nombre: 'Premios', permiso: 'premios.lista', oculta: true },
   { id: 'agotados', nombre: 'Agotados', permiso: 'agotados.revisar', oculta: true },
-  { id: 'auditoria', nombre: 'Auditoría', permiso: 'inv.lista' }
+  { id: 'auditoria', nombre: 'Auditoría', permiso: 'inv.lista' },
+  { id: 'reparto', nombre: 'Víctor', permiso: 'reparto.resumen' }
 ];
 
 // Como "on", pero si la vista se dibuja otra vez reemplaza el escuchador en lugar de sumar otro.
@@ -466,4 +468,80 @@ export async function vAuditoria(c) {
     catch (e) { const ta = $('#au-msg', c); ta.removeAttribute('readonly'); ta.select(); ta.setSelectionRange(0, 99999); document.execCommand('copy'); ta.setAttribute('readonly', ''); }
     toast('Copiado.');
   });
+}
+
+
+// ====================== REPARTO SAM / VÍCTOR ======================
+// Solo lee las ventas: no toca deudas ni cobros de nadie.
+export async function vReparto(c, modo) {
+  mount(c, cargando());
+  const r = await api('reparto.resumen', modo === 'todo' ? { modo: 'todo' } : {});
+  if (!r.ok) { mount(c, errorCaja(r.error)); return; }
+  const TD = 'padding:10px 8px;border-bottom:1px solid var(--borde)';
+  const filaProd = (p) => html`<div class="renglon"><div>${p.nombre}<br><small>${p.unidades} pza</small></div><div class="num"><strong>${money(p.monto)}</strong></div></div>`;
+  mount(c, html`
+    <p class="suave">${r.desde ? 'Desde el último reparto (' + r.desde + ')' : (modo === 'todo' ? 'Todo lo vendido desde el inicio' : 'Desde el inicio: todavía no se ha hecho ningún reparto')} · hasta ahora (${r.hasta}).</p>
+    <div class="caja">
+      <div class="destacada"><strong class="num">${money(r.leTocaVictor)}</strong><span>Le toca a Víctor</span></div>
+      <div><strong class="num">${money(r.leTocaSam)}</strong><span>Le toca a Sam</span></div>
+      <div><strong class="num">${money(r.totalVendido)}</strong><span>Total vendido</span></div>
+    </div>
+    <section>
+      <h2>La cuenta</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:15px">
+        <thead><tr style="text-align:left"><th style="${TD}"></th><th style="${TD};text-align:right">Piezas</th><th style="${TD};text-align:right">Vendido</th></tr></thead>
+        <tbody>
+          <tr><td style="${TD}"><strong>Productos de Víctor</strong><br><small>vendidos a los demás</small></td><td style="${TD};text-align:right" class="num">${r.victor.otrosUnidades}</td><td style="${TD};text-align:right" class="num"><strong>${money(r.victor.otros)}</strong></td></tr>
+          <tr><td style="${TD}"><strong>Productos de Víctor</strong><br><small>los que se llevó él (no se cobran)</small></td><td style="${TD};text-align:right" class="num">${r.victor.propioUnidades}</td><td style="${TD};text-align:right" class="num">${money(r.victor.propio)}</td></tr>
+          <tr><td style="${TD}"><strong>Productos de Sam</strong><br><small>todo lo demás</small></td><td style="${TD};text-align:right" class="num">${r.sam.unidades}</td><td style="${TD};text-align:right" class="num"><strong>${money(r.sam.total)}</strong></td></tr>
+          <tr><td style="${TD}"><strong>Total vendido</strong></td><td style="${TD};text-align:right" class="num">${r.sam.unidades + r.victor.unidades}</td><td style="${TD};text-align:right" class="num"><strong>${money(r.totalVendido)}</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="suave">A Víctor le toca lo que se vendió de sus productos a otras personas. A Sam, todo lo demás. Lo que Víctor se lleva de sus propios productos no se cobra.</p>
+    </section>
+    <div class="dos-col">
+      <section>
+        <h2>De Víctor (${r.victor.productos.length})</h2>
+        ${r.victor.productos.length ? r.victor.productos.map(filaProd) : vacio('Sin ventas todavía')}
+        ${r.victor.personas.length ? html`<details class="ayuda"><summary>Quién se llevó sus productos</summary>${r.victor.personas.map((p) => html`<div class="renglon"><div>${p.nombre}<br><small>${p.unidades} pza</small></div><div class="num"><strong>${money(p.monto)}</strong></div></div>`)}</details>` : ''}
+      </section>
+      <section>
+        <h2>De Sam (${r.sam.productos.length})</h2>
+        ${r.sam.productos.length ? r.sam.productos.map(filaProd) : vacio('Sin ventas todavía')}
+      </section>
+    </div>
+    <div class="acciones-barra">
+      <button class="btn btn--rojo" data-a="cerrar">Ya repartimos: empezar de cero</button>
+      <button class="btn btn--suave" data-a="modo">${modo === 'todo' ? 'Ver desde el último reparto' : 'Ver todo desde el inicio'}</button>
+      <button class="btn btn--suave" data-a="duenos">Elegir productos de Víctor</button>
+    </div>`);
+  on(c, 'click', '[data-a="modo"]', () => vReparto(c, modo === 'todo' ? '' : 'todo'));
+  on(c, 'click', '[data-a="cerrar"]', async (b) => {
+    const ok = await confirmar({ titulo: 'Cerrar reparto', mensaje: 'Esto guarda la cuenta de hoy (Víctor ' + money(r.leTocaVictor) + ', Sam ' + money(r.leTocaSam) + ') y desde ahora se cuenta de cero. No cambia ninguna deuda. ¿Continuar?', si: 'Sí, ya repartimos' });
+    if (!ok) return;
+    const res = await ocupado(b, 'Guardando…', () => api('reparto.cerrar'));
+    toast(res.ok ? res.mensaje : res.error, res.ok ? 'ok' : 'error');
+    if (res.ok) vReparto(c, '');
+  });
+  on(c, 'click', '[data-a="duenos"]', () => abrirDuenos(() => vReparto(c, modo)));
+}
+
+async function abrirDuenos(alCerrar) {
+  const [lp, lr] = await Promise.all([api('inv.lista'), api('reparto.resumen')]);
+  if (!lp.ok) { toast(lp.error, 'error'); return; }
+  const mios = new Set((lr.productosVictor || []).map((x) => x.toUpperCase()));
+  const prods = lp.productos.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+  const h = abrirHoja({
+    titulo: 'Productos de Víctor', ancho: 'chica',
+    cuerpo: html`<p class="texto">Marca los que son de Víctor. Todo lo demás es de Sam.</p>
+      ${prods.map((p) => html`<label class="renglon" style="cursor:pointer;gap:12px"><span>${p.nombre}</span><input type="checkbox" data-sku="${p.sku}" ${mios.has(String(p.sku).toUpperCase()) ? raw('checked') : ''} style="width:24px;height:24px"></label>`)}`
+  });
+  h.el.addEventListener('change', async (e) => {
+    const i = e.target.closest('input[data-sku]'); if (!i) return;
+    i.disabled = true;
+    const res = await api('reparto.dueno', { sku: i.dataset.sku, deVictor: i.checked });
+    i.disabled = false;
+    if (!res.ok) { i.checked = !i.checked; toast(res.error, 'error'); } else toast(res.mensaje);
+  });
+  h.el.addEventListener('close', () => alCerrar());
 }
